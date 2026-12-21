@@ -992,6 +992,7 @@ export default function App(){
         <LoginArt />
         <h1>อาคารสุพรีม</h1>
         <p>ระบบตรวจเช็คและซ่อมบำรุงอาคาร</p>
+        <a href="/" className="btn btn-ghost" style={{display:'inline-block',marginTop:12,textDecoration:'none'}}>← กลับหน้าหลัก</a>
       </div>
       <div className="login-panel">
       <h2>ยินดีต้อนรับ</h2>
@@ -1097,7 +1098,7 @@ export default function App(){
     if(user?.role!=='admin'){
       const myPending = records.filter(r=>getStatus(r)==='รออนุมัติ' && (r.inspector===user?.name || r.inspector===user?.email))
       return <div className="wrap">
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • ช่าง</div></div><div style={{display:'flex',gap:8}}><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • ช่าง</div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a href="/" className="btn btn-ghost" style={{textDecoration:'none'}}>← กลับหน้าหลัก</a><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
         {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} />}
         <div className="card" style={{background:'#fef9c3'}}>
           <b>📷 ตรวจงาน: สแกน QR ที่ติดหน้าเครื่องด้วยแอปกล้องโทรศัพท์</b>
@@ -1110,7 +1111,7 @@ export default function App(){
       </div>
     }
     return <div className="wrap">
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • {hasSheets?'เชื่อม Cloud แล้ว':'โหมดทดลอง'}</div></div><div style={{display:'flex',gap:8}}><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • {hasSheets?'เชื่อม Cloud แล้ว':'โหมดทดลอง'}</div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a href="/" className="btn btn-ghost" style={{textDecoration:'none'}}>← กลับหน้าหลัก</a><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
         {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} />}
       <div className="home-grid"><div>
       <section className="summary">

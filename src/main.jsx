@@ -8,11 +8,11 @@ const sp = new URLSearchParams(window.location.search)
 const isMaintenance = sp.get('app') === 'maintenance' || (sp.has('system') && sp.has('machine'))
 
 const cards = [
-  { icon:'🛠️', title:'ซ่อมบำรุงรักษา', desc:'อาคารสุพรีม ตรวจเช็คระบบ 1-8 สแกน QR เปิดงาน อนุมัติงาน ส่งออก Excel รูปเก็บ Google Drive', tag:'v16-12-D5-8 · App.jsx ต้นฉบับ', href:'/?app=maintenance' },
-  { icon:'⚡', title:'มิเตอร์ไฟฟ้า Ball Hall', desc:'บันทึกมิเตอร์เข้า/ออก แนบรูป ส่งออก Excel / Word เรียงวันที่บนลงล่าง', tag:'17 ธ.ค. 2026 · กันบันทึกงานเบิ้ล', href:'/ball-hall.html' },
-  { icon:'💧', title:'บันทึกมิเตอร์น้ำ ไฟ แก๊ส', desc:'ไฟฟ้า M1 M2 · แก๊สแรงดันและจำนวนถัง · น้ำค่าน้ำและระดับน้ำ บันทึกประจำวันอาคารสุพรีม', tag:'Fixed53 · หลังบ้าน Apps-Script-Fixed35', href:'/meters.html' },
-  { icon:'🧾', title:'จัดเก็บข้อมูลงานซ่อมบำรุง', desc:'บันทึกใบสั่งงานช่าง เพิ่ม แก้ไข ค้นหา กรองตามสถานะ ส่งออก CSV', tag:'ใบสั่งงาน · Google Sheets เดิม', href:'/work-orders.html' },
-  { icon:'📦', title:'สต็อก / เบิกวัสดุอุปกรณ์', desc:'รับเข้า เบิกของ อนุมัติใบเบิก QR ใบเบิกของ ส่งออก Excel แยกหมวด', tag:'Indexv6', href:'/stock.html' },
+  { icon:'🛠️', title:'ซ่อมบำรุงรักษา', href:'/?app=maintenance' },
+  { icon:'⚡', title:'มิเตอร์ไฟฟ้า Ball Hall', href:'/ball-hall.html' },
+  { icon:'💧', title:'บันทึกมิเตอร์น้ำ ไฟ แก๊ส', href:'/meters.html' },
+  { icon:'🧾', title:'จัดเก็บข้อมูลงานซ่อมบำรุง', href:'/work-orders.html' },
+  { icon:'📦', title:'สต็อก / เบิกวัสดุอุปกรณ์', href:'/stock.html' },
 ]
 
 function Hub(){
@@ -27,9 +27,7 @@ function Hub(){
           {cards.map(c=>(
             <a key={c.title} href={c.href} style={{background:'#fff',border:'1px solid #dbeafb',borderRadius:18,padding:20,textDecoration:'none',color:'inherit',boxShadow:'0 2px 10px rgba(15,23,42,.05)'}}>
               <div style={{fontSize:38}}>{c.icon}</div>
-              <b style={{display:'block',fontSize:19,margin:'10px 0 6px'}}>{c.title}</b>
-              <span style={{color:'#64748b',fontSize:14,lineHeight:1.6}}>{c.desc}</span><br/>
-              <span style={{display:'inline-block',background:'#dff0ff',color:'#0b6aa8',borderRadius:99,padding:'3px 10px',fontSize:12,fontWeight:700,marginTop:12}}>{c.tag}</span>
+              <b style={{display:'block',fontSize:19,margin:'10px 0 0'}}>{c.title}</b>
             </a>
           ))}
         </div>
