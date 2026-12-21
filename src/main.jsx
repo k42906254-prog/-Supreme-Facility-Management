@@ -23,9 +23,12 @@ function Hub(){
   return (
     <div style={{minHeight:'100vh',background:'#e9eef7',fontFamily:'system-ui,Tahoma,sans-serif',color:'#16283f'}}>
       <header style={{background:'#0a2140',color:'#fff',padding:'34px 16px'}}>
-        <div style={{maxWidth:1100,margin:'auto'}}>
-          <h1 style={{margin:0,fontSize:30}}>ระบบบริหารจัดการข้อมูลอาคารสุพรีม</h1>
-          <p style={{color:'#c3d2e6',margin:'8px 0 0',fontSize:16}}>Supreme Building Data Management System</p>
+        <div style={{maxWidth:1100,margin:'auto',display:'flex',alignItems:'center',gap:18,flexWrap:'wrap'}}>
+          <img src="/supreme-icon.png" alt="ระบบบริหารจัดการข้อมูลอาคารสุพรีม" style={{width:96,height:96,objectFit:'contain',flexShrink:0}} />
+          <div>
+            <h1 style={{margin:0,fontSize:30}}>ระบบบริหารจัดการข้อมูลอาคารสุพรีม</h1>
+            <p style={{color:'#c3d2e6',margin:'8px 0 0',fontSize:16}}>Supreme Building Data Management System</p>
+          </div>
         </div>
       </header>
       <div style={{maxWidth:1100,margin:'auto',padding:'26px 16px 40px'}}>
