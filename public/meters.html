@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บันทึกมิเตอร์น้ำ ไฟ แก๊ส</title><link rel="stylesheet" href="index.css"></head>
+<body><div class="wrap">
+<div class="summary"><h1>💧⚡🔥 บันทึกมิเตอร์น้ำ ไฟ แก๊ส</h1>
+<div class="stats">
+<div class="stat"><b id="sE">-</b><span>ไฟฟ้า M1 ล่าสุด</span></div>
+<div class="stat"><b id="sG">-</b><span>แก๊ส IN ล่าสุด</span></div>
+<div class="stat"><b id="sW">-</b><span>ค่าน้ำล่าสุด</span></div>
+</div></div>
+
+<div class="card"><b>ข้อมูลจัดเก็บ Google Sheets เดิม</b>
+<p class="small">ไฟล์ บันทึกมิเตอร์ไฟฟ้าอาคารสุพรีม · แท็บ ไฟฟ้า / แก๊ส / น้ำ · หลังบ้าน Apps-Script-Fixed35 · ไม่เก็บใน Chrome</p>
+<div class="row"><button class="btn btn-green" onclick="loadData()">ดึงข้อมูลล่าสุด</button>
+<a href="https://docs.google.com/spreadsheets/d/1pnXWrUv3kkUKPYjqkoLh0HuNTlhMgkpSmIMyf4MGekA/edit?usp=drivesdk" target="_blank"><button class="btn btn-line">เปิด Google Sheets</button></a>
+<a href="/"><button class="btn btn-line">← หน้าหลัก Facility</button></a></div>
+<div id="msg" class="small"></div>
+<div class="row">
+<div class="field"><label>วันที่</label><input type="date" id="date"></div>
+<div class="field"><label>เวลา</label><input type="time" id="time"></div>
+<div class="field"><label>ผู้บันทึก</label><input id="recorder" placeholder="ชื่อผู้บันทึก"></div>
+<div class="field"><label>ผู้ตรวจสอบ</label><input id="checker" placeholder="ชื่อผู้ตรวจสอบ"></div>
+</div></div>
+
+<div class="card"><b>⚡ ไฟฟ้า</b><div class="small" id="prevE">เลขก่อนหน้า: กำลังดึงข้อมูล…</div>
+<div class="row"><div class="field"><label>M1 *</label><input type="number" step="any" id="m1"></div>
+<div class="field"><label>M2 *</label><input type="number" step="any" id="m2"></div>
+<div class="field"><label>หมายเหตุ</label><input id="noteE"></div></div>
+<button class="btn btn-red" onclick="saveRec('electricity')">บันทึกไฟฟ้า</button></div>
+
+<div class="card"><b>🔥 แก๊ส</b><div class="small" id="prevG">ข้อมูลก่อนหน้า: กำลังดึงข้อมูล…</div>
+<div class="row">
+<div class="field"><label>สภาพถัง</label><select id="tank"><option>ปกติ</option><option>ผิดปกติ</option></select></div>
+<div class="field"><label>สายและจุดต่อ</label><select id="hose"><option>ปกติ</option><option>ผิดปกติ</option></select></div>
+<div class="field"><label>Regulator</label><select id="reg"><option>ปกติ</option><option>ผิดปกติ</option></select></div></div>
+<div class="row">
+<div class="field"><label>Pressure IN</label><input type="number" step="any" id="inP" value="80"></div>
+<div class="field"><label>Pressure OUT</label><input type="number" step="any" id="outP" value="24"></div>
+<div class="field"><label>หม้อต้ม Boiler</label><input type="number" step="any" id="boiler" value="70"></div></div>
+<div class="row">
+<div class="field"><label>ถังใช้งาน</label><input type="number" step="any" id="inUse" value="10"></div>
+<div class="field"><label>ถังสำรอง</label><input type="number" step="any" id="spare" value="10"></div>
+<div class="field"><label>ถังหมด</label><input type="number" step="any" id="empty" value="0"></div>
+<div class="field"><label>สั่งแก๊ส</label><select id="ordered"><option>ไม่ต้องสั่ง</option><option>ยังไม่สั่ง</option><option>สั่งแล้ว</option></select></div></div>
+<div class="field"><label>หมายเหตุ</label><input id="noteG"></div>
+<button class="btn btn-red" onclick="saveRec('gas')">บันทึกแก๊ส</button></div>
+
+<div class="card"><b>💧 น้ำ</b><div class="small" id="prevW">เลขก่อนหน้า: กำลังดึงข้อมูล…</div>
+<div class="row"><div class="field"><label>ค่าน้ำ *</label><input type="number" step="any" id="water"></div>
+<div class="field"><label>ระดับน้ำ</label><input type="number" step="any" id="tankLevel" value="175"></div>
+<div class="field"><label>หมายเหตุ</label><input id="noteW"></div></div>
+<button class="btn btn-red" onclick="saveRec('water')">บันทึกน้ำ</button></div>
+
+<div class="card"><b>ประวัติล่าสุด</b>
+<div class="row"><button class="btn btn-ghost" onclick="exportCsv()">ส่งออก Excel (CSV)</button></div>
+<div class="tablewrap"><table><thead><tr><th>วันที่</th><th>เวลา</th><th>หัวข้อ</th><th>ค่า</th><th>ผู้บันทึก</th><th>ผู้ตรวจสอบ</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="6">กำลังดึงข้อมูลจาก Google Sheets…</td></tr></tbody></table></div></div>
+</div>
+<script>
+const EXEC='https://script.google.com/macros/s/AKfycbxqyczfV1ezx99XSbsb7b69kLIvNtlgpd1uJjpoIWsjtAqAZZ-FFEEP9X3zhO4KjkeZQw/exec';
+let DB={electricity:[],gas:[],water:[]};
+const $=id=>document.getElementById(id);
+const now=new Date(), pad=n=>String(n).padStart(2,'0');
+$('date').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+$('time').value=pad(now.getHours())+':'+pad(now.getMinutes());
+function last(a){return a&&a.length?a[a.length-1]:null}
+function usage(a,k){if(!a||a.length<2)return null;const d=parseFloat(a[a.length-1][k])-parseFloat(a[a.length-2][k]);return isNaN(d)?null:d}
+async function loadData(){
+ $('msg').textContent='กำลังดึงข้อมูลจาก Google Sheets…';
+ try{
+  const r=await fetch(EXEC); const j=await r.json();
+  if(!j.ok) throw new Error('หลังบ้านตอบไม่สำเร็จ');
+  DB={electricity:j.electricity||[],gas:j.gas||[],water:j.water||[]};
+  const e=last(DB.electricity),g=last(DB.gas),w=last(DB.water);
+  $('sE').textContent=e?e.m1:'-'; $('sG').textContent=g?g.inP:'-'; $('sW').textContent=w?w.water:'-';
+  $('prevE').textContent=e?('ก่อนหน้า '+e.date+' '+e.time+' · M1 '+e.m1+' · M2 '+e.m2+' · '+e.recorder):'ยังไม่มีข้อมูลไฟฟ้า';
+  $('prevG').textContent=g?('ก่อนหน้า '+g.date+' '+g.time+' · IN '+g.inP+' OUT '+g.outP+' Boiler '+g.boiler+' · ใช้ '+g.inUse+' สำรอง '+g.spare+' หมด '+g.empty+' · '+g.ordered):'ยังไม่มีข้อมูลแก๊ส';
+  $('prevW').textContent=w?('ก่อนหน้า '+w.date+' '+w.time+' · ค่าน้ำ '+w.water+' · ระดับน้ำ '+w.tankLevel+' · '+w.recorder):'ยังไม่มีข้อมูลน้ำ';
+  renderHistory();
+  $('msg').textContent='ดึงข้อมูลล่าสุดแล้ว · ไฟฟ้า '+DB.electricity.length+' · แก๊ส '+DB.gas.length+' · น้ำ '+DB.water.length+' รายการ';
+ }catch(err){$('msg').textContent='ดึงข้อมูลไม่สำเร็จ: '+err.message}
+}
+function renderHistory(){
+ const rows=[];
+ DB.electricity.slice(-10).forEach(r=>rows.push([r.date,r.time,'⚡ ไฟฟ้า','M1 '+r.m1+' · M2 '+r.m2,r.recorder,r.checker]));
+ DB.gas.slice(-10).forEach(r=>rows.push([r.date,r.time,'🔥 แก๊ส','IN '+r.inP+' OUT '+r.outP+' Boiler '+r.boiler+' · ใช้ '+r.inUse+' สำรอง '+r.spare+' หมด '+r.empty,r.recorder,r.checker]));
+ DB.water.slice(-10).forEach(r=>rows.push([r.date,r.time,'💧 น้ำ','ค่าน้ำ '+r.water+' · ระดับ '+r.tankLevel,r.recorder,r.checker]));
+ rows.sort((a,b)=>(b[0]+b[1]).localeCompare(a[0]+a[1]));
+ $('tbody').innerHTML=rows.slice(0,30).map(r=>'<tr>'+r.map(c=>'<td>'+String(c||'')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">ยังไม่มีข้อมูล</td></tr>';
+}
+function warnCheck(type,data){
+ const checks=type==='electricity'?[['m1','M1'],['m2','M2']]:type==='water'?[['water','ค่าน้ำ']]:[];
+ const msgs=[];
+ checks.forEach(([k,label])=>{
+  const prev=last(DB[type]); if(!prev)return;
+  const cur=parseFloat(data[k]), old=parseFloat(prev[k]); if(isNaN(cur)||isNaN(old))return;
+  if(cur<old) msgs.push(label+' เลขถอยหลัง จาก '+old+' เป็น '+cur);
+  const lastUse=usage(DB[type],k), curUse=cur-old;
+  if(lastUse&&lastUse>0&&curUse>lastUse*1.5) msgs.push(label+' ใช้กระโดดเกิน 50% จากวันก่อน ('+lastUse.toFixed(3)+' เป็น '+curUse.toFixed(3)+')');
+ });
+ return msgs;
+}
+async function saveRec(type){
+ const base={date:$('date').value,time:$('time').value,recorder:$('recorder').value.trim(),checker:$('checker').value.trim()};
+ let data={...base};
+ if(type==='electricity'){data={...data,m1:$('m1').value,m2:$('m2').value,note:$('noteE').value.trim()};
+  if(!data.m1||!data.m2)return alert('กรอก M1 และ M2 ก่อนบันทึก');}
+ if(type==='gas'){data={...data,tank:$('tank').value,hose:$('hose').value,reg:$('reg').value,inP:$('inP').value,outP:$('outP').value,boiler:$('boiler').value,inUse:$('inUse').value,spare:$('spare').value,empty:$('empty').value,ordered:$('ordered').value,note:$('noteG').value.trim()};}
+ if(type==='water'){data={...data,water:$('water').value,tankLevel:$('tankLevel').value,note:$('noteW').value.trim()};
+  if(!data.water)return alert('กรอกค่าน้ำก่อนบันทึก');}
+ if(!data.date||!data.time)return alert('เลือกวันที่และเวลาก่อนบันทึก');
+ const warns=warnCheck(type,data);
+ if(warns.length&&!confirm('⚠️ ตรวจสอบตัวเลข\n'+warns.join('\n')+'\n\nยืนยันบันทึกตามนี้ไหม'))return;
+ const same=DB[type].find(r=>r.date===data.date);
+ if(same){ if(!confirm('วันที่ '+data.date+' มีบันทึกหัวข้อนี้แล้ว จะบันทึกทับแถวเดิม ไม่เพิ่มแถวซ้ำ ใช่ไหม'))return;
+  data._edit=true; data.id=same.id; data._origDate=same.date; data._origTime=same.time; }
+ $('msg').textContent='กำลังบันทึกเข้า Google Sheets…';
+ try{
+  const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({type:type,month:data.date.slice(0,7),data:data})});
+  const j=await r.json(); if(!j.ok)throw new Error('บันทึกไม่สำเร็จ');
+  $('msg').textContent='บันทึกเข้า Google Sheets แล้ว ✅';
+  await loadData();
+ }catch(err){$('msg').textContent='บันทึกไม่สำเร็จ: '+err.message; alert('บันทึกไม่สำเร็จ: '+err.message)}
+}
+function exportCsv(){
+ const head=['type','date','time','m1','m2','tank','hose','reg','inP','outP','boiler','inUse','spare','empty','ordered','water','tankLevel','recorder','checker','note'];
+ const lines=[head.join(',')];
+ ['electricity','gas','water'].forEach(t=>DB[t].forEach(r=>lines.push(head.map(h=>'"'+String(h==='type'?t:(r[h]||'')).replace(/"/g,'""')+'"').join(','))));
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='บันทึกมิเตอร์น้ำไฟแก๊ส.csv'; a.click();
+}
+loadData();
+</script></body></html>

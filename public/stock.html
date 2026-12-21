@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบเบิกวัสดุอุปกรณ์ - สต็อก Excel</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#1f2f44;--mu:#7a8aa0;--ln:#dbeafb;--ac:#2f8fe8;--ac2:#dff0ff;--ok:#2f9e6a;--ok2:#e3f5ec;--bad:#d9453d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:15px}
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--ln);padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}.page{padding:16px;max-width:1100px;margin:auto}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--ln);border-top:6px solid var(--ac);border-radius:16px;padding:14px}.stat b{display:block;font-size:26px}
+.stats .stat:nth-child(1){border-top-color:#2f8fe8}.stats .stat:nth-child(2){border-top-color:#2f9e6a}.stats .stat:nth-child(3){border-top-color:#f5a623}.stats .stat:nth-child(4){border-top-color:#8b6fe8}.stats .stat:nth-child(5){border-top-color:#e86a8a}.stats .stat:nth-child(6){border-top-color:#2fb3c8}
+.stat small{color:var(--mu)}.stat.hot small{color:#eaf4ff}
+.stat.hot{background:linear-gradient(135deg,#4aa3e8,#2f8fe8);color:#fff;border:0}
+.chip{display:inline-block;background:var(--ac2);color:#fff;border-radius:99px;padding:6px 14px;margin:4px 4px 0 0;font-size:13px;cursor:pointer;border:0;font-weight:600}
+.chip.on{box-shadow:0 0 0 2px #1f2f44,0 2px 8px rgba(0,0,0,.25);transform:scale(1.04)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-size:13px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}input,select{width:100%;padding:10px;border:1px solid var(--ln);border-radius:10px;font:inherit}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}.btn.g{background:var(--ac2);color:var(--ac)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cathead{background:#dff0ff;padding:10px 12px;border-radius:10px;font-weight:700;margin:18px 0 6px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.nav button{border:1px solid var(--ln);background:#fff;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit}.nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+small.m{color:var(--mu)}
+.suggestWrap{position:relative}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid #d6ecfb;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);max-height:280px;overflow-y:auto;display:none;margin-top:4px}
+.suggest.open{display:block}
+.sugItem{display:flex;gap:8px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9;text-align:left;width:100%;background:#fff;border-left:0;border-right:0;border-top:0}
+.sugItem:last-child{border-bottom:0}
+.sugItem:active,.sugItem:hover{background:#eaf6ff}
+.sugCode{flex:0 0 62px;font-weight:700;color:#0b6aa8;font-size:13px}
+.sugName{flex:1;font-size:14px}
+.sugQty{font-size:12px;color:#5b6472;white-space:nowrap}
+.appShell{display:flex;min-height:100vh}
+.sidebar{width:268px;flex:0 0 268px;background:#fff;border-right:1px solid #d6ecfb;position:fixed;left:0;top:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow-y:auto}
+.sideLogo{display:flex;gap:12px;align-items:center;padding:18px 18px 14px;border-bottom:1px solid #f1f1f4}
+.sideLogo .logoBox{width:44px;height:44px;border-radius:12px;background:#7ec8f7;color:#0b4a73;display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 44px}
+.sideLogo b{font-size:16px;color:#1d2433}
+.sideLogo small{color:#a7b0bf;font-size:12px}
+.navWrap{padding:14px 14px 8px;flex:1}
+.navLabel{font-size:12px;color:#b9c1cd;padding:10px 12px 6px}
+.navItem{display:flex;gap:10px;align-items:center;width:100%;padding:12px 12px;border:0;border-radius:12px;background:transparent;color:#8a94a6;font-size:15px;cursor:pointer;text-align:left}
+.navItem:hover{background:#eaf6ff;color:#0b6aa8}
+.navItem.active{background:#7ec8f7;color:#0b4a73;box-shadow:0 6px 16px rgba(126,200,247,.45)}
+.navItem .ic{width:22px;text-align:center}
+.sideFoot{border-top:1px solid #f1f1f4;padding:14px}
+.userCard{display:flex;gap:10px;align-items:center;background:#eaf6ff;border-radius:12px;padding:10px}
+.userCard .av{width:38px;height:38px;border-radius:50%;background:#7ec8f7;color:#0b4a73;display:flex;align-items:center;justify-content:center;font-weight:800}
+.userCard b{font-size:14px}
+.userCard small{color:#a7b0bf}
+.logoutBtn{width:100%;margin-top:10px;border:0;background:#eaf6ff;color:#5b6472;padding:11px;border-radius:12px;cursor:pointer;font-size:14px}
+.syncLine{margin-top:10px;font-size:12px;color:#2fa36b;display:flex;gap:6px;align-items:center;padding:0 4px}
+.syncDot{width:8px;height:8px;border-radius:50%;background:#2fa36b;display:inline-block}
+.mainCol{margin-left:268px;flex:1;min-width:0;width:100%}
+.mainCol.full{margin-left:0}
+.topbar2{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid #d6ecfb;padding:12px 16px;display:flex;gap:10px;align-items:center}
+.topbar2 h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ham{display:none;width:42px;height:42px;border:1px solid #bfe3f8;background:#fff;border-radius:11px;font-size:20px;cursor:pointer}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55;display:none}
+.backdrop.show{display:block}
+@media(max-width:860px){.sidebar{transform:translateX(-105%);transition:transform .22s}.sidebar.open{transform:none;box-shadow:0 0 0 999px rgba(0,0,0,.0),0 10px 40px rgba(0,0,0,.25)}.mainCol{margin-left:0}.ham{display:block}.topbar2 h1{font-size:15px}}
+.page{max-width:1080px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center}
+.qrimg{width:240px;height:240px;object-fit:contain;border:1px solid var(--ln);border-radius:12px;background:#fff}
+.alertbox{background:#fff3f3;border:1px solid #f5b5b5;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.lowbadge{display:inline-block;background:#d9453d;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;margin-left:6px}
+tr.lowrow{background:#fff5f5}
+tr.lowrow td{color:#b02a24}
+@media print{ #sidebar,#topbar,.no-print{display:none!important} #mainCol{margin:0!important;width:100%!important} body{background:#fff!important} .card{box-shadow:none!important;border:1px solid #999} }
+</style></head><body>
+<div class="appShell" id="appShell"><div class="backdrop" id="backdrop" onclick="toggleSidebar(false)"></div><aside class="sidebar" id="sidebar"><div class="sideLogo"><div class="logoBox">🗄</div><div><b>ระบบสต็อกสินค้า</b><br><small>Admin Panel</small></div></div><div class="navWrap" id="topNav"><div class="navLabel">เมนูหลัก</div><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">▦</span>แดชบอร์ด</button><button class="navItem" data-nav="stock" onclick="go('stock')"><span class="ic">📦</span>สต็อกสินค้า</button><button class="navItem" data-nav="req" onclick="go('req')"><span class="ic">📋</span>ใบเบิกของ</button><button class="navItem" data-nav="approve" onclick="go('approve')"><span class="ic">✅</span>อนุมัติ / เบิก</button><button class="navItem" data-nav="in" onclick="go('in')"><span class="ic">⬇️</span>รับเข้าสินค้า</button><button class="navItem" data-nav="hist" onclick="go('hist')"><span class="ic">🕘</span>ประวัติการทำรายการ</button><button class="navItem" data-nav="print" onclick="go('print')"><span class="ic">🖨️</span>ปริ้น</button><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">📊</span>สรุปภาพรวม</button><button class="navItem" data-nav="deldata" onclick="go('deldata')"><span class="ic">🗑️</span>ลบข้อมูล</button></div><div class="sideFoot"><div class="userCard"><div class="av" id="userAv">ก</div><div><b id="adminName">ผู้ดูแลระบบ</b><br><small>ผู้ดูแลระบบ</small></div></div><button class="logoutBtn" id="logoutBtn" onclick="doLogout()">↩ ออกจากระบบ</button><button class="logoutBtn" id="settingsBtn" onclick="toggleSettings()" style="margin-top:8px">⚙️ ตั้งค่า <span id="settingsArrow">▸</span></button><div id="settingsPanel" style="display:none;margin-top:8px;padding:10px;background:#f4f8fc;border-radius:12px"><div style="text-align:center;font-size:12px;color:#555;margin-bottom:8px">เวอร์ชันล่าสุด: <b id="appVersion">v6</b><br><small>อัปเดต 17/12/2569</small></div><div style="text-align:center"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="openCloudModal()">🔗 เชื่อมต่อ Google Sheets</button></div><div style="text-align:center;margin-top:6px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="forceSync()">⬆ ส่งข้อมูลขึ้น Google Sheets</button></div><div id="cloudMsg" style="text-align:center;font-size:12px;margin-top:6px;color:#555;line-height:1.5;white-space:pre-line"></div><div style="text-align:center;margin-top:8px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="resetData()">รีเซ็ตเป็นข้อมูล Excel</button></div></div><div class="syncLine"><span class="syncDot"></span>Real-time sync</div><div id="cloudBadge" style="text-align:center;margin-top:8px;font-size:12px;color:#8a7c82">○ ยังไม่เชื่อม Google Sheets</div><div id="autoSyncLine" style="text-align:center;margin-top:4px;font-size:11px;color:#8a7c82"></div></div></aside><div class="mainCol" id="mainCol"><header class="topbar2" id="topbar"><button class="ham" onclick="toggleSidebar()">☰</button><h1>🗄 ระบบเบิกวัสดุอุปกรณ์ <small class="m">— 81 รายการ</small></h1><button class="btn" id="qrTopBtn" onclick="showQR()" style="background:#1f2f44;color:#fff;padding:9px 12px">📱 QR ใบเบิก</button></header><div class="page" id="app"></div></div></div>
+<div class="modal" id="qrModal"><div class="box"><h2 style="margin-top:0">📱 QR — ใบเบิกของอย่างเดียว</h2><p><small class="m">กล้องมือถือสแกนแล้วให้ใส่ชื่อ กด OK จะเปิดหน้า <b>📋 ใบเบิกของ</b> ให้กรอกข้อมูลอย่างเดียว ชื่อจะเด้งไปอยู่ในช่องผู้เบิกเอง ไม่เห็นหัวข้ออื่น</small></p><img id="qrImg" class="qrimg" alt="QR ใบเบิก"><p id="qrLink" style="word-break:break-all"><small class="m"></small></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" onclick="copyQRLink()">คัดลอกลิงก์</button><button class="btn g" onclick="closeQR()">ปิด</button></div><p><small class="m">วิธีใช้: เปิดไฟล์นี้จากลิงก์จริงที่ deploy แล้ว (เช่น Vercel) แล้วกดปุ่มนี้ QR จะเป็นลิงก์จริงนั้น • ถ้าเปิดจากไฟล์ในเครื่อง QR จะยังใช้ไม่ได้ ให้ deploy ก่อน</small></p></div></div>
+<div class="page" id="app"></div>
+<script>
+const SEED = [{"name": "ก้านกระทุ้งสำหรับ CT-457X Cotto", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 10, "min": 0}, {"name": "ก๊อกสนาม sanwa 1/2\"", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "PCS", "qty": 6, "min": 0}, {"name": "ก๊อกสนาม sanwa 3/4\"", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "PCS", "qty": 6, "min": 0}, {"name": "ก๊อกเดี่ยวอ่างล้างหน้า COTTO CT169", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 9, "min": 0}, {"name": "ชุดก้านกระทุ้ง", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 10, "min": 0}, {"name": "ชุดก้านกระทุ้ง CT483AOT Z3024 (แทน)", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 10, "min": 0}, {"name": "ชุดก้านกระทุ้ง TSV406 toto", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 6, "min": 0}, {"name": "ชุดก้านกระทุ้ง s342", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 6, "min": 0}, {"name": "ชุดปุ่มกดฟลัชวาล์ว S345R", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 8, "min": 0}, {"name": "ชุดลูกสูบฟลัชวาล์ว toto", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 6, "min": 0}, {"name": "ชุดลูกสูบฟลัชวาล์วเปิดปิดน้ำ s302", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 8, "min": 0}, {"name": "ชุดเซ็นเซอร์สำหรับ TS191, TS190 TOTO", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 9, "min": 0}, {"name": "มินิบอลวาล์ว", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "ชุด", "qty": 2, "min": 0}, {"name": "มิเตอร์น้ำ 4 หุน", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "pcs", "qty": 3, "min": 0}, {"name": "สายถักน้ำดีสแตนเลส 1 เมตร", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "เส้น", "qty": 6, "min": 0}, {"name": "สายถักน้ำดีสแตนเลส 80CM", "cat": "สุขภัณฑ์และอุปกรณ์ประปา", "unit": "เส้น", "qty": 6, "min": 0}, {"name": "รางไฟ PR-T3 ยาว 1 เมตร", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 75, "min": 0}, {"name": "สวิตช์ทางเดียว WEG5001K", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 10, "min": 0}, {"name": "สาย VCT2*2.5", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "M", "qty": 100, "min": 0}, {"name": "สาย VKF 2*2.5 Sqmm", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "RL", "qty": 2, "min": 0}, {"name": "สายไฟ THW 1x2.5 น้ำตาล", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "RL", "qty": 1, "min": 0}, {"name": "สายไฟ THW 1x2.5 สีฟ้า", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "RL", "qty": 1, "min": 0}, {"name": "สายไฟ THW 1x2.5 เขียว", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "RL", "qty": 1, "min": 0}, {"name": "หน้ากาก 3 ช่อง", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 40, "min": 0}, {"name": "หางปลาเข้าเบอร์เกอร์ DTD-35", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 15, "min": 0}, {"name": "เต้ารับแบบมีกราวด์ Panasonic", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 40, "min": 0}, {"name": "เทปพันสายไฟ", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 20, "min": 0}, {"name": "3TF33000AN2/220V SIEMENS", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 7, "min": 0}, {"name": "3TF3311-0AN2/220V 32A SIEMENS", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 7, "min": 0}, {"name": "3TS34000AN2/220VAC SIEMENS", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 4, "min": 0}, {"name": "3TS3611-0AN2 220VA 55A", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 4, "min": 0}, {"name": "Contactor 3tf3211-0xpo 230vac", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "pcs", "qty": 4, "min": 0}, {"name": "Power SUPPLY 5v/60A-300W", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "pcs", "qty": 2, "min": 0}, {"name": "Power supply ac-Dc 5V-6A-300w", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 2, "min": 0}, {"name": "UA75-30-11/220VAC #1 SBL4141022R8011ABB", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 5, "min": 0}, {"name": "overload 3us5500-2c (16-25A)", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "pcs", "qty": 2, "min": 0}, {"name": "watt hour meter 15(45a) holley 1 เฟส 2 สาย", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 2, "min": 0}, {"name": "เครื่องตั้งเวลาอัตโนมัติ KG316T-II/220V/25", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 6, "min": 0}, {"name": "เครื่องสำรองไฟ สำหรับเครื่อง AED", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "เครื่อง", "qty": 1, "min": 0}, {"name": "แบตเตอรี่ HP12-9 12V 9Ah", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 10, "min": 0}, {"name": "LED Downlight Meson 24W/cool white", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 12, "min": 0}, {"name": "LED Downlight ultra slim 18W daylight", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 15, "min": 0}, {"name": "LED PANAL LIFHT 4\"9w", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "ชุด", "qty": 12, "min": 0}, {"name": "OPTOTRONIC OT FIT 75/220-240/1A6 CS OSRAM", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "SET", "qty": 3, "min": 0}, {"name": "บัลลาส CertaDrive 30W/m 0.7a 42V 230V 30W LED", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 4, "min": 0}, {"name": "หลอด E27 6500K PHILIPS", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "PCS", "qty": 30, "min": 0}, {"name": "หลอด Ecofit LED T8 18w", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "หลอด", "qty": 100, "min": 0}, {"name": "หลอด MASTER LEDtube T5 16w/840", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "หลอด", "qty": 50, "min": 0}, {"name": "หลอด TLD 36W/865 6500K", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "หลอด", "qty": 75, "min": 0}, {"name": "หลอด TLD36/840-Daylight", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "pcs", "qty": 75, "min": 0}, {"name": "หลอด down light ULTRA SLIM Alu.FLAT8\"", "cat": "สายไฟและอุปกรณ์ไฟฟ้าทั่วไป", "unit": "หลอด", "qty": 10, "min": 0}, {"name": "ดอกสว่านเจาะเหล็ก 1/8\"", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "PCS", "qty": 10, "min": 0}, {"name": "ถุงมือ", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "คู่", "qty": 100, "min": 0}, {"name": "ถุงมือผ้า", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "คู่", "qty": 200, "min": 0}, {"name": "ผ้าโพลี 50 เมตร", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "ม้วน", "qty": 1, "min": 0}, {"name": "เศษผ้าวน", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "ถุง", "qty": 2, "min": 0}, {"name": "โฮลซอเจาะปูน 4\" * 102mm PUMKIN", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "ตัว", "qty": 1, "min": 0}, {"name": "ใบตัดบาง 4\"", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "กล่อง", "qty": 1, "min": 0}, {"name": "Digital Thermostat TF228WN HONEYWELL", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "PCS", "qty": 6, "min": 0}, {"name": "TF 243WN/U Honeywell", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "ตัว", "qty": 5, "min": 0}, {"name": "ฉนวนหุ้มท่อ กันความร้อน รุ่น S1443 1/4\" Aeroflex", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "แผ่น", "qty": 4, "min": 0}, {"name": "ท่อทอง ท่อน้ำยาแอร์ LHCT ขนาด 3/8\" หนา 0.7 ยาว", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "เมตร", "qty": 15, "min": 0}, {"name": "ท่อทองแดง 6.35mm TH.0.70MM", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "Roll", "qty": 1, "min": 0}, {"name": "อลูมิเนียมฟอยล์ 10 นิ้ว", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "M", "qty": 15, "min": 0}, {"name": "เทอร์โมมิเตอร์ดิจิตอล Honeywell TF243WN/U", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "EA", "qty": 2, "min": 0}, {"name": "แฟร์นัตทองเหลือง 3/4\"", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "ตัว", "qty": 10, "min": 0}, {"name": "แฟร์นัตทองเหลือง 3/8\"", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "ตัว", "qty": 10, "min": 0}, {"name": "แอร์โรเทป", "cat": "ระบบปรับอากาศและงานท่อ", "unit": "ม้วน", "qty": 20, "min": 0}, {"name": "จระเข้ ซีเมนต์อุดรอยรั่ว", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "ถัง", "qty": 1, "min": 0}, {"name": "ซิลิโคนใส", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "หลอด", "qty": 12, "min": 0}, {"name": "ซิลิโคนใส", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "pcs", "qty": 12, "min": 0}, {"name": "โพลียูรีเทน", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "หลอด", "qty": 12, "min": 0}, {"name": "dormakaba BTS75V PSS EN1-4 ใช้ผังพื้น", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "EA", "qty": 2, "min": 0}, {"name": "บู๊ตประตูเหล็กมีปีกถอดได้ 1*80mm", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "pcs", "qty": 40, "min": 0}, {"name": "สกรูเกลียวปล่อย ชุบนิกเกิล P7*1", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "pcs", "qty": 300, "min": 0}, {"name": "สกรูเกลียวปล่อย ชุบนิกเกิล P7*1/2", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "pcs", "qty": 300, "min": 0}, {"name": "สกรูเกลียวปล่อย ดำ DW 6*3/4", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "pcs", "qty": 300, "min": 0}, {"name": "สกรูเกลียวปล่อยดำ", "cat": "เครื่องมือและวัสดุสิ้นเปลือง", "unit": "กล่อง", "qty": 1, "min": 0}, {"name": "Adapter 12V", "cat": "ระบบกล้องวงจรปิด", "unit": "ลูก", "qty": 6, "min": 0}, {"name": "Dome camera", "cat": "ระบบกล้องวงจรปิด", "unit": "กล่อง", "qty": 6, "min": 0}, {"name": "กล่องใส่กระดาษชำระ", "cat": "วัสดุสิ้นเปลืองแม่บ้านและรปภ", "unit": "กล่อง", "qty": 20, "min": 0}];
+SEED.forEach(i=>{ i.total=i.qty; });
+const KEY='stock_excel_v1';
+const CAT_PREFIX={'สายไฟและอุปกรณ์ไฟฟ้าทั่วไป':'E','สุขภัณฑ์และอุปกรณ์ประปา':'P','เครื่องมือและวัสดุสิ้นเปลือง':'T','ระบบปรับอากาศและงานท่อ':'A','ระบบกล้องวงจรปิด':'C','วัสดุสิ้นเปลืองแม่บ้านและรปภ':'H'};
+function catPrefix(c){ return CAT_PREFIX[c]||'OTH'; }
+/* ===== เชื่อมต่อ Google Sheets ===== */
+const SHEETS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwlkCx5iLg1h6q9cPioscntQSFingRfgIfKnPAiMJBw94ya3GYJbbSnyb5P4-GPPD_XAA/exec';
+let SHEETS_URL = SHEETS_DEFAULT.replace(/\s+/g,'').replace(/\/$/,'');
+const SHEETS_KEY = 'STOCK-SUPREME-K3y-9f2a7c4e-2026';
+localStorage.setItem('stock_sheets_url',SHEETS_URL);
+localStorage.removeItem('stock_sb_url'); localStorage.removeItem('stock_sb_key'); localStorage.removeItem('stock_api_url');
+let _loading = false, _cloudTimer = null, _cloudReady = false, _savingCloud=false, _pollBusy=false, _lastAutoSync=0, _cloudVersion=-1;
+function sheetsReady(){ return !!SHEETS_URL; }
+function setCloud(s){
+  const el = document.getElementById('cloudBadge'); if(!el) return;
+  el.innerHTML = s==='on' ? '● <span style="color:#2f9e6a">เชื่อม Google Sheets แล้ว</span>'
+    : s==='err' ? '⚠ <span style="color:#d9453d">เชื่อม Google Sheets ไม่ได้</span>'
+    : s==='sync' ? '↻ กำลังซิงก์...' : '○ ยังไม่เชื่อม Google Sheets';
+}
+async function sheetsUpsert(){
+  _savingCloud=true;
+  try{
+    const r = await fetch(SHEETS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key:SHEETS_KEY, items, fx: tx, reqs }) });
+    const j = await r.json(); if(!j.ok) throw new Error(j.error || 'save failed');
+    if(typeof j.version==='number') _cloudVersion=j.version;
+  } finally { _savingCloud=false; }
+}
+async function sheetsLoad(){
+  const r = await fetch(SHEETS_URL + '?key=' + encodeURIComponent(SHEETS_KEY));
+  const j = await r.json(); if(!j.ok) throw new Error(j.error || 'load failed');
+  if(typeof j.version==='number') _cloudVersion=j.version;
+  return j.data || null;
+}
+function cloudSave(){
+  if(!sheetsReady() || _loading || !_cloudReady) return;
+  clearTimeout(_cloudTimer); setCloud('sync');
+  _cloudTimer = setTimeout(async()=>{
+    try{ await sheetsUpsert(); setCloud('on'); }
+    catch(e){ setCloud('err'); }
+  }, 800);
+}
+function openCloudModal(){
+  const m = document.getElementById('cloudModal'); if(!m) return;
+  document.getElementById('inSbUrl').value = SHEETS_URL || '';
+  document.getElementById('cloudModalMsg').textContent = '';
+  m.style.display = 'flex';
+}
+function closeCloudModal(){ const m = document.getElementById('cloudModal'); if(m) m.style.display = 'none'; }
+function cloudMsg(msg, color){ const el = document.getElementById('cloudMsg'); if(el){ el.style.color = color || '#555'; el.textContent = msg; } }
+async function saveCloudFromModal(){
+  const u = (document.getElementById('inSbUrl').value || '').trim().replace(/\s+/g, '').replace(/\/$/, '');
+  const mm = document.getElementById('cloudModalMsg');
+  if(!u){ mm.textContent = 'กรุณาวางลิงก์ /exec ก่อน'; return; }
+  SHEETS_URL = u;
+  localStorage.setItem('stock_sheets_url', u);
+  mm.textContent = 'กำลังเชื่อมต่อ...'; mm.style.color = '#555';
+  try{
+    const d = await sheetsLoad();
+    const n = (d && d.items) ? d.items.length : 0;
+    _cloudReady = true;
+    setCloud('on'); render();
+    if(n === 0){
+      mm.textContent = 'เชื่อมต่อได้แล้ว แต่ใน Sheet ยังมี 0 รายการ กดปุ่ม ส่งข้อมูลขึ้น Google Sheets อีกครั้ง';
+      mm.style.color = '#c47a00';
+      cloudMsg('เชื่อมแล้ว แต่ Sheet ยังมี 0 รายการ\nกดปุ่ม ส่งข้อมูลขึ้น Google Sheets', '#c47a00');
+    } else {
+      mm.textContent = 'เชื่อมต่อสำเร็จ ใน Sheet มีสต็อก ' + n + ' รายการแล้ว';
+      mm.style.color = '#2f9e6a';
+      cloudMsg('เชื่อมต่อสำเร็จ ใน Sheet มีสต็อก ' + n + ' รายการ', '#2f9e6a');
+      setTimeout(closeCloudModal, 1200);
+    }
+  }catch(e){
+    setCloud('err'); render();
+    mm.textContent = 'เชื่อมต่อไม่ได้ (' + e.message + ') ตรวจว่าสิทธิ์ deployment เป็น Anyone และโค้ดเป็นเวอร์ชันล่าสุด';
+    mm.style.color = '#d9453d';
+  }
+}
+async function setupCloud(){ openCloudModal(); }
+async function forceSync(){
+  if(!sheetsReady()){ cloudMsg('ยังไม่เชื่อมต่อ Google Sheets\nกดปุ่ม เชื่อมต่อ Google Sheets ก่อน', '#d9453d'); openCloudModal(); return; }
+  _cloudReady = true;
+  setCloud('sync');
+  try{
+    await sheetsUpsert();
+    const d = await sheetsLoad();
+    const n = (d && d.items) ? d.items.length : 0;
+    const nq = (d && d.reqs) ? d.reqs.length : 0;
+    setCloud('on');
+    cloudMsg('ส่งขึ้น Google Sheets แล้ว\nใน Sheet มีสต็อก ' + n + ' รายการ • ใบเบิก ' + nq + ' ใบ' + (n === 0 ? '\nถ้ายังเป็น 0 ให้กดอีกครั้ง' : ''), n === 0 ? '#c47a00' : '#2f9e6a');
+  }catch(e){ setCloud('err'); cloudMsg('ส่งขึ้น Google Sheets ไม่ได้: ' + e.message + '\nตรวจสิทธิ์ deployment เป็น Anyone', '#d9453d'); }
+  render();
+}
+async function loadFromCloud(){
+  if(!sheetsReady()){ setCloud('off'); return; }
+  setCloud('sync');
+  try{
+    const d = await sheetsLoad();
+    if(d && d.items && d.items.length){
+      _loading = true; items = d.items; tx = d.fx || []; reqs = d.reqs || [];
+      save(); saveTx(); saveReq(); _loading = false;
+    } else {
+      await sheetsUpsert();
+    }
+    setCloud('on');
+  }catch(e){ setCloud('err'); }
+  _cloudReady = true;
+  render();
+}
+
+function userIsEditing(){
+  if(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return true;
+  if(editCode!==null) return true;
+  const cm=document.getElementById('cloudModal'); if(cm&&cm.style.display==='flex') return true;
+  const qm=document.getElementById('qrModal'); if(qm&&qm.classList.contains('open')) return true;
+  return false;
+}
+function setAutoSyncLine(t){const el=document.getElementById('autoSyncLine'); if(el) el.textContent=t;}
+async function pollCloud(){
+  if(!sheetsReady()||!_cloudReady||_pollBusy||_savingCloud||_cloudTimer||document.hidden||userIsEditing()) return;
+  _pollBusy=true;
+  try{
+    const d=await sheetsLoad();
+    if(d&&d.items&&d.items.length&&(JSON.stringify(items)!==JSON.stringify(d.items)||JSON.stringify(tx)!==JSON.stringify(d.fx||[])||JSON.stringify(reqs)!==JSON.stringify(d.reqs||[]))){
+      _loading=true; items=d.items; tx=d.fx||[]; reqs=d.reqs||[]; save(); saveTx(); saveReq(); _loading=false; render();
+    }
+    _lastAutoSync=Date.now();
+    setAutoSyncLine('⟳ อัปเดตอัตโนมัติ • ล่าสุด '+new Date(_lastAutoSync).toLocaleTimeString('th-TH'));
+  }catch(e){} finally{_pollBusy=false;}
+}
+async function pollVersion(){
+  if(!sheetsReady()||!_cloudReady||_pollBusy||_savingCloud||_cloudTimer||document.hidden||userIsEditing()) return;
+  try{
+    const r=await fetch(SHEETS_URL+'?check=1&key='+encodeURIComponent(SHEETS_KEY));
+    const j=await r.json();
+    if(j&&j.ok&&typeof j.version==='number'){
+      if(_cloudVersion>=0&&j.version!==_cloudVersion) await pollCloud();
+      _lastAutoSync=Date.now();
+      setAutoSyncLine('⟳ เช็คของใหม่ทุก 3 วิ • ล่าสุด '+new Date(_lastAutoSync).toLocaleTimeString('th-TH'));
+    } else await pollCloud();
+  }catch(e){}
+}
+function startAutoSync(){ setInterval(pollVersion,3000); document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollVersion();}); }
+let items = JSON.parse(localStorage.getItem(KEY) || 'null');
+if(!items || !items.length){ items = JSON.parse(JSON.stringify(SEED)); save(); }
+// ย้ายหมวดเก่า -> หมวดใหม่ (ข้อมูลที่เซฟไว้แล้วในเครื่องก็ย้ายตาม)
+let _migrated=false; items.forEach(_it=>{ if(_it.cat==='หลอดไฟ โคมไฟ และอุปกรณ์ประกอบ'){ _it.cat='สายไฟและอุปกรณ์ไฟฟ้าทั่วไป'; _migrated=true; } if(_it.cat==='อุปกรณ์ประตูและสกรู/ฮาร์ดแวร์'){ _it.cat='เครื่องมือและวัสดุสิ้นเปลือง'; _migrated=true; } if(_it.cat==='วัสดุก่อสร้างและเคมีภัณฑ์'){ _it.cat='เครื่องมือและวัสดุสิ้นเปลือง'; _migrated=true; } if(_it.cat==='อุปกรณ์ควบคุม/ตัดต่อไฟฟ้า และแหล่งจ่ายไฟ'){ _it.cat='สายไฟและอุปกรณ์ไฟฟ้าทั่วไป'; _migrated=true; } }); if(_migrated) save();
+    // ย้ายกล่องใส่กระดาษชำระ -> หมวดแม่บ้านและรปภ (ครั้งเดียว) แล้วรันรหัสใหม่ทั้งชุดตามลำดับหมวด
+    const _box = items.find(i=>i.name==='กล่องใส่กระดาษชำระ' && i.cat==='สุขภัณฑ์และอุปกรณ์ประปา');
+    if(_box){ _box.cat='วัสดุสิ้นเปลืองแม่บ้านและรปภ'; const _n={}; items.forEach(i=>{ const _p=catPrefix(i.cat); _n[_p]=(_n[_p]||0)+1; i.code=_p+String(_n[_p]).padStart(3,'0'); }); save(); }
+// ถ้าข้อมูลเก่ายังไม่มีจำนวนรับเข้าทั้งหมด ให้ตั้งจำนวนรับเข้าทั้งหมด = คงเหลือตอนแรก
+// รวมของซ้ำ (ชื่อ+หน่วย+หมวดเดียวกัน) เป็นรายการเดียว — บวกจำนวนรวมกัน
+(function(){ const _seen=new Map(); const _out=[]; items.forEach(it=>{ const _k=(it.name||'').trim().toLowerCase()+'|'+(it.unit||'').trim().toLowerCase()+'|'+(it.cat||''); if(_seen.has(_k)){ const _e=_seen.get(_k); _e.qty+=it.qty; _e.total=(_e.total??_e.qty)+ (it.total??it.qty); } else { _seen.set(_k,it); _out.push(it); } }); if(_out.length!==items.length){ items=_out; save(); } })();
+items.forEach(i=>{ if(i.total==null) i.total = i.qty; });
+if(items.some(i=>!i.code || /^M\d+$/.test(i.code||''))){ const _n={}; items.forEach(i=>{ const _p=catPrefix(i.cat); _n[_p]=(_n[_p]||0)+1; i.code=_p+String(_n[_p]).padStart(3,'0'); }); }
+save();
+function escXml(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sheetXml(name, list){ let x='<Worksheet ss:Name="'+escXml(String(name).slice(0,31).replace(/[\\/\?\*\[\]:]/g,' '))+'"><Table>'; x+='<Row><Cell><Data ss:Type="String">'+escXml(name)+'</Data></Cell></Row>'; x+='<Row>'+['รหัส','อุปกรณ์','หมวดหมู่','จำนวนรับเข้าทั้งหมด','จำนวนเบิก','คงเหลือ','หน่วย','สถานะ'].map(h=>'<Cell><Data ss:Type="String">'+escXml(h)+'</Data></Cell>').join('')+'</Row>'; list.forEach(i=>{ x+='<Row><Cell><Data ss:Type="String">'+escXml(i.code||'')+'</Data></Cell><Cell><Data ss:Type="String">'+escXml(i.name)+'</Data></Cell><Cell><Data ss:Type="String">'+escXml(catLabel(i.cat))+'</Data></Cell><Cell><Data ss:Type="Number">'+(i.total??i.qty)+'</Data></Cell><Cell><Data ss:Type="Number">'+borrowedOf(i)+'</Data></Cell><Cell><Data ss:Type="Number">'+i.qty+'</Data></Cell><Cell><Data ss:Type="String">'+escXml(i.unit)+'</Data></Cell><Cell><Data ss:Type="String">'+escXml(isLow(i)?('ใกล้หมด '+lowPct(i)+'%'):'ปกติ')+'</Data></Cell></Row>'; }); x+='<Row><Cell><Data ss:Type="String">รวม</Data></Cell><Cell><Data ss:Type="String"></Data></Cell><Cell><Data ss:Type="String">'+list.length+' รายการ</Data></Cell><Cell><Data ss:Type="Number">'+list.reduce((s,i)=>s+(i.total??i.qty),0)+'</Data></Cell><Cell><Data ss:Type="Number">'+list.reduce((s,i)=>s+i.qty,0)+'</Data></Cell><Cell><Data ss:Type="String"></Data></Cell><Cell><Data ss:Type="String"></Data></Cell></Row>'; x+='</Table></Worksheet>'; return x; }
+function sheetXmlGeneric(name, headers, rows){ let x='<Worksheet ss:Name="'+escXml(String(name).slice(0,31).replace(/[\\/\?\*\[\]:]/g,' '))+'"><Table>'; x+='<Row><Cell><Data ss:Type="String">'+escXml(name)+'</Data></Cell></Row>'; x+='<Row>'+headers.map(h=>'<Cell><Data ss:Type="String">'+escXml(h)+'</Data></Cell>').join('')+'</Row>'; rows.forEach(r=>{ x+='<Row>'+r.map(v=>'<Cell><Data ss:Type="'+(typeof v==='number'?'Number':'String')+'">'+escXml(v)+'</Data></Cell>').join('')+'</Row>'; }); x+='</Table></Worksheet>'; return x; }
+function togglePrintCat(c, on){ const s=window._printSel; if(!s) return; if(on){ if(!s.cats.includes(c)) s.cats.push(c); } else s.cats=s.cats.filter(x=>x!==c); render(); }
+function togglePrintAll(on){ const s=window._printSel; if(!s) return; s.cats = on ? [...cats()] : []; s.topics = on ? ['stock','req','in'] : []; render(); }
+function togglePrintTopic(tp, on){ const s=window._printSel; if(!s) return; if(on){ if(!s.topics.includes(tp)) s.topics.push(tp); } else s.topics=s.topics.filter(x=>x!==tp); render(); }
+function printToExcel(){ const s=window._printSel||{cats:[], topics:[]}; if(!s.topics.length) return alert('ติ๊กเลือกหัวข้อที่ต้องการก่อน'); let xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'; let n=0;
+  if(s.topics.includes('stock')){ if(!s.cats.length) return alert('ติ๊กเลือกหมวดที่ต้องการก่อน'); s.cats.forEach(c=>{ const rows=items.filter(i=>i.cat===c); if(rows.length){ xml+=sheetXml(catLabel(c), rows); n++; } }); }
+  if(s.topics.includes('req')){ xml+=sheetXmlGeneric('ประวัติเบิกของ', ['วันที่เบิก','ผู้เบิก','แผนก','ชั้น / สถานที่ใช้งาน','รหัส','อุปกรณ์','จำนวน','หน่วย','สถานะ','หมายเหตุ','เลขที่ JOB SERVICE'], reqs.map(r=>[new Date(r.t).toLocaleString('th-TH'), r.p||'-', r.d||'-', r.loc||'-', (items.find(x=>x.name===r.name)||{}).code||'', r.name, r.qty, r.unit, r.status, cleanNote(r.r), r.job||'-'])); n++; }
+  if(s.topics.includes('in')){ const inTx=tx.filter(x=>x.type==='รับเข้า'); xml+=sheetXmlGeneric('ประวัติรับเข้า', ['วันที่','อุปกรณ์','จำนวน','หน่วย','ผู้รับ','เลขที่ใบสั่งซื้อ/PO','หมายเหตุ'], inTx.map(x=>[new Date(x.t).toLocaleString('th-TH'), x.name, x.qty, x.unit, x.p||'-', x.po||'-', cleanNote(x.r)])); n++; }
+  xml+='</Workbook>'; if(!n) return alert('ไม่มีข้อมูลให้ปริ้น'); const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); downloadExcel('Print_'+ds+'.xls', xml); }
+function downloadExcel(filename, xml){ const blob=new Blob(['\ufeff'+xml], {type:'application/vnd.ms-excel'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 3000); }
+function exportStockExcel(cat){ const list = cat==='ทั้งหมด' ? cats().filter(c=>items.some(i=>i.cat===c)) : [cat]; if(!list.length) return alert('ไม่มีข้อมูลในหมวดนี้'); let xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'; list.forEach(c=>{ const rows=items.filter(i=>i.cat===c); if(rows.length) xml+=sheetXml(catLabel(c), rows); }); xml+='</Workbook>'; const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); downloadExcel(cat==='ทั้งหมด' ? ('สต็อกทั้งหมด_'+ds+'.xls') : ('สต็อก_'+catPrefix(cat)+'_'+ds+'.xls'), xml); }
+function exportStockExcelByIdx(idx){ const c=cats()[idx]; if(c) exportStockExcel(c); }
+function isLow(i){ const tot=i.total??i.qty; if(tot===2) return i.qty<=1; if(!tot||tot<=0) return i.qty<=0; return (i.qty/tot)<0.30; }
+function lowList(){ return items.filter(isLow); }
+const CHIP_COLORS=['#2f8fe8','#2f9e6a','#e8890c','#8b6fe8','#2fb3c8','#e86a8a','#5b7a9e','#7cb342','#ab47bc','#ef6c00','#0097a7','#6d4c41'];
+function chipColor(i){ return CHIP_COLORS[i % CHIP_COLORS.length]; }
+function catColor(c){ const i=CAT_ORDER.indexOf(c); return CHIP_COLORS[(i>=0?i:0) % CHIP_COLORS.length]; }
+function catBg(c){ return catColor(c)+'22'; }
+function nextCode(cat){ const p=catPrefix(cat||''); let n=1; items.forEach(x=>{ const m=String(x.code||'').match(new RegExp('^'+p+'(\\d+)$')); if(m) n=Math.max(n, parseInt(m[1],10)+1); }); let c=p+String(n).padStart(3,'0'); while(items.some(x=>x.code===c)){ n++; c=p+String(n).padStart(3,'0'); } return c; }
+function lowPct(i){ const tot=i.total??i.qty; if(!tot) return 0; return Math.round(i.qty/tot*100); }
+let tx = JSON.parse(localStorage.getItem(KEY+'_tx') || '[]');
+let reqs = JSON.parse(localStorage.getItem(KEY+'_req') || '[]');
+
+function histKey(o){return [o.t||'',o.name||'',o.qty||'',o.p||'',o.job||o.po||''].join('|');}
+function histHiddenSet(){try{return new Set(JSON.parse(localStorage.getItem(KEY+'_hist_hidden')||'[]'));}catch(e){return new Set();}}
+function cleanNote(v){const s=String(v||'').replace(/\[HIDDEN_(HIST|DASH)\]/g,'').trim();return s||'-';}
+function isHistHidden(o){return !!(o&&o.histHidden)||String((o&&o.r)||'').includes('[HIDDEN_HIST]')||histHiddenSet().has(histKey(o));}
+function hideHist(o){o.histHidden=true;if(!String(o.r||'').includes('[HIDDEN_HIST]'))o.r=((o.r||'')+' [HIDDEN_HIST]').trim();const s=histHiddenSet();s.add(histKey(o));localStorage.setItem(KEY+'_hist_hidden',JSON.stringify([...s]));}
+function deleteHistReq(ri){
+  const r=reqs[ri]; if(!r) return;
+  if(!confirm('ลบประวัติเบิกนี้ออกจากหน้านี้?\n\n'+(r.name||'')+' จำนวน '+(r.qty||'')+' '+(r.unit||'')+'\nผู้เบิก: '+(r.p||'-')+'\n\nลบเฉพาะในหน้านี้เท่านั้น สต๊อกและไฟล์ Excel จะไม่ถูกลบ')) return;
+  hideHist(r); saveReq(); render();
+}
+function deleteHistIn(ti){
+  const x=tx[ti]; if(!x) return;
+  if(!confirm('ลบประวัติรับเข้านี้ออกจากหน้านี้?\n\n'+(x.name||'')+' จำนวน '+(x.qty||'')+' '+(x.unit||'')+'\n\nลบเฉพาะในหน้านี้เท่านั้น สต๊อกที่เพิ่มและไฟล์ Excel จะไม่ถูกลบ')) return;
+  hideHist(x); saveTx(); render();
+}
+
+let delTopic='recent';
+let delSel=new Set();
+function dashHiddenSet(){try{return new Set(JSON.parse(localStorage.getItem(KEY+'_dash_hidden')||'[]'));}catch(e){return new Set();}}
+function isDashHidden(o){return !!(o&&o.dashHidden)||String((o&&o.r)||'').includes('[HIDDEN_DASH]')||dashHiddenSet().has(histKey(o));}
+function hideDash(o){o.dashHidden=true;if(!String(o.r||'').includes('[HIDDEN_DASH]'))o.r=((o.r||'')+' [HIDDEN_DASH]').trim();const s=dashHiddenSet();s.add(histKey(o));localStorage.setItem(KEY+'_dash_hidden',JSON.stringify([...s]));}
+function setDelTopic(k){delTopic=k;delSel.clear();render();}
+function toggleDelSel(key,on){if(on)delSel.add(key);else delSel.delete(key);const el=document.getElementById('delCount');if(el)el.textContent=delSel.size;}
+function delRows(){
+  if(delTopic==='req') return reqs.map((r,ri)=>({key:'req:'+ri,o:r})).filter(o=>!isHistHidden(o.o)).reverse();
+  if(delTopic==='in') return tx.map((x,ti)=>({key:'tx:'+ti,o:x})).filter(o=>o.o.type==='รับเข้า'&&!isHistHidden(o.o)).reverse();
+  return tx.map((x,ti)=>({key:'tx:'+ti,o:x})).filter(o=>!isDashHidden(o.o)).reverse();
+}
+function delSelectAll(on){delSel.clear();if(on)delRows().forEach(r=>delSel.add(r.key));render();}
+function deleteSelectedHist(){
+  if(!delSel.size){alert('ติ๊กเลือกรายการที่จะลบก่อนครับ');return;}
+  const topicName=delTopic==='req'?'ประวัติเบิก':delTopic==='in'?'ประวัติรับเข้า':'รายการล่าสุดที่รับเข้า / ออก';
+  if(!confirm('ลบ '+delSel.size+' รายการ ออกจากหัวข้อ '+topicName+'?\n\nลบเฉพาะการแสดงในหน้านี้เท่านั้น สต๊อกและไฟล์ Excel จะไม่ถูกลบ'))return;
+  delSel.forEach(key=>{
+    const parts=key.split(':');const idx=Number(parts[1]);
+    if(parts[0]==='req'){if(reqs[idx])hideHist(reqs[idx]);}
+    else if(tx[idx]){if(delTopic==='recent')hideDash(tx[idx]);else hideHist(tx[idx]);}
+  });
+  delSel.clear();saveTx();saveReq();render();
+}
+function renderDelData(app){
+  const rows=delRows();
+  const topics=[['recent','รายการล่าสุดที่รับเข้า / ออก'],['req','ประวัติเบิก'],['in','ประวัติรับเข้า']];
+  const rowHtml=rows.map(({key,o})=>{
+    const detail=delTopic==='req'
+      ? esc((items.find(x=>x.name===o.name)||{}).code||'')+' '+esc(o.name)+' • ผู้เบิก '+esc(o.p||'-')+' • '+esc(o.status||'')
+      : esc(o.type||'')+' '+esc(o.name)+(o.p?' • '+esc(o.p):'')+(o.po?' • PO '+esc(o.po):'')+(o.job?' • JOB '+esc(o.job):'');
+    return '<tr><td><input type="checkbox" '+(delSel.has(key)?'checked':'')+' onchange="toggleDelSel(\''+key+'\',this.checked)" style="width:18px;height:18px"></td><td>'+new Date(o.t).toLocaleString('th-TH')+'</td><td>'+detail+'</td><td>'+o.qty+' '+esc(o.unit||'')+'</td></tr>';
+  }).join('');
+  app.innerHTML='<div class="card"><h2>🗑️ ลบข้อมูล</h2><p><small class="m">เลือกหัวข้อ แล้วติ๊กทีละรายการหรือเลือกทั้งหมด ลบเฉพาะการแสดงเท่านั้น สต๊อกและไฟล์ Excel ไม่ถูกลบ</small></p>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">'+topics.map(t=>'<button class="chip '+(delTopic===t[0]?'on':'')+'" style="background:'+(delTopic===t[0]?'#2f8fe8':'#e8eef4')+';color:'+(delTopic===t[0]?'#fff':'#334155')+'" onclick="setDelTopic(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><button class="btn g" onclick="delSelectAll(true)">☑️ เลือกทั้งหมด</button><button class="btn g" onclick="delSelectAll(false)">ล้างที่เลือก</button><button class="btn" style="background:#d9453d;color:#fff" onclick="deleteSelectedHist()">🗑️ ลบที่เลือก (<span id="delCount">'+delSel.size+'</span>)</button><span><small class="m">ทั้งหมด '+rows.length+' รายการ</small></span></div>'
+    +(rows.length?'<div class="tbl"><table><thead><tr><th>เลือก</th><th>วันที่</th><th>รายการ</th><th>จำนวน</th></tr></thead><tbody>'+rowHtml+'</tbody></table></div>':'<span class="m">ไม่มีรายการในหัวข้อนี้</span>')
+    +'</div>';
+}
+function borrowedOf(i){return reqs.reduce((s,r)=>s+((r.name===i.name&&r.status==='อนุมัติ')?(Number(r.qty)||0):0),0);}
+let cur='stock', catFilter='ทั้งหมด', q='', stockSort='', printCat='ทั้งหมด';
+function setStockSort(k){ stockSort = (stockSort===k+'-asc') ? k+'-desc' : (stockSort===k+'-desc' ? '' : k+'-asc'); render(); }
+function sortArrow(k){ if(stockSort===k+'-asc') return ' ▲'; if(stockSort===k+'-desc') return ' ▼'; return ' ↕'; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(items)); cloudSave(); }
+function saveTx(){ localStorage.setItem(KEY+'_tx', JSON.stringify(tx)); cloudSave(); }
+function saveReq(){ localStorage.setItem(KEY+'_req', JSON.stringify(reqs)); cloudSave(); }
+function esc(t){ return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const CAT_ORDER=['สายไฟและอุปกรณ์ไฟฟ้าทั่วไป','สุขภัณฑ์และอุปกรณ์ประปา','เครื่องมือและวัสดุสิ้นเปลือง','ระบบปรับอากาศและงานท่อ','ระบบกล้องวงจรปิด','วัสดุสิ้นเปลืองแม่บ้านและรปภ'];
+function catNum(c){ const i=CAT_ORDER.indexOf(c); return i>=0?String(i+1):''; }
+function catLabel(c){ const n=catNum(c); return n? n+'. '+c : c; }
+function cats(){ const s=new Set(CAT_ORDER); items.forEach(i=>{ if(i.cat) s.add(i.cat); }); return [...s].sort((a,b)=>{ const ia=CAT_ORDER.indexOf(a), ib=CAT_ORDER.indexOf(b); if(ia>=0&&ib>=0) return ia-ib; if(ia>=0) return -1; if(ib>=0) return 1; return a.localeCompare(b,'th'); }); }
+const ADMINS = { 'กวิน':'กวิน (วิน)', 'วิน':'กวิน (วิน)', 'kawin':'กวิน (วิน)', 'kawin eng':'กวิน (วิน)', 'win':'กวิน (วิน)', 'กรทิพา':'กรทิพา (ตาล)', 'ตาล':'กรทิพา (ตาล)', 'krathipa':'กรทิพา (ตาล)', 'tal':'กรทิพา (ตาล)', 'นันทวัน':'นันทวัน (เนล)', 'เนล':'นันทวัน (เนล)', 'nantawan':'นันทวัน (เนล)', 'nel':'นันทวัน (เนล)' };
+let ADMIN_NAME = sessionStorage.getItem('stock_admin_name')||'';
+function isLoggedIn(){ return !!ADMIN_NAME; }
+function doLogin(){ const nameRaw=document.getElementById('login_name').value.trim(); const pw=document.getElementById('login_pw').value.trim(); const key=nameRaw.toLowerCase(); const who=ADMINS[key]; if(!who){ alert('ชื่อนี้ไม่มีสิทธิ์เข้าใช้งาน'); return; } if(pw!=='123456'){ alert('รหัสผ่านไม่ถูกต้อง'); return; } ADMIN_NAME=who; sessionStorage.setItem('stock_admin_name', who); cur='dash'; render(); }
+const APP_VERSION='v6';
+function toggleSettings(){const p=document.getElementById('settingsPanel');const a=document.getElementById('settingsArrow');if(!p)return;const open=p.style.display!=='none';p.style.display=open?'none':'block';if(a)a.textContent=open?'▸':'▾';const v=document.getElementById('appVersion');if(v)v.textContent=APP_VERSION;}
+function doLogout(){ sessionStorage.removeItem('stock_admin_name'); ADMIN_NAME=''; render(); }
+const _QP = new URLSearchParams(location.search);
+const IS_REQONLY = _QP.get('mode')==='reqonly' || (location.hash||'').includes('reqonly');
+function qrUrl(){ return location.origin + location.pathname + '?mode=reqonly'; }
+function showQR(){ const u=qrUrl(); document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data='+encodeURIComponent(u); document.getElementById('qrLink').innerHTML='<small class="m">'+u+'</small>'; document.getElementById('qrModal').classList.add('open'); }
+function closeQR(){ document.getElementById('qrModal').classList.remove('open'); }
+function copyQRLink(){ const u=qrUrl(); if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>alert('คัดลอกลิงก์ QR แล้ว')); else prompt('คัดลอกลิงก์นี้',u); }
+let qrUser='';
+function submitQRName(){ const v=document.getElementById('qr_name').value.trim(); if(!v) return alert('กรุณาใส่ชื่อก่อน'); qrUser=v; render(); }
+function changeQRName(){ qrUser=''; render(); }
+function escAttr(s){ return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function filterReqSuggest(){ const inp=document.getElementById('rq_name'); const box=document.getElementById('rq_suggest'); if(!inp||!box) return; const qv=inp.value.trim(); const f=items.find(x=>x.name===inp.value); document.getElementById('rq_left').value = f ? (f.qty.toLocaleString()+' '+f.unit) : ''; if(!qv){ box.classList.remove('open'); box.innerHTML=''; return; } const ql=qv.toLowerCase(); let list=items.filter(x=>(x.name+' '+x.code+' '+x.cat).toLowerCase().includes(ql)); list.sort((a,b)=>{ const as=a.name.toLowerCase().startsWith(ql)?0:(a.code.toLowerCase().startsWith(ql)?0:1); const bs=b.name.toLowerCase().startsWith(ql)?0:(b.code.toLowerCase().startsWith(ql)?0:1); return as-bs; }); if(!list.length){ box.innerHTML=`<div style="padding:12px"><small class="m">ไม่พบอุปกรณ์ที่ขึ้นต้นด้วย “${esc(qv)}” ในสต็อก</small></div>`; box.classList.add('open'); return; } box.innerHTML=`<div style="padding:8px 12px"><small class="m">เจอ ${list.length} รายการ — แตะเพื่อเลือก</small></div>`+list.slice(0,30).map(x=>`<button type="button" class="sugItem" onmousedown="event.preventDefault();pickReqSuggest('${escAttr(x.name)}')"><span class="sugCode">[${esc(x.code||'')}]</span><span class="sugName">${esc(x.name)}</span><span class="sugQty">เหลือ ${x.qty.toLocaleString()} ${esc(x.unit)}</span></button>`).join(''); box.classList.add('open'); }
+function pickReqSuggest(name){ const inp=document.getElementById('rq_name'); const box=document.getElementById('rq_suggest'); if(inp) inp.value=name; const f=items.find(x=>x.name===name); if(f) document.getElementById('rq_left').value=(f.qty.toLocaleString()+' '+f.unit); if(box){ box.classList.remove('open'); box.innerHTML=''; } if(inp) inp.focus(); }
+let selCodes=[]; let editCode=null; let editMode=false;
+function toggleEditMode(){ editMode=!editMode; if(!editMode){ selCodes=[]; editCode=null; } render(); }
+function toggleSel(code, checked){ if(checked){ if(!selCodes.includes(code)) selCodes.push(code); } else { selCodes=selCodes.filter(c=>c!==code); } render(); }
+function toggleCatSel(codes, checked){ codes.forEach(c=>{ if(checked){ if(!selCodes.includes(c)) selCodes.push(c); } else { selCodes=selCodes.filter(x=>x!==c); } }); render(); }
+function clearSel(){ selCodes=[]; render(); }
+function selectAllVisible(){ const vis=items.filter(i=>(catFilter==='ทั้งหมด'||i.cat===catFilter) && (i.code+' '+i.name+' '+i.cat).toLowerCase().includes(q.toLowerCase())); vis.forEach(i=>{ if(!selCodes.includes(i.code)) selCodes.push(i.code); }); render(); }
+function armDelete(btn, label){ if(!btn) return true; if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.dataset.oldText=btn.innerHTML; btn.innerHTML=label||'ยืนยันลบ?'; btn.style.background='#d9453d'; btn.style.color='#fff'; setTimeout(()=>{ if(btn && btn.dataset.armed){ btn.dataset.armed=''; btn.innerHTML=btn.dataset.oldText||'🗑️'; btn.style.background=''; btn.style.color=''; } },3000); return false; } return true; }
+function deleteSelected(btn){ if(!selCodes.length) return alert('ติ๊กเลือกรหัสที่ต้องการลบก่อน'); if(!armDelete(btn, 'กดอีกครั้งเพื่อลบ '+selCodes.length+' รายการ')) return; items=items.filter(x=>!selCodes.includes(x.code)); selCodes=[]; editCode=null; save(); render(); }
+function deleteOne(code, btn){ if(!armDelete(btn, 'ยืนยันลบ?')) return; items=items.filter(x=>x.code!==code); selCodes=selCodes.filter(c=>c!==code); if(editCode===code) editCode=null; save(); render(); }
+function openEdit(code){ editCode=code; selCodes=[code]; render(); }
+function openEditSelected(){ if(!selCodes.length) return alert('ติ๊กเลือกรหัสที่ต้องการแก้ไขก่อน'); if(selCodes.length>1) return alert('แก้ไขทีละ 1 รายการ — ติ๊กแค่รหัสเดียว'); editCode=selCodes[0]; render(); }
+function cancelEdit(){ editCode=null; render(); }
+function syncEditCode(){const _e=items.find(x=>x.code===editCode);const catEl=document.getElementById('ed_cat');const codeEl=document.getElementById('ed_code');if(!_e||!catEl||!codeEl)return;const ct=catEl.value.trim();codeEl.value=(ct===_e.cat)?_e.code:(ct?nextCode(ct):_e.code);}
+function saveEdit(){ const orig=items.find(x=>x.code===editCode); if(!orig) return; let nc=document.getElementById('ed_code').value.trim(); const nm=document.getElementById('ed_name').value.trim(); const ct=document.getElementById('ed_cat').value.trim()||'ทั่วไป'; if(ct!==orig.cat) nc=nextCode(ct); const un=document.getElementById('ed_unit').value.trim()||orig.unit; const tot=parseFloat(document.getElementById('ed_total').value); const qty=parseFloat(document.getElementById('ed_qty').value); if(!nc) return alert('กรุณากรอกรหัส'); if(!nm) return alert('กรุณากรอกชื่ออุปกรณ์'); if(nc!==editCode && items.some(x=>x.code===nc)) return alert('รหัส '+nc+' มีอยู่แล้ว'); if(isNaN(tot)||tot<0) return alert('จำนวนรับเข้าทั้งหมดไม่ถูกต้อง'); if(isNaN(qty)||qty<0) return alert('คงเหลือไม่ถูกต้อง'); if(qty>tot) return alert('คงเหลือห้ามมากกว่าจำนวนรับเข้าทั้งหมด'); orig.code=nc; orig.name=nm; orig.cat=ct; orig.unit=un; orig.total=tot; orig.qty=qty; selCodes=[nc]; editCode=null; save(); render(); }
+function toggleSidebar(force){ const sb=document.getElementById('sidebar'); const bd=document.getElementById('backdrop'); if(!sb) return; const open = force!==undefined?force:!sb.classList.contains('open'); sb.classList.toggle('open',open); if(bd) bd.classList.toggle('show',open); }
+function go(k){ if(IS_REQONLY && k!=='req'){ alert('หน้านี้สำหรับใบเบิกอย่างเดียว'); return; } if(!IS_REQONLY && !isLoggedIn()){ render(); return; } cur=k; toggleSidebar(false); render(); }
+function resetData(){ if(confirm('รีเซ็ตกลับเป็นข้อมูล Excel 81 รายการ? ประวัติจะถูกล้างด้วย')){ items=JSON.parse(JSON.stringify(SEED)); items.forEach(i=>{ if(i.total==null) i.total=i.qty; }); tx=[]; reqs=[]; save(); saveTx(); saveReq(); render(); } }
+
+const CAT_BY_PREFIX={'E':'สายไฟและอุปกรณ์ไฟฟ้าทั่วไป','ELC':'สายไฟและอุปกรณ์ไฟฟ้าทั่วไป','P':'สุขภัณฑ์และอุปกรณ์ประปา','PLB':'สุขภัณฑ์และอุปกรณ์ประปา','T':'เครื่องมือและวัสดุสิ้นเปลือง','CON':'เครื่องมือและวัสดุสิ้นเปลือง','A':'ระบบปรับอากาศและงานท่อ','HAC':'ระบบปรับอากาศและงานท่อ','C':'ระบบกล้องวงจรปิด','CTV':'ระบบกล้องวงจรปิด','H':'วัสดุสิ้นเปลืองแม่บ้านและรปภ','HSK':'วัสดุสิ้นเปลืองแม่บ้านและรปภ'};
+function normalizeItemCats(){
+  if(!Array.isArray(items)) return;
+  items.forEach(i=>{
+    if(CAT_ORDER.includes(i.cat)) return;
+    const m=String(i.code||'').toUpperCase().match(/^[A-Z]+/);
+    const p=m?m[0]:'';
+    if(CAT_BY_PREFIX[p]) i.cat=CAT_BY_PREFIX[p];
+    else if(p && CAT_BY_PREFIX[p[0]]) i.cat=CAT_BY_PREFIX[p[0]];
+  });
+}
+function onStockSearch(el){
+  q=el.value;
+  const pos=(typeof el.selectionStart==='number')?el.selectionStart:q.length;
+  render();
+  const n=document.getElementById('stockSearch');
+  if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
+}
+function render(){
+  normalizeItemCats();
+  const app=document.getElementById('app');
+  const topNav=document.getElementById('topNav'); const logoutBtn=document.getElementById('logoutBtn'); const adminNameEl=document.getElementById('adminName');
+  const qrBtn=document.getElementById('qrTopBtn'); const sidebar=document.getElementById('sidebar'); const mainCol=document.getElementById('mainCol'); const topbar=document.getElementById('topbar'); const userAv=document.getElementById('userAv');
+  if(IS_REQONLY){ cur='req'; if(sidebar) sidebar.style.display='none'; if(mainCol) mainCol.classList.add('full'); if(topbar) topbar.style.display='flex'; if(topNav) topNav.style.display='none'; if(logoutBtn) logoutBtn.style.display='none'; if(adminNameEl) adminNameEl.textContent=''; if(qrBtn) qrBtn.style.display='none'; if(!qrUser){ app.innerHTML = `<div class="card" style="max-width:420px;margin:60px auto;text-align:center"><h2 style="margin-top:0">📱 ใบขอเบิก</h2><p><small class="m">สแกน QR เข้ามาแล้ว ใส่ชื่อก่อนเข้าใช้งาน</small></p><label style="text-align:left">ชื่อผู้ใช้งาน</label><input id="qr_name" placeholder="พิมพ์ชื่อ-นามสกุล" onkeydown="if(event.key==='Enter') submitQRName()"><p><small class="m">พิมพ์ชื่อใหม่ทุกครั้ง ไม่มีการจำรายชื่อ</small></p><button class="btn" style="width:100%;margin-top:14px" onclick="submitQRName()">OK</button></div>`; const _ni=document.getElementById('qr_name'); if(_ni) _ni.focus(); return; } }
+  else if(!isLoggedIn()){ if(sidebar) sidebar.style.display='none'; if(mainCol) mainCol.classList.add('full'); if(topbar) topbar.style.display='none'; if(topNav) topNav.style.display='none'; if(logoutBtn) logoutBtn.style.display='none'; if(adminNameEl) adminNameEl.textContent=''; if(qrBtn) qrBtn.style.display='none'; app.innerHTML = `<div class="card" style="max-width:420px;margin:60px auto;text-align:center"><h2 style="margin-top:0">🔐 เข้าสู่ระบบแอดมิน</h2><label style="text-align:left">ชื่อผู้ใช้</label><input id="login_name" placeholder=""><label style="text-align:left">รหัสผ่าน</label><input id="login_pw" type="password" placeholder="" onkeydown="if(event.key==='Enter') doLogin()"><button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">เข้าสู่ระบบ</button></div>`; const ni=document.getElementById('login_name'); if(ni) ni.focus(); return; }
+  if(sidebar) sidebar.style.display=''; if(mainCol) mainCol.classList.remove('full'); if(topbar) topbar.style.display=''; if(topNav) topNav.style.display=''; if(logoutBtn) logoutBtn.style.display=''; if(qrBtn) qrBtn.style.display=''; if(adminNameEl) adminNameEl.textContent=ADMIN_NAME; if(userAv) userAv.textContent=(ADMIN_NAME||'ก').trim().charAt(0); document.querySelectorAll('.navItem[data-nav]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-nav')===cur));
+  const totalQty = items.reduce((s,i)=>s+i.qty,0);
+  if(cur==='dash'){
+    const byCat = {};
+    items.forEach(i=>{ byCat[i.cat]=(byCat[i.cat]||0)+i.qty; });
+    const _low = lowList();
+    app.innerHTML = `${_low.length?`<div class="alertbox"><b>⚠️ แจ้งเตือน สินค้าคงเหลือน้อยกว่า 30%</b> — ${_low.length} รายการ ${ _low.filter(x=>(x.total??x.qty)===2).length? `<small>(วัสดุที่มีแค่ 2 ชิ้น จะเตือนตอนเหลือ 1 ชิ้น)</small>`:''}<div style="margin-top:8px">${_low.map(x=>`<div>🔴 [${esc(x.code||'')}] ${esc(x.name)} — คงเหลือ <b>${x.qty} ${esc(x.unit)}</b> / ทั้งหมด ${x.total??x.qty} ${esc(x.unit)} (${lowPct(x)}%)${(x.total??x.qty)===2?' <small>• เตือนตามกฎ 2 ชิ้น</small>':''}</div>`).join('')}</div></div>`:''}<div class="stats"><div class="stat hot"><small>สินค้าทั้งหมด</small><b>${items.length} รายการ</b></div><div class="stat"><small>ยอดคงเหลือรวม</small><b>${totalQty.toLocaleString()}</b></div><div class="stat"><small>จำนวนรับเข้าทั้งหมด</small><b>${items.reduce((s,i)=>s+(i.total??i.qty),0).toLocaleString()}</b></div><div class="stat"><small>หมวดหมู่</small><b>${cats().length} หมวด</b></div></div>
+    <div class="card"><h2>สต็อกแยกตามหมวดหมู่</h2>${cats().map(c=>{ const n=items.filter(i=>i.cat===c).length; const s=items.filter(i=>i.cat===c).reduce((a,i)=>a+i.qty,0); const pct=Math.max(2, Math.round(s/Math.max(1,totalQty)*100)); return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><span style="flex:0 0 38%"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${catColor(c)};margin-right:6px;vertical-align:middle"></span>${esc(catLabel(c))} <small class="m">(${n} รายการ)</small></span><div style="flex:1;background:${catBg(c)};height:10px;border-radius:99px;overflow:hidden"><div style="width:${pct}%;background:${catColor(c)};height:100%"></div></div><b>${s.toLocaleString()}</b></div>`; }).join('')}</div>
+    <div class="card"><h2>รายการล่าสุดที่รับเข้า / เบิก</h2>${tx.filter(t=>!isDashHidden(t)).slice(-10).reverse().map(t=>`<div>${new Date(t.t).toLocaleString('th-TH')} — ${esc(t.type)} ${esc(t.name)} ${t.qty} ${esc(t.unit)}</div>`).join('') || '<span class="m">ยังไม่มีประวัติ</span>'}</div>`;
+  } else if(cur==='stock'){
+    const allCats=['ทั้งหมด',...cats()];
+    app.innerHTML = `<div class="card"><h2>สต็อกสินค้า</h2><input id="stockSearch" placeholder="🔍 ค้นหาชื่ออุปกรณ์ / หมวดหมู่..." value="${esc(q)}" oninput="onStockSearch(this)" autocomplete="off">
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">${allCats.map((c,ci)=>`<button class="chip ${c===catFilter?'on':''}" style="background:${c==='ทั้งหมด'?'#e8eef4':catColor(c)};color:${c==='ทั้งหมด'?'#334155':'#fff'}" onclick="catFilter='${esc(c).replace(/'/g,"\\'")}';render()">${c==='ทั้งหมด'?'ทั้งหมด':esc(catLabel(c))}</button>`).join('')}</div>
+    
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${editMode?`<button class="btn g" onclick="selectAllVisible()">☑️ เลือกทั้งหมดที่เห็น</button><button class="btn g" onclick="clearSel()">ล้างที่เลือก</button><button class="btn" style="background:#e8890c;color:#fff" onclick="openEditSelected()">✏️ แก้ไขรายการที่ติ๊ก</button><button class="btn" style="background:#d9453d;color:#fff" onclick="deleteSelected(this)">🗑️ ลบที่เลือก</button><button class="btn g" onclick="toggleEditMode()">ปิดโหมดแก้ไข</button><span style="align-self:center"><small class="m">ติ๊กแล้ว <b>${selCodes.length}</b> รายการ: ${selCodes.map(c=>'['+esc(c)+']').join(' ')||'-'}</small></span>`:`<button class="btn" style="background:#e8890c;color:#fff" onclick="toggleEditMode()">✏️ แก้ไขข้อมูล</button><span style="align-self:center"><small class="m">กดแก้ไขข้อมูลก่อน ช่องติ๊กถึงจะขึ้น</small></span>`}</div></div>
+    ${editCode?(()=>{ const _e=items.find(x=>x.code===editCode); if(!_e) return ''; return `<div class="card" style="border:2px solid #e8890c"><h2 style="margin-top:0">✏️ แก้ไขข้อมูล — [${esc(_e.code)}] ${esc(_e.name)}</h2><div class="row"><div><label>รหัส</label><input id="ed_code" value="${esc(_e.code)}"></div><div><label>ชื่ออุปกรณ์</label><input id="ed_name" value="${esc(_e.name)}"></div></div><div class="row"><div><label>หมวดหมู่</label><input id="ed_cat" value="${esc(_e.cat)}" oninput="syncEditCode()"></div><div><label>หน่วย</label><input id="ed_unit" value="${esc(_e.unit)}"></div></div><div class="row"><div><label>จำนวนรับเข้าทั้งหมด</label><input id="ed_total" type="number" min="0" value="${_e.total??_e.qty}"></div><div><label>คงเหลือ</label><input id="ed_qty" type="number" min="0" value="${_e.qty}"></div></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="saveEdit()">💾 บันทึกการแก้ไข</button><button class="btn g" onclick="cancelEdit()">ยกเลิก</button></div></div>`; })():''}${(()=>{ const _l=lowList().filter(x=>catFilter==='ทั้งหมด'||x.cat===catFilter); return _l.length?`<div class="alertbox"><b>⚠️ สินค้าคงเหลือน้อยกว่า 30%</b> — ${_l.length} รายการ <small>(วัสดุที่มีแค่ 2 ชิ้น เตือนตอนเหลือ 1 ชิ้น)</small><div style="margin-top:6px">${_l.map(x=>`<div>🔴 [${esc(x.code||'')}] ${esc(x.name)} — เหลือ ${x.qty} / ${x.total??x.qty} ${esc(x.unit)} (${lowPct(x)}%)</div>`).join('')}</div></div>`:''; })()}
+    ${stockSort?(()=>{ let flat = items.filter(i=>(catFilter==='ทั้งหมด'||i.cat===catFilter) && (i.code+' '+i.name+' '+i.cat).toLowerCase().includes(q.toLowerCase()));
+      const [sk, sd] = stockSort.split('-'); const dir = sd==='desc'?-1:1;
+      flat.sort((a,b)=>{ if(sk==='cat') return dir * catLabel(a.cat).localeCompare(catLabel(b.cat),'th'); if(sk==='qty') return dir * (a.qty - b.qty); if(sk==='total') return dir * ((a.total??a.qty) - (b.total??b.qty)); return 0; });
+      return `<div class="card" style="margin-top:12px"><div class="tbl"><table><thead><tr>${editMode?'<th></th>':''}<th>รหัส</th><th>อุปกรณ์</th><th style="cursor:pointer" onclick="setStockSort('cat')">หมวดหมู่${sortArrow('cat')}</th><th style="cursor:pointer" onclick="setStockSort('total')">จำนวนรับเข้าทั้งหมด${sortArrow('total')}</th><th>จำนวนเบิก</th><th style="cursor:pointer" onclick="setStockSort('qty')">คงเหลือ${sortArrow('qty')}</th><th>หน่วย</th><th>สถานะ</th>${editMode?'<th>จัดการ</th>':''}</tr></thead><tbody>${flat.map(i=>`<tr class="${isLow(i)?'lowrow':''}">${editMode?`<td><input type="checkbox" ${selCodes.includes(i.code)?'checked':''} onchange="toggleSel('${esc(i.code||'')}', this.checked)" style="width:18px;height:18px;cursor:pointer"></td>`:''}<td><b>${esc(i.code||'')}</b></td><td>${esc(i.name)}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${catColor(i.cat)};margin-right:6px;vertical-align:middle"></span>${esc(catLabel(i.cat))}</td><td>${(i.total??i.qty).toLocaleString()}</td><td>${borrowedOf(i).toLocaleString()}</td><td><b>${i.qty.toLocaleString()}</b></td><td>${esc(i.unit)}</td><td>${isLow(i)?`<span class='lowbadge'>⚠️ ใกล้หมด ${lowPct(i)}%</span>`:'<small class="m">ปกติ</small>'}</td>${editMode?`<td><button class="btn g" style="padding:4px 10px" onclick="openEdit('${esc(i.code||'')}')">✏️</button> <button class="btn g" style="padding:4px 10px;color:#d9453d" onclick="deleteOne('${esc(i.code||'')}', this)">🗑️</button></td>`:''}</tr>`).join('') || `<tr><td colspan="9"><small class="m">ไม่พบรายการ</small></td></tr>`}</tbody></table></div></div>`; })() : ''}
+    ${!stockSort ? cats().filter(c=>catFilter==='ทั้งหมด'||c===catFilter).map((c,ci)=>{
+      const list = items.filter(i=>i.cat===c && (i.code+' '+i.name+' '+i.cat).toLowerCase().includes(q.toLowerCase()));
+      if(!list.length && !(c==='วัสดุสิ้นเปลืองแม่บ้านและรปภ' && !q)) return '';
+      return `<div class="cathead" style="background:${catBg(c)};border-left:6px solid ${catColor(c)}">${esc(catLabel(c))} — ${list.length} รายการ • จำนวนรับเข้าทั้งหมด ${list.reduce((s,i)=>s+(i.total??i.qty),0).toLocaleString()} • คงเหลือ ${list.reduce((s,i)=>s+i.qty,0).toLocaleString()}</div><div class="card" style="margin-top:0"><div class="tbl"><table><thead><tr>${editMode?`<th><input type="checkbox" onchange="toggleCatSel(list.map(x=>x.code), this.checked)" style="width:18px;height:18px;cursor:pointer" title="เลือกทั้งหมดในหมวดนี้"></th>`:''}<th>รหัส</th><th>อุปกรณ์</th><th>หมวดหมู่</th><th>จำนวนรับเข้าทั้งหมด</th><th>จำนวนเบิก</th><th>คงเหลือ</th><th>หน่วย</th><th>สถานะ</th>${editMode?'<th>จัดการ</th>':''}</tr></thead><tbody>${list.map(i=>`<tr class="${isLow(i)?'lowrow':''}">${editMode?`<td><input type="checkbox" ${selCodes.includes(i.code)?'checked':''} onchange="toggleSel('${esc(i.code||'')}', this.checked)" style="width:18px;height:18px;cursor:pointer"></td>`:''}<td><b>${esc(i.code||'')}</b></td><td>${esc(i.name)}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${catColor(i.cat)};margin-right:6px;vertical-align:middle"></span>${esc(catLabel(i.cat))}</td><td>${(i.total??i.qty).toLocaleString()}</td><td>${borrowedOf(i).toLocaleString()}</td><td><b>${i.qty.toLocaleString()}</b></td><td>${esc(i.unit)}</td><td>${isLow(i)?`<span class='lowbadge'>⚠️ ใกล้หมด ${lowPct(i)}%</span>`:'<small class="m">ปกติ</small>'}</td>${editMode?`<td><button class="btn g" style="padding:4px 10px" onclick="openEdit('${esc(i.code||'')}')">✏️</button> <button class="btn g" style="padding:4px 10px;color:#d9453d" onclick="deleteOne('${esc(i.code||'')}', this)">🗑️</button></td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+    }).join('') : ''}`;
+  } else if(cur==='in'){
+    app.innerHTML = `<div class="card" style="max-width:720px"><h2>รับสินค้าเข้าคลัง</h2>
+    <label>อุปกรณ์ (พิมพ์ชื่อใหม่ได้เลย)</label><input id="in_name" list="itemlist" placeholder=""><datalist id="itemlist">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist>
+    <input type="hidden" id="in_code" value="">
+    <div class="row"><div><label>หน่วย (เลือก)</label><select id="in_unit"><option value=""></option><option value="ชุด">ชุด</option><option value="PCS">PCS</option><option value="pcs">pcs</option><option value="หลอด">หลอด</option><option value="คู่">คู่</option><option value="ม้วน">ม้วน</option><option value="กล่อง">กล่อง</option><option value="RL">RL</option><option value="M">M</option><option value="เมตร">เมตร</option><option value="ตัว">ตัว</option><option value="เส้น">เส้น</option><option value="แผ่น">แผ่น</option><option value="ถัง">ถัง</option><option value="เครื่อง">เครื่อง</option><option value="SET">SET</option><option value="EA">EA</option><option value="Roll">Roll</option><option value="ลูก">ลูก</option><option value="ถุง">ถุง</option></select></div><div><label>หมวดหมู่</label><select id="in_cat" onchange="updateAutoCode()"><option value=""></option>${cats().map(c=>`<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label>จำนวนที่รับ</label><input id="in_qty" type="number" min="1" value="" placeholder=""></div><div><label>ผู้รับ</label><input id="in_p"></div></div>
+    <div class="row"><div><label>เลขที่ใบสั่งซื้อ/PO</label><input id="in_po" placeholder=""></div><div><label>หมายเหตุ</label><input id="in_r"></div></div><button class="btn" style="margin-top:14px" onclick="doIn()">บันทึกรับเข้า</button></div>
+    <p><small class="m">ถ้าพิมพ์ชื่อที่มีอยู่แล้ว จะบวกยอดเพิ่มให้ทั้ง <b>จำนวนรับเข้าทั้งหมด</b> และ <b>คงเหลือ</b> ถ้าพิมพ์ชื่อใหม่ จะสร้างรายการใหม่ให้เอง • เบิกออกจะลดแค่คงเหลือ จำนวนรับเข้าทั้งหมดจะไม่ลด</small></p>`;
+    function updateAutoCode(){ const nm=document.getElementById('in_name').value.trim(); const catEl=document.getElementById('in_cat'); const codeEl=document.getElementById('in_code'); if(!codeEl) return;
+      const same=items.filter(x=>x.name===nm);
+      if(same.length){ codeEl.innerHTML=same.map(x=>`<option value="${esc(x.code||'')}">${esc(x.code||'')} — ${esc(x.unit)} — ${esc(catLabel(x.cat))}</option>`).join(''); codeEl.value=same[0].code||''; return; }
+      const cat=catEl?catEl.value:''; if(cat){ const nc=nextCode(cat); codeEl.innerHTML=`<option value="${esc(nc)}">${esc(nc)} — รหัสใหม่</option>`; codeEl.value=nc; } else { codeEl.innerHTML='<option value="">เลือกหมวดหมู่ก่อน</option>'; codeEl.value=''; } }
+    function syncCodeChoice(){ const codeEl=document.getElementById('in_code'); if(!codeEl||!codeEl.value) return; const f=items.find(x=>x.code===codeEl.value); if(!f) return; const unitSel=document.getElementById('in_unit'); if(unitSel){ if(![...unitSel.options].some(o=>o.value===f.unit)){ const o=document.createElement('option'); o.value=f.unit; o.textContent=f.unit; unitSel.appendChild(o); } unitSel.value=f.unit; } const catEl=document.getElementById('in_cat'); if(catEl) catEl.value=f.cat; }
+    const inp=document.getElementById('in_name'); const unitSel=document.getElementById('in_unit'); inp.addEventListener('input',()=>{ const f=items.find(x=>x.name===inp.value); if(f){ if(![...unitSel.options].some(o=>o.value===f.unit)){ const o=document.createElement('option'); o.value=f.unit; o.textContent=f.unit; unitSel.appendChild(o); } unitSel.value=f.unit; document.getElementById('in_cat').value=f.cat; } updateAutoCode(); });
+  } else if(cur==='req'){
+    const pend = reqs.filter(r=>r.status==='รออนุมัติ').length;
+    app.innerHTML = `<div class="card" style="max-width:760px"><h2>📋 ใบเบิกของ</h2>${IS_REQONLY?`<div style="display:flex;gap:8px;align-items:center;background:#eaf6ff;border-radius:10px;padding:10px 12px;margin-top:6px"><span>👤 <b>${esc(qrUser)}</b></span><button class="btn g" style="padding:6px 10px;margin-left:auto" onclick="changeQRName()">เปลี่ยนชื่อ</button></div>`:''}<p><small class="m">รออนุมัติ ${pend} ใบ • อนุมัติแล้วจะตัดสต็อกออกทันที ถ้าของไม่พอจะอนุมัติไม่ได้</small></p>
+    <label>อุปกรณ์ (เลือกจากสต็อก)</label><div class="suggestWrap"><input id="rq_name" placeholder="" autocomplete="off" autocapitalize="off" oninput="filterReqSuggest()" onfocus="filterReqSuggest()" onblur="setTimeout(()=>{ const b=document.getElementById('rq_suggest'); if(b) b.classList.remove('open'); },200)"><div id="rq_suggest" class="suggest"></div></div>    <div class="row"><div><label>จำนวนที่เบิก</label><input id="rq_qty" type="number" min="1" value=""></div><div><label>คงเหลือในสต็อก</label><input id="rq_left" readonly placeholder=""></div></div>
+    <div class="row"><div><label>ผู้เบิก</label><input id="rq_p" value="${IS_REQONLY?esc(qrUser):''}" placeholder=""></div><div><label>แผนก / ฝ่าย</label><input id="rq_d" placeholder=""></div></div>
+    <div class="row"><div><label>ชั้น / สถานที่ใช้งาน</label><input id="rq_loc" placeholder=""></div><div><label>เลขที่ JOB SERVICE</label><input id="rq_job" placeholder=""></div></div>
+    <div><label>หมายเหตุ</label><input id="rq_r" placeholder=""></div>
+    <button class="btn" style="margin-top:14px" onclick="doReq()">+ สร้างใบเบิก</button></div>${IS_REQONLY?`<p style='text-align:center'><small class='m'>หน้านี้สำหรับใบเบิกอย่างเดียว ไม่เห็นหัวข้ออื่น</small></p>`:``}
+`;
+    const inp=document.getElementById('rq_name'); if(inp){ inp.addEventListener('input',filterReqSuggest); }
+  } else if(cur==='approve'){
+    const pend = reqs.filter(r=>r.status==='รออนุมัติ').length;
+    app.innerHTML = `<div class="card"><h2>✅ อนุมัติ/เบิก</h2><p><small class="m">รออนุมัติ ${pend} ใบ • อนุมัติแล้ว ${reqs.filter(r=>r.status==='อนุมัติ').length} ใบ • ปฏิเสธ ${reqs.filter(r=>r.status==='ปฏิเสธ').length} ใบ • กดอนุมัติแล้วจะตัดสต็อกออกทันที</small></p>${reqs.length?`<div class="tbl"><table><thead><tr><th>วันที่</th><th>ผู้เบิก</th><th>แผนก</th><th>ชั้น / สถานที่ใช้งาน</th><th>รหัส</th><th>อุปกรณ์</th><th>จำนวน</th><th>หมายเหตุ</th><th>เลขที่ JOB SERVICE</th><th>สถานะ</th><th></th></tr></thead><tbody>${[...reqs].reverse().map((r,idx)=>{ const ri = reqs.length-1-idx; return `<tr><td>${new Date(r.t).toLocaleString('th-TH')}</td><td>${esc(r.p||'-')}</td><td>${esc(r.d||'-')}</td><td>${esc(r.loc||'-')}</td><td>${esc((items.find(x=>x.name===r.name)||{}).code||'')}</td><td>${esc(r.name)}</td><td>${r.qty} ${esc(r.unit)}</td><td>${esc(cleanNote(r.r))}</td><td>${esc(r.job||'-')}</td><td>${r.status==='อนุมัติ'?'✅ อนุมัติ / ตัดสต็อกแล้ว':r.status==='ปฏิเสธ'?'❌ ปฏิเสธ':'⏳ รออนุมัติ'}</td><td>${r.status==='รออนุมัติ'?`<button class="btn" style="padding:6px 12px" onclick="approveReq(${ri})">อนุมัติ + ตัดสต็อก</button> <button class="btn g" style="padding:6px 12px" onclick="rejectReq(${ri})">ปฏิเสธ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<span class="m">ยังไม่มีใบเบิก — สร้างได้ที่หน้า ใบเบิกของ</span>'}</div>`;
+  } else if(cur==='hist'){
+    const inTx = tx.map((x,ti)=>({x,ti})).filter(o=>o.x.type==='รับเข้า'&&!isHistHidden(o.x)); const visReqs = reqs.map((r,ri)=>({r,ri})).filter(o=>!isHistHidden(o.r));
+    app.innerHTML = `<div class="card"><h2>ประวัติ — ดึงจากรายการใบเบิกของ</h2><p><small class="m">ทั้งหมด ${visReqs.length} ใบ • อนุมัติแล้ว ${visReqs.filter(o=>o.r.status==='อนุมัติ').length} ใบ • รออนุมัติ ${visReqs.filter(o=>o.r.status==='รออนุมัติ').length} ใบ • ปฏิเสธ ${visReqs.filter(o=>o.r.status==='ปฏิเสธ').length} ใบ</small></p>${visReqs.length?`<div class="tbl"><table><thead><tr><th>วันที่เบิก</th><th>ผู้เบิก</th><th>แผนก</th><th>ชั้น / สถานที่ใช้งาน</th><th>อุปกรณ์</th><th>จำนวนที่เบิก</th><th>สถานะ</th><th>หมายเหตุ</th><th>เลขที่ JOB SERVICE</th></tr></thead><tbody>${[...visReqs].reverse().map(({r,ri})=>`<tr><td>${new Date(r.t).toLocaleString('th-TH')}</td><td>${esc(r.p||'-')}</td><td>${esc(r.d||'-')}</td><td>${esc(r.loc||'-')}</td><td>${esc((items.find(x=>x.name===r.name)||{}).code||'')}</td><td>${esc(r.name)}</td><td>${r.qty} ${esc(r.unit)}</td><td>${r.status==='อนุมัติ'?'✅ อนุมัติ / ตัดสต็อกแล้ว':r.status==='ปฏิเสธ'?'❌ ปฏิเสธ':'⏳ รออนุมัติ'}</td><td>${esc(cleanNote(r.r))}</td><td>${esc(r.job||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<span class="m">ยังไม่มีใบเบิก — สร้างได้ที่หน้า ใบเบิกของ</span>'}</div>
+    <div class="card"><h2>ประวัติรับเข้า</h2>${inTx.length?`<div class="tbl"><table><thead><tr><th>วันที่</th><th>อุปกรณ์</th><th>จำนวนที่รับ</th><th>ผู้รับ</th><th>เลขที่ใบสั่งซื้อ/PO</th><th>หมายเหตุ</th></tr></thead><tbody>${[...inTx].reverse().map(({x,ti})=>`<tr><td>${new Date(x.t).toLocaleString('th-TH')}</td><td>${esc(x.name)}</td><td>${x.qty} ${esc(x.unit)}</td><td>${esc(x.p||'-')}</td><td>${esc(x.po||'-')}</td><td>${esc(cleanNote(x.r))}</td></tr>`).join('')}</tbody></table></div>`:'<span class="m">ยังไม่มีประวัติรับเข้า</span>'}</div>`;
+  } else if(cur==='deldata'){
+    renderDelData(app);
+  } else if(cur==='print'){
+    if(!window._printSel) window._printSel={cats:[], topics:[]};
+    const _ps=window._printSel; _ps.cats=_ps.cats.filter(c=>cats().includes(c));
+    const _d=new Date();
+    const _inTx=tx.filter(x=>x.type==='รับเข้า');
+    const _selRows = (_ps.topics.includes('stock') ? _ps.cats.reduce((s,c)=>s+items.filter(i=>i.cat===c).length,0) : 0) + (_ps.topics.includes('req') ? reqs.length : 0) + (_ps.topics.includes('in') ? _inTx.length : 0);
+    const _topics=[{k:'stock',icon:'📦',col:'#2f8fe8',name:'สต็อกสินค้า',sub:'ตารางสต็อกแยกตามหมวด',n: _ps.topics.includes('stock') ? _ps.cats.reduce((s,c)=>s+items.filter(i=>i.cat===c).length,0)+' รายการ':'—'},{k:'req',icon:'📋',col:'#e8890c',name:'ประวัติเบิกของ',sub:'รายการใบเบิกทั้งหมด',n:reqs.length+' ใบ'},{k:'in',icon:'⬇️',col:'#1f9d55',name:'ประวัติรับเข้า',sub:'รายการรับเข้าสินค้า',n:_inTx.length+' รายการ'}];
+    app.innerHTML = `<div class="card" style="padding:22px"><div style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:14px;background:#eaf4ff;display:flex;align-items:center;justify-content:center;font-size:26px">🖨️</div><div><h2 style="margin:0">Print</h2><p class="m" style="margin:2px 0 0">เลือกหมวด / หัวข้อ แล้วสั่งปริ้นออก Excel • ${_d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p></div></div>
+    <div style="margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">หมวดสินค้า</h3><div style="display:flex;gap:6px"><button class="btn" style="background:#1f9d55;color:#fff;padding:6px 14px" onclick="togglePrintAll(true)">✓ เลือกทั้งหมด</button><button class="btn" style="background:#e8890c;color:#fff;padding:6px 14px" onclick="togglePrintAll(false)">✕ ล้างทั้งหมด</button></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">${cats().map(c=>{ const list=items.filter(i=>i.cat===c); const sel=_ps.cats.includes(c); return `<div onclick="togglePrintCat('${esc(c)}',${!sel})" style="cursor:pointer;border:${sel?'2px solid '+catColor(c):'1px solid #e5e7eb'};background:${sel?catBg(c):'#fff'};border-radius:14px;padding:14px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" ${sel?'checked':''} style="width:20px;height:20px;margin-top:2px;accent-color:${catColor(c)};flex:0 0 auto" onclick="event.stopPropagation();togglePrintCat('${esc(c)}',this.checked)"><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center"><span style="width:12px;height:12px;border-radius:50%;background:${catColor(c)};flex:0 0 auto"></span><b style="line-height:1.3">${esc(catLabel(c))}</b></div><small class="m">${list.length} รายการ • คงเหลือ ${list.reduce((s,i)=>s+i.qty,0).toLocaleString()} ชิ้น</small>${sel?'<div style="color:'+catColor(c)+';font-size:12px;font-weight:700;margin-top:4px">✓ เลือกแล้ว</div>':''}</div></div>`; }).join('')}</div>
+    <h3 style="margin:18px 0 8px">หัวข้อ</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">${_topics.map(tp=>{ const sel=_ps.topics.includes(tp.k); return `<div onclick="togglePrintTopic('${tp.k}',${!sel})" style="cursor:pointer;border:${sel?'2px solid '+tp.col:'1px solid #e5e7eb'};background:${sel?tp.col+'22':'#fff'};border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center"><input type="checkbox" ${sel?'checked':''} style="width:20px;height:20px;accent-color:${tp.col};flex:0 0 auto" onclick="event.stopPropagation();togglePrintTopic('${tp.k}',this.checked)"><div><div style="font-size:22px">${tp.icon}</div><b>${tp.name}</b><div><small class="m">${tp.sub} • ${tp.n}</small></div>${sel?'<div style="color:'+tp.col+';font-size:12px;font-weight:700">✓ เลือกแล้ว</div>':''}</div></div>`; }).join('')}</div>
+    <div style="margin-top:18px;background:#f1f5f9;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span>เลือกแล้ว <b style="color:#2f8fe8">${_ps.cats.length} หมวด</b> • <b style="color:#2f8fe8">${_ps.topics.length} หัวข้อ</b> • ประมาณ <b>${_selRows.toLocaleString()} แถว</b></span><span class="m">ไฟล์ Excel จะแยกแผ่นตามหมวด / หัวข้อที่เลือก</span></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="background:#2f8fe8;color:#fff;padding:14px 28px;font-size:16px;flex:1;min-width:220px" onclick="printToExcel()">📥 ปริ้นออก Excel</button><button class="btn g" style="padding:14px 20px" onclick="go('stock')">← กลับหน้าสต็อก</button></div></div>`;
+  }
+
+}
+function doIn(){
+  const name=document.getElementById('in_name').value.trim();
+  const unit=document.getElementById('in_unit').value.trim()||'ชิ้น';
+  const cat=document.getElementById('in_cat').value.trim();
+  if(!cat) return alert('กรุณาเลือกหมวดหมู่');
+  const qty=parseFloat(document.getElementById('in_qty').value)||0;
+  const p=document.getElementById('in_p').value.trim();
+  const r=document.getElementById('in_r').value.trim();
+  const po=document.getElementById('in_po').value.trim();
+  let code=document.getElementById('in_code').value.trim();
+  if(!name) return alert('กรุณากรอกชื่ออุปกรณ์');
+  if(!qty) return alert('กรุณากรอกจำนวน');
+  const f=items.find(x=>x.name===name && x.unit===unit);
+  if(f){ f.qty+=qty; f.total=(f.total??f.qty-qty)+qty; if(code) f.code=code; if(!f.code) f.code=nextCode(f.cat||cat); } else { if(!code) code=nextCode(cat); items.push({name,cat,unit,qty,total:qty,min:0,code}); }
+  tx.push({t:Date.now(),type:'รับเข้า',name,unit,qty,p,r,po});
+  save(); saveTx(); alert('บันทึกรับเข้าแล้ว: '+name+' +'+qty+' '+unit); go('stock');
+}
+function doReq(){
+  const name=document.getElementById('rq_name').value.trim();
+  const qty=parseFloat(document.getElementById('rq_qty').value)||0;
+  const p=document.getElementById('rq_p').value.trim();
+  const d=document.getElementById('rq_d').value.trim();
+  const r=document.getElementById('rq_r').value.trim();
+  const job=document.getElementById('rq_job').value.trim();
+  const loc=document.getElementById('rq_loc').value.trim();
+  if(!name) return alert('กรุณาเลือกอุปกรณ์');
+  if(!qty) return alert('กรุณากรอกจำนวนที่เบิก');
+  if(!p) return alert('กรุณากรอกชื่อผู้เบิก');
+  const f=items.find(x=>x.name===name);
+  if(!f) return alert('ไม่พบอุปกรณ์นี้ในสต็อก กรุณาเลือกรายการจากสต็อก หรือรับเข้าในหน้า รับสินค้าเข้า ก่อน');
+  reqs.push({t:Date.now(),name,unit:f.unit,qty,p,d,r,job,loc,status:'รออนุมัติ'});
+  saveReq(); if(IS_REQONLY){ alert('ส่งใบเบิกแล้ว รอแอดมินอนุมัติ'); document.getElementById('rq_name').value=''; document.getElementById('rq_qty').value=''; document.getElementById('rq_r').value=''; document.getElementById('rq_job').value=''; document.getElementById('rq_p').value=''; document.getElementById('rq_d').value=''; document.getElementById('rq_loc').value=''; document.getElementById('rq_left').value=''; cur='req'; render(); return; } alert('สร้างใบเบิกแล้ว รอการอนุมัติ'); go('approve');
+}
+function approveReq(ri){
+  const r=reqs[ri]; if(!r || r.status!=='รออนุมัติ') return;
+  const f=items.find(x=>x.name===r.name);
+  if(!f) return alert('ไม่พบอุปกรณ์ในสต็อกแล้ว');
+  if(f.qty < r.qty) return alert('สต็อกไม่พอ! เหลือ '+f.qty+' '+f.unit+' แต่เบิก '+r.qty+' '+f.unit);
+  f.qty -= r.qty;
+  r.status='อนุมัติ';
+  tx.push({t:Date.now(),type:'เบิก',name:r.name,unit:r.unit,qty:r.qty,p:r.p,r:(r.d?('แผนก '+r.d+' '):'')+(r.loc?('ชั้น/สถานที่ '+r.loc+' '):'')+(r.r||'')+(r.job?(' | JOB '+r.job):'')});
+  save(); saveTx(); saveReq(); alert('อนุมัติแล้ว ตัดสต็อก '+r.name+' -'+r.qty+' '+r.unit+' เหลือ '+f.qty+' '+f.unit); go('approve');
+}
+function rejectReq(ri){
+  if(!confirm('ปฏิเสธใบเบิกนี้? สต็อกจะไม่ถูกตัด')) return;
+  reqs[ri].status='ปฏิเสธ'; saveReq(); go('approve');
+}
+
+loadFromCloud();
+startAutoSync();
+render();
+</script>
+<div id="cloudModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:14px;padding:20px;max-width:480px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <div style="font-weight:700;font-size:17px;margin-bottom:4px">🔗 เชื่อมต่อ Google Sheets</div>
+    <div style="font-size:13px;color:#555;margin-bottom:12px">วางลิงก์ /exec จากหน้า Deploy &gt; Manage deployments &gt; เว็บแอป (URL)</div>
+    <label style="font-size:13px;font-weight:600">ลิงก์ Apps Script /exec</label>
+    <input id="inSbUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 12px;font-size:14px" />
+    <label style="font-size:13px;font-weight:600;display:none">Publishable key</label>
+    <input id="inSbKey" type="hidden" placeholder="sb_publishable_..." style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 12px;font-size:14px" />
+    <div id="cloudModalMsg" style="font-size:13px;line-height:1.5;margin-bottom:10px;min-height:20px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeCloudModal()">ยกเลิก</button>
+      <button class="btn p" onclick="saveCloudFromModal()">บันทึกและเชื่อมต่อ</button>
+    </div>
+  </div>
+</div>
+</body></html>
