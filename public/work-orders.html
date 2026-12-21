@@ -156,7 +156,23 @@ h1{display:flex;align-items:center;gap:12px}
 </style>
 </head>
 <body>
-<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1><svg class="titleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>จัดเก็บข้อมูลงานซ่อมบำรุง</span></h1><a href="/" style="text-decoration:none"><button type="button" style="background:#fff;color:#10233f;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap">← กลับหน้าหลัก</button></a></header>
+<div id="woLoginOverlay" style="position:fixed;inset:0;background:#e9eef7;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;font-family:system-ui,Tahoma,sans-serif">
+<div style="background:#f7f9fc;border-radius:20px;padding:34px 30px;width:100%;max-width:640px;box-shadow:0 4px 24px rgba(15,23,42,.08)">
+<h2 style="margin:0 0 26px;text-align:center;font-size:30px;color:#16283f">🔐 เข้าสู่ระบบแอดมิน</h2>
+<label style="display:block;color:#5b6b80;font-size:16px;margin-bottom:8px">ชื่อผู้ใช้</label>
+<input id="wo_login_name" style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:17px;border:1.5px solid #33475f;border-radius:12px;background:#fff;margin-bottom:18px" onkeydown="if(event.key==='Enter')document.getElementById('wo_login_pw').focus()">
+<label style="display:block;color:#5b6b80;font-size:16px;margin-bottom:8px">รหัสผ่าน</label>
+<input id="wo_login_pw" type="password" style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:17px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;margin-bottom:22px" onkeydown="if(event.key==='Enter')doWoLogin()">
+<button type="button" onclick="doWoLogin()" style="width:100%;padding:16px;font-size:19px;font-weight:700;color:#fff;background:#1b8fe0;border:0;border-radius:12px;cursor:pointer">เข้าสู่ระบบ</button>
+<div style="text-align:center;margin-top:16px"><a href="/" style="color:#0b6aa8;font-weight:700;text-decoration:none;font-size:16px">← กลับหน้าหลัก</a></div>
+</div></div>
+<script>
+const WO_ADMINS={'กวิน':'กวิน (วิน)','วิน':'กวิน (วิน)','kawin':'กวิน (วิน)','kawin eng':'กวิน (วิน)','win':'กวิน (วิน)'};
+function doWoLogin(){const key=document.getElementById('wo_login_name').value.trim().toLowerCase().replace(/\s+/g,' ');const pw=document.getElementById('wo_login_pw').value.trim();let who=WO_ADMINS[key];if(!who){for(const k in WO_ADMINS){if(key.startsWith(k+' ')||key.split(' ').includes(k)){who=WO_ADMINS[k];break}}}if(!who){alert('ชื่อนี้ไม่มีสิทธิ์เข้าใช้งาน');return}if(pw!=='123456'){alert('รหัสผ่านไม่ถูกต้อง');return}sessionStorage.setItem('workorders_admin_name',who);document.getElementById('woLoginOverlay').style.display='none'}
+function doWoLogout(){sessionStorage.removeItem('workorders_admin_name');location.reload()}
+if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLoginOverlay').style.display='none';else setTimeout(()=>document.getElementById('wo_login_name').focus(),200);
+</script>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1><svg class="titleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>จัดเก็บข้อมูลงานซ่อมบำรุง</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><a href="/" style="text-decoration:none"><button type="button" style="background:#fff;color:#10233f;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap">← กลับหน้าหลัก</button></a><button type="button" onclick="doWoLogout()" style="background:transparent;color:#fff;border:1.5px solid #fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap">ออกจากระบบ</button></span></header>
 <div class="layout">
 <aside class="side">
 <section class="box">
