@@ -1,0 +1,154 @@
+/* index.css - มือถือเหมือนเดิม / คอมขยายเต็มจอ */
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#f1f5f9;color:#0f172a}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.field{margin:10px 0} .field label{display:block;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap} .row .field{flex:1;min-width:140px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn-red{background:#c8102e;color:#fff} .btn-ghost{background:#eef2f7} .btn-line{background:#fff;border:1px solid #e2e8f0} .btn-green{background:#16a34a;color:#fff}
+.chip{font-size:12px;padding:4px 10px;border-radius:999;background:#eef2f7} .chip.ok{background:#dcfce7} .chip.bad{background:#fee2e2}
+.small{font-size:13px;color:#64748b;line-height:1.6} .err{background:#fee2e2;color:#991b1b;padding:10px;border-radius:10px;margin:10px 0} .okbox{background:#dcfce7;padding:10px;border-radius:10px;margin:10px 0}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .photo-grid img{width:100%;height:90px;object-fit:cover;border-radius:8px}
+.tablewrap{overflow:auto} table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid #e2e8f0;padding:6px;text-align:left}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:10px;z-index:40}
+.nav button{border:0;background:none;font-weight:700;cursor:pointer}
+.hero{width:100%;border-radius:14px;object-fit:cover}
+
+/* ===== คอมเท่านั้น: ขยายเต็มจอ ===== */
+@media (min-width: 900px){
+  .wrap{max-width:1320px;width:100%;padding:20px 32px 100px}
+  .card{padding:20px}
+  .photo-grid{grid-template-columns:repeat(6,1fr)}
+  .photo-grid img{height:130px}
+  .hero{max-height:320px}
+  .field input,.field select,.field textarea{font-size:16px;padding:12px}
+}
+@media (min-width: 1400px){
+  .wrap{max-width:1500px;padding:24px 48px 100px}
+}
+
+/* ===== v16-12-D1: หน้าล็อกอิน + หน้าหลัก แบบตามภาพ ===== */
+:root{--green:#16a34a}
+/* --- หน้าล็อกอิน --- */
+.login-wrap{max-width:1000px}
+.login{display:grid;grid-template-columns:400px 1fr;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(15,33,64,.15);margin:24px auto}
+.login-brand{background:#101f3c;color:#fff;padding:32px 28px;display:flex;flex-direction:column;justify-content:center}
+.login-brand h1{font-size:30px;margin:18px 0 6px}
+.login-brand p{color:#cbd5e1;font-size:14px;margin:0}
+.login-art{width:100%;border-radius:14px}
+.login-panel{padding:30px 30px 26px}
+.login-panel h2{font-size:22px;margin:0 0 16px}
+.segment{display:flex;gap:6px;background:#eef2f7;border-radius:12px;padding:6px;margin-bottom:16px}
+.segment .btn{flex:1;padding:11px 6px;font-size:14px}
+.login-panel .field input{padding:13px 12px;border-radius:12px}
+.login-panel .btn-red{width:100%;padding:14px;font-size:16px;margin-top:10px}
+/* --- หน้าหลัก --- */
+.home-grid{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
+.summary{background:#101f3c;border-radius:18px;padding:22px;margin:0 0 20px}
+.summary h1{color:#fff;font-size:21px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff;border:0;border-radius:12px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.stat b{font-size:30px;line-height:1.1}
+.stat b.warn{color:#a16207} .stat b.good{color:#15803d} .stat b.danger{color:#dc2626}
+.stat span{font-size:13px;color:#64748b}
+.systems-title{font-size:18px;margin:4px 0 12px}
+.systems{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.system{margin:0;padding:0}
+.system-main{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:14px;cursor:pointer}
+.system-icon{width:64px;height:64px;min-width:64px;background:#eef2f7;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.system-icon img,.system-icon svg{width:52px;height:52px;object-fit:contain}
+.system-main>span{display:flex;flex-direction:column;gap:2px}
+.system-main>span b{font-size:15px}
+/* --- แผงความคืบหน้า --- */
+.progress{margin:0;position:sticky;top:16px}
+.progress h2{font-size:18px;margin:0 0 12px}
+.progress input[type=month]{width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.legend .full::before{background:#16a34a} .legend .doing::before,.legend .part::before{background:#2563eb} .legend .wait::before,.legend .none::before{background:#cbd5e1}
+.progress-body{display:flex;flex-direction:column;gap:16px}
+.donut{width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto;position:relative}
+.donut::before{content:'';position:absolute;inset:14px;background:#fff;border-radius:50%}
+.donut>div{position:relative;text-align:center;display:flex;flex-direction:column}
+.donut b{font-size:30px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar{height:8px;background:#e6eaf0;border-radius:999;overflow:hidden}
+.bar i{display:block;height:100%;background:#60a5fa;border-radius:999}
+.bars .full .bar i{background:#16a34a} .bars .doing .bar i,.bars .part .bar i{background:#2563eb} .bars .wait .bar i,.bars .none .bar i{background:#cbd5e1}
+/* --- แถบล่าง --- */
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:12px;font-size:13px}
+.nav button.active{background:#fde7ec;color:#c8102e}
+.nav button span{font-size:20px}
+@media (max-width: 1100px){
+  .home-grid{grid-template-columns:1fr}
+  .systems{grid-template-columns:repeat(2,1fr)}
+  .progress{position:static}
+}
+@media (max-width: 760px){
+  .login{grid-template-columns:1fr;margin:8px auto}
+  .login-brand{padding:22px 20px}
+  .login-panel{padding:22px 18px}
+}
+@media (max-width: 600px){
+  .systems{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat b{font-size:24px}
+}
+
+/* ===== v16-12-D5-7: รายการเครื่องบนมือถือเป็นบัตรรายเครื่อง แบบตามภาพ (อ้าง D5-4) ===== */
+@media (max-width:640px){
+  .card:has(table.machine-form){background:transparent;box-shadow:none;padding:0}
+  .tablewrap{overflow:visible}
+  table.machine-form{border-collapse:separate;border-spacing:0;width:100%}
+  table.machine-form thead{display:none}
+  table.machine-form tbody{display:block}
+  table.machine-form tr{display:grid;grid-template-columns:1fr 1fr;column-gap:0;background:#fff;border:1px solid #e7e2d6;border-radius:20px;padding:20px 18px 6px;margin:0 0 16px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+  table.machine-form td{display:flex;flex-direction:column;gap:7px;grid-column:1/-1;min-width:0;padding:0;border:0;margin:0 0 16px;font-size:16px}
+  table.machine-form td::before{content:attr(data-label);font-size:14px;font-weight:600;color:#5b6572;line-height:1.4}
+  table.machine-form td[data-label=""]::before{display:none}
+  table.machine-form td input,table.machine-form td select{width:100%;min-height:56px;padding:13px 16px;border:1px solid #ddd6c4;border-radius:14px;background:#fffefa;font-size:17px;color:#17202a}
+  table.machine-form td input:focus,table.machine-form td select:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+  table.machine-form td .btn{min-height:48px}
+  table.machine-form td[data-label="รูป *"] .btn{width:100%;display:block;text-align:center}
+  table.machine-form td[data-label=""] .btn{width:100%}
+  /* เบอร์เครื่องตัวใหญ่บนสุด ป้ายอยู่ใต้ แบบในภาพ (เฉพาะตอนล็อคจาก QR) */
+  table.cooling-form td:first-child,table.pump-form td:first-child{flex-direction:column-reverse;gap:2px;margin-bottom:18px}
+  table.cooling-form td:first-child select:disabled,table.pump-form td:first-child select:disabled{border:0;background:transparent;box-shadow:none;padding:0;min-height:0;font-size:34px;font-weight:800;color:#17202a;appearance:none;-webkit-appearance:none;opacity:1}
+  table.cooling-form td:first-child select:not(:disabled),table.pump-form td:first-child select:not(:disabled){font-size:22px;font-weight:800}
+  /* ปั๊ม/พัดลม/CDP: เรียง รุ่น -> KW -> สถานที่ แบบในภาพ (ข้อมูลเดิม แค่สลับตำแหน่งโชว์) */
+  table.pump-form td{order:10}
+  table.pump-form td:nth-child(1){order:1}
+  table.pump-form td:nth-child(2){order:2}
+  table.pump-form td:nth-child(4){order:3}
+  table.pump-form td:nth-child(3){order:4}
+  table.pump-form td:nth-child(5){order:5}
+  table.pump-form td:nth-child(6){order:6}
+  table.pump-form td:nth-child(7){order:7}
+  table.pump-form td:nth-child(8){order:8}
+  table.pump-form td:nth-child(9){order:9}
+  table.pump-form td[data-label="สถานที่"]::before{content:'📍 สถานที่'}
+  /* แผงสีครีม VOLT / ชุดคอนโทรล / กระแส / ความร้อน+สั่น แบบในภาพ */
+  table.pump-form td[data-label="VOLT R/S/T"],table.pump-form td[data-label="ชุดคอนโทรล *"],table.pump-form td[data-label="กระแส R/S/T"],table.pump-form td[data-label="ความร้อน *"],table.pump-form td[data-label="สั่นสะเทือน *"],table.pump-form td[data-label="เกจวัดแรงลม (psi) *"],table.pump-form td[data-label="สายพาน *"],table.pump-form td[data-label="เสียงลูกปืน *"]{background:#f8f4ea;padding:12px 14px;margin:0}
+  table.pump-form td[data-label="VOLT R/S/T"]{border-radius:18px 18px 0 0;padding-top:16px}
+  table.pump-form td[data-label="VOLT R/S/T"]::before{content:'⚡ VOLT';color:#0f766e;font-weight:800;letter-spacing:.04em}
+  table.pump-form td[data-label="ชุดคอนโทรล *"]::before{content:'ชุดคอนโทรล'}
+  table.pump-form td[data-label="กระแส R/S/T"]::before{content:'∿ กระแส (A)';color:#0f766e;font-weight:800}
+  table.pump-form td[data-label="VOLT R/S/T"]>div,table.pump-form td[data-label="กระแส R/S/T"]>div{display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px!important}
+  table.pump-form td[data-label="VOLT R/S/T"] input,table.pump-form td[data-label="กระแส R/S/T"] input{width:100%!important;text-align:center}
+  table.pump-form td[data-label="VOLT R/S/T"] input::placeholder,table.pump-form td[data-label="กระแส R/S/T"] input::placeholder{color:#5b6572;font-weight:700}
+  table.pump-form td[data-label="ความร้อน *"]{grid-column:1/2;padding-right:6px;border-radius:0 0 0 18px;padding-bottom:16px}
+  table.pump-form td[data-label="ความร้อน *"]::before{content:'ความร้อน'}
+  table.pump-form td[data-label="สั่นสะเทือน *"]{grid-column:2/3;padding-left:6px;border-radius:0 0 18px 0;padding-bottom:16px}
+  table.pump-form td[data-label="สั่นสะเทือน *"]::before{content:'สั่นสะเทือน'}
+  table.pump-form tr:has(>td[data-label="เกจวัดแรงลม (psi) *"]) td[data-label="ความร้อน *"],table.pump-form tr:has(>td[data-label="เกจวัดแรงลม (psi) *"]) td[data-label="สั่นสะเทือน *"],table.pump-form tr:has(>td[data-label="สายพาน *"]) td[data-label="ความร้อน *"],table.pump-form tr:has(>td[data-label="สายพาน *"]) td[data-label="สั่นสะเทือน *"]{border-radius:0;padding-bottom:12px}
+  table.pump-form td[data-label="เกจวัดแรงลม (psi) *"]{border-radius:0 0 18px 18px;padding-bottom:16px}
+  table.pump-form td[data-label="สายพาน *"]{grid-column:1/2;padding-right:6px;border-radius:0 0 0 18px;padding-bottom:16px}
+  table.pump-form td[data-label="เสียงลูกปืน *"]{grid-column:2/3;padding-left:6px;border-radius:0 0 18px 0;padding-bottom:16px}
+  table.pump-form td[data-label="หมายเหตุ"]{margin-top:16px}
+  /* ถังดับเพลิง/FHC */
+  table.fire-form td[data-label="Code *"] select{font-size:20px;font-weight:800}
+  table.fire-form td[data-label="LOCATION"]{grid-column:1/2;padding-right:6px}
+  table.fire-form td[data-label="Room"]{grid-column:2/3;padding-left:6px}
+}
