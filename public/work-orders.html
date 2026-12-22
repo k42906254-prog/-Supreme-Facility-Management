@@ -59,6 +59,7 @@ main{min-width:0}
 #dlg form{min-height:100dvh;max-width:980px;margin:0 auto;padding:22px;align-content:start;gap:14px}
 #dlg h2{font-size:1.45rem}
 #dlg input,#dlg select,#dlg textarea{padding:12px}
+#dlg input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
 #dlg textarea[name=desc]{min-height:140px}
 #dlg textarea[name=note]{min-height:90px}
 #dlg .fa{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 0 6px;margin-top:6px}
@@ -224,10 +225,10 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <label>สถานะ<select name="status"><option value="open">รอดำเนินการ</option><option value="prog">กำลังซ่อม</option><option value="done">เสร็จแล้ว</option></select></label>
 </div>
 <div class="row">
-<label>วันที่แจ้ง (dd/mm/yyyy)<input type="text" name="date" required inputmode="numeric" placeholder="dd/mm/yyyy" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="กรอกวันที่แบบ dd/mm/yyyy เช่น 21/12/2026"></label>
+<label>วันที่แจ้ง<input type="date" name="date" required></label>
 <label>ค่าใช้จ่าย (บาท)<input type="number" name="cost" min="0" step="any"></label>
 </div>
-<div class="row"><label>วันที่ติดตั้ง (dd/mm/yyyy)<input type="text" name="inst" inputmode="numeric" placeholder="dd/mm/yyyy" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="กรอกวันที่แบบ dd/mm/yyyy เช่น 21/12/2026"></label><label>ระยะเวลาการซ่อม<input id="dur" readonly placeholder="คำนวณอัตโนมัติ"></label></div>
+<div class="row"><label>วันที่ติดตั้ง<input type="date" name="inst"></label><label>ระยะเวลาการซ่อม<input id="dur" readonly placeholder="คำนวณอัตโนมัติ"></label></div>
 <div class="rowWide"><label>บันทึกการซ่อม / อะไหล่ที่ใช้<textarea name="note" rows="2"></textarea></label><label>ผู้ตรวจรับงาน<input name="inspector"></label></div>
 <div class="fa"><button type="button" id="cancel">ยกเลิก</button><button class="primary" type="submit">บันทึก</button></div>
 </form>
@@ -252,6 +253,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>ช่องวันที่แจ้งและวันที่ติดตั้ง แตะแล้วปฏิทินขึ้นให้เลือกวัน ไม่ต้องพิมพ์เอง ข้อมูลที่เก็บและส่งออกยังเป็น dd/mm/yyyy เหมือนเดิม</li>
 <li>เพิ่มช่องผู้แจ้งซ่อม และผู้ตรวจรับงาน บันทึกลง Google Sheets และส่งออกด้วย</li>
 <li>ข้อมูลในกรอบไม่โชว์ก่อนค้นหา กดค้นหาแล้วโชว์เฉพาะข้อมูลที่ค้นหา</li>
 <li>ลบงานแล้วข้อมูลในกราฟแสดงการซ่อมบำรุงไม่ถูกลบไปด้วย</li>
@@ -287,7 +289,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="21 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="22 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
@@ -431,7 +433,7 @@ renderHidden();
 }
 function openForm(it){editing=it?it.id:null;$("ft").textContent=it?"แก้ไขงานซ่อม":"เพิ่มงานซ่อม";const f=$("f");f.reset();
 const d=it||{date:new Date().toISOString().slice(0,10),pri:"ปานกลาง",status:"open"};
-["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>f.elements[k].value=d[k]??"");f.elements.date.value=isoToDmy(d.date);f.elements.inst.value=isoToDmy(d.inst);updDur();$("dlg").showModal()}
+["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>f.elements[k].value=d[k]??"");f.elements.date.value=dmyToIso(d.date)||"";f.elements.inst.value=dmyToIso(d.inst)||"";updDur();$("dlg").showModal()}
 const days=(a,b)=>{a=dmyToIso(a);b=dmyToIso(b);return(a&&b)?Math.round((new Date(b)-new Date(a))/864e5):null};
 const durTxt=(a,b)=>{const n=days(a,b);return n===null?"":n<0?"วันที่ติดตั้งต้องไม่ก่อนวันที่แจ้ง":n===0?"ภายในวันเดียว":n+" วัน"};
 function updDur(){const f=$("f").elements;$("dur").value=durTxt(f.date.value,f.inst.value)}
@@ -441,7 +443,7 @@ $("cancel").onclick=()=>$("dlg").close();
 $("f").onsubmit=e=>{e.preventDefault();if(saving)return;saving=true;setTimeout(()=>saving=false,1200);
 const f=e.target.elements,o={};["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>o[k]=f[k].value.trim());
 const isoDate=dmyToIso(o.date),isoInst=dmyToIso(o.inst);
-if(!isoDate||isoInst===null){toast("กรอกวันที่แบบ dd/mm/yyyy เช่น 21/12/2026");return}
+if(!isoDate||isoInst===null){toast("แตะช่องวันที่แจ้ง แล้วเลือกวันจากปฏิทิน");return}
 o.date=isoToDmy(isoDate);o.inst=isoToDmy(isoInst);
 let saved;
 if(editing){items=items.map(i=>i.id===editing?{...i,...o,updatedAt:new Date().toISOString()}:i);saved=items.find(i=>i.id===editing)}
