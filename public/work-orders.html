@@ -121,6 +121,16 @@ form h2{margin:0;font-size:1.2rem}
 label{display:grid;gap:3px;font-size:.9rem;color:var(--muted)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rowWide{display:grid;grid-template-columns:3fr 1fr;gap:10px}
+.rowNote{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:10px}
+.photoBox{border:1px dashed var(--line);border-radius:3px;padding:8px;display:grid;gap:6px;align-content:start;background:var(--bg)}
+.photoBox img{width:100%;height:110px;object-fit:cover;border-radius:3px;display:block}
+.photoBox .phBtn{width:100%;padding:10px 6px}
+.photoBox .phDel{width:100%;padding:6px;color:var(--open)}
+.cardPhotos{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cardPhotos figure{margin:0}
+.cardPhotos img{width:150px;height:100px;object-fit:cover;border:1px solid var(--line);border-radius:3px;display:block}
+.cardPhotos figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:2px}
+@media(max-width:760px){.rowNote{grid-template-columns:1fr 1fr}.rowNote>label:first-child{grid-column:1/-1}}
 .fa{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 .note{font-size:.8rem;color:var(--muted);margin-top:14px}
 .sync{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);padding:8px 10px;margin-bottom:10px;font-size:.9rem}
@@ -215,7 +225,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <form id="f" method="dialog">
 <h2 id="ft">เพิ่มงานซ่อม</h2>
 <div class="rowWide"><label>ชื่อเครื่อง / อุปกรณ์<input name="asset" required></label><label>ผู้แจ้งซ่อม<input name="reporter"></label></div>
-<label>อาการ / รายละเอียดงาน<textarea name="desc" rows="3" required></textarea></label>
+<div class="rowWide"><label>อาการ / รายละเอียดงาน<textarea name="desc" rows="3" required></textarea></label><div><span style="font-size:.9rem;color:var(--muted)">รูปก่อนซ่อม</span><div class="photoBox" id="phBeforeBox"></div></div></div>
 <div class="row">
 <label>สถานที่<input name="loc"></label>
 <label>ผู้รับผิดชอบ<input name="tech"></label>
@@ -229,7 +239,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <label>ค่าใช้จ่าย (บาท)<input type="number" name="cost" min="0" step="any"></label>
 </div>
 <div class="row"><label>วันที่ติดตั้ง<input type="date" name="inst"></label><label>ระยะเวลาการซ่อม<input id="dur" readonly placeholder="คำนวณอัตโนมัติ"></label></div>
-<div class="rowWide"><label>บันทึกการซ่อม / อะไหล่ที่ใช้<textarea name="note" rows="2"></textarea></label><label>ผู้ตรวจรับงาน<input name="inspector"></label></div>
+<div class="rowNote"><label>บันทึกการซ่อม / อะไหล่ที่ใช้<textarea name="note" rows="2"></textarea></label><div><span style="font-size:.9rem;color:var(--muted)">รูปหลังซ่อม</span><div class="photoBox" id="phAfterBox"></div></div><label>ผู้ตรวจรับงาน<input name="inspector"></label></div>
 <div class="fa"><button type="button" id="cancel">ยกเลิก</button><button class="primary" type="submit">บันทึก</button></div>
 </form>
 </dialog>
@@ -253,6 +263,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>เพิ่มช่องแนบรูปก่อนซ่อมแถวเดียวกับอาการ และรูปหลังซ่อมแถวเดียวกับบันทึกการซ่อม รูปเก็บใน Google Drive ที่เดียวกับงานซ่อมบำรุง ส่งออก Excel ฝังรูปลงช่องให้เห็นรูปเลย ส่งออก CSV แนบไฟล์รูปไปใน ZIP ข้อมูลอื่นเหมือนเดิม</li>
 <li>ช่องวันที่แจ้งและวันที่ติดตั้ง แตะแล้วปฏิทินขึ้นให้เลือกวัน ไม่ต้องพิมพ์เอง ข้อมูลที่เก็บและส่งออกยังเป็น dd/mm/yyyy เหมือนเดิม</li>
 <li>เพิ่มช่องผู้แจ้งซ่อม และผู้ตรวจรับงาน บันทึกลง Google Sheets และส่งออกด้วย</li>
 <li>ข้อมูลในกรอบไม่โชว์ก่อนค้นหา กดค้นหาแล้วโชว์เฉพาะข้อมูลที่ค้นหา</li>
@@ -289,7 +300,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="22 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="23 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
@@ -323,6 +334,9 @@ async function loadFromSheets(showMsg){
     const r=await fetch(API_URL+"?action=list&key="+encodeURIComponent(API_KEY)+"&t="+Date.now());
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
     const remote=Array.isArray(j.items)?j.items:[];
+    /* กันรูปหายถ้าชีทยังไม่มีคอลัมน์รูป: เก็บลิงก์รูปจากเครื่องนี้ไว้ก่อน */
+    const localById=new Map(items.map(i=>[i.id,i]));
+    remote.forEach(i=>{const l=localById.get(i.id);if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
     const remoteIds=new Set(remote.map(i=>i.id));
     const localOnly=items.filter(i=>i.id&&!remoteIds.has(i.id));
     items=remote; saveLocal(); render();
@@ -423,7 +437,7 @@ const c={open:0,prog:0,done:0};visibleItems().forEach(i=>c[i.status]++);
 $("stats").innerHTML=["open","prog","done"].map(k=>`<button class="stat s-${k} ${filter===k?"on":""}" data-f="${k}"><b>${c[k]}</b><span>${ST[k]}</span></button>`).join("");
 renderCharts();
 const rows=visibleItems().filter(i=>(filter==="all"||i.status===filter)&&matchesSearch(i));
-$("list").innerHTML=rows.length?rows.map(i=>`<article class="card"><div class="top"><div><h3>${esc(i.asset)}</h3><div class="meta">วันที่แจ้ง ${esc(fmtDate(i.date))}${i.loc?" · "+esc(i.loc):""}${i.tech?" · "+esc(i.tech):""}${i.reporter?" · ผู้แจ้งซ่อม "+esc(i.reporter):""}</div></div><div style="display:flex;gap:6px"><span class="badge pri-${esc(i.pri)}">${esc(i.pri)}</span><span class="badge b-${i.status}">${ST[i.status]}</span></div></div><p>${esc(i.desc)}</p>${i.note?`<p class="meta">บันทึก: ${esc(i.note)}</p>`:""}${i.inspector?`<div class="meta">ผู้ตรวจรับงาน ${esc(i.inspector)}</div>`:""}${i.cost?`<div class="meta">ค่าใช้จ่าย ${Number(i.cost).toLocaleString("th-TH")} บาท</div>`:""}${i.inst?`<div class="meta">วันที่ติดตั้ง ${esc(fmtDate(i.inst))} · ระยะเวลาซ่อม ${durTxt(i.date,i.inst)}</div>`:""}<div class="actions"><button data-e="${i.id}">แก้ไข</button>${i.status!=="done"?`<button data-n="${i.id}">${i.status==="open"?"เริ่มซ่อม":"ปิดงาน"}</button>`:""}<button class="danger" data-d="${i.id}">ลบ</button></div></article>`).join(""):`<div class="empty">${visibleItems().length?"ไม่พบงานที่ตรงกับเงื่อนไข":items.length?"ข้อมูล "+items.length+" งานถูกซ่อนจากหน้านี้ กด ตั้งค่า แล้วกู้คืนให้กลับมาโชว์":"ยังไม่มีงานซ่อม กด “เพิ่มงานซ่อม” เพื่อเริ่มบันทึก"}</div>`;
+$("list").innerHTML=rows.length?rows.map(i=>`<article class="card"><div class="top"><div><h3>${esc(i.asset)}</h3><div class="meta">วันที่แจ้ง ${esc(fmtDate(i.date))}${i.loc?" · "+esc(i.loc):""}${i.tech?" · "+esc(i.tech):""}${i.reporter?" · ผู้แจ้งซ่อม "+esc(i.reporter):""}</div></div><div style="display:flex;gap:6px"><span class="badge pri-${esc(i.pri)}">${esc(i.pri)}</span><span class="badge b-${i.status}">${ST[i.status]}</span></div></div><p>${esc(i.desc)}</p>${i.note?`<p class="meta">บันทึก: ${esc(i.note)}</p>`:""}${i.inspector?`<div class="meta">ผู้ตรวจรับงาน ${esc(i.inspector)}</div>`:""}${i.cost?`<div class="meta">ค่าใช้จ่าย ${Number(i.cost).toLocaleString("th-TH")} บาท</div>`:""}${i.inst?`<div class="meta">วันที่ติดตั้ง ${esc(fmtDate(i.inst))} · ระยะเวลาซ่อม ${durTxt(i.date,i.inst)}</div>`:""}${photoThumbs(i)}<div class="actions"><button data-e="${i.id}">แก้ไข</button>${i.status!=="done"?`<button data-n="${i.id}">${i.status==="open"?"เริ่มซ่อม":"ปิดงาน"}</button>`:""}<button class="danger" data-d="${i.id}">ลบ</button></div></article>`).join(""):`<div class="empty">${visibleItems().length?"ไม่พบงานที่ตรงกับเงื่อนไข":items.length?"ข้อมูล "+items.length+" งานถูกซ่อนจากหน้านี้ กด ตั้งค่า แล้วกู้คืนให้กลับมาโชว์":"ยังไม่มีงานซ่อม กด “เพิ่มงานซ่อม” เพื่อเริ่มบันทึก"}</div>`;
 
 const eq=searchApplied.toLowerCase().replace(/[\s\-_\/]+/g,"");
 const editRows=!eq?[]:visibleItems().filter(matchesSearch);
@@ -431,20 +445,75 @@ $("searchHint").style.display=eq?"none":"";
 $("editList").innerHTML=!eq?"":editRows.length?editRows.map(i=>{const g=assetGroup(i.asset);const num=(String(i.asset||"").match(/(\d+)\s*$/)||[])[1]||"-";return `<div class="editRow"><span class="code">รหัส ${esc(g.code)}</span><span class="num">เบอร์ ${esc(num)}</span><span><b>${esc(i.asset)}</b> <span class="meta">${esc(fmtDate(i.date))} · ${esc(ST[i.status]||i.status)}</span></span><span class="meta">${esc(i.desc||"")}</span><button type="button" data-edit-row="${i.id}">แก้ไข</button></div>`}).join(""):'<div class="empty">ไม่พบรหัส เบอร์ หรือชื่อเครื่องที่ค้นหา</div>';
 renderHidden();
 }
+
+/* ===== รูปก่อนซ่อม / หลังซ่อม: อัพขึ้น Google Drive ที่เดียวกับงานซ่อมบำรุง เก็บลิงก์ลงชีท ===== */
+const PHOTO_API_URL="https://script.google.com/macros/s/AKfycby1zPIm32KgoK0SUZRtHqIzmHhARTCrI5LNKmZQhFnMqIxSIe_mzvmTeBG7weQtzmXq/exec";
+let formPhotos={before:"",after:""};
+const driveThumb=u=>{const m=String(u||"").match(/[?&]id=([^&]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w600":u};
+function photoThumbs(i){
+  const f=[];
+  if(i.photoBefore)f.push(`<figure><a href="${esc(i.photoBefore)}" target="_blank" rel="noopener"><img src="${esc(driveThumb(i.photoBefore))}" alt="รูปก่อนซ่อม" loading="lazy"></a><figcaption>รูปก่อนซ่อม</figcaption></figure>`);
+  if(i.photoAfter)f.push(`<figure><a href="${esc(i.photoAfter)}" target="_blank" rel="noopener"><img src="${esc(driveThumb(i.photoAfter))}" alt="รูปหลังซ่อม" loading="lazy"></a><figcaption>รูปหลังซ่อม</figcaption></figure>`);
+  return f.length?`<div class="cardPhotos">${f.join("")}</div>`:"";
+}
+function renderPhotoBox(key){
+  const box=$(key==="before"?"phBeforeBox":"phAfterBox");if(!box)return;
+  const v=formPhotos[key],label=key==="before"?"รูปก่อนซ่อม":"รูปหลังซ่อม";
+  box.innerHTML=(v?`<img src="${esc(driveThumb(v))}" alt="${label}">`:"")
+    +`<label class="phBtn" style="display:block;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:3px;cursor:pointer;padding:10px 6px;color:var(--ink)">📷 ${v?"เปลี่ยนรูป":"แนบรูป"}<input type="file" accept="image/*" data-photo="${key}" style="display:none"></label>`
+    +(v?`<button type="button" class="phDel" data-photo-del="${key}">ลบรูป</button>`:"");
+  box.querySelector("input[type=file]").onchange=e=>pickPhoto(key,e.target.files[0]);
+  const del=box.querySelector("[data-photo-del]");
+  if(del)del.onclick=()=>{formPhotos[key]="";renderPhotoBox(key)};
+}
+function compressPhoto(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const max=1280,sc=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.82))};
+    img.onerror=rej;img.src=url;
+  });
+}
+async function uploadPhoto(dataUrl,name){
+  const r=await fetch(PHOTO_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"uploadPhoto",filename:name,mime:"image/jpeg",base64:String(dataUrl).split(",")[1]||""})});
+  const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||"upload fail");return j.url;
+}
+async function pickPhoto(key,file){
+  if(!file)return;
+  try{
+    toast("กำลังแนบรูป...");
+    const dataUrl=await compressPhoto(file);
+    formPhotos[key]=dataUrl;renderPhotoBox(key);
+    formPhotos[key]=await uploadPhoto(dataUrl,(key==="before"?"before-":"after-")+Date.now()+".jpg");
+    renderPhotoBox(key);toast("แนบรูปแล้ว");
+  }catch(e){toast("อัพรูปไม่สำเร็จ รูปยังอยู่ในฟอร์ม กดบันทึกจะลองอัพอีกครั้ง")}
+}
+async function ensurePhotosUploaded(){
+  for(const key of["before","after"]){
+    if(String(formPhotos[key]||"").startsWith("data:image")){
+      formPhotos[key]=await uploadPhoto(formPhotos[key],(key==="before"?"before-":"after-")+Date.now()+".jpg");
+    }
+  }
+}
 function openForm(it){editing=it?it.id:null;$("ft").textContent=it?"แก้ไขงานซ่อม":"เพิ่มงานซ่อม";const f=$("f");f.reset();
 const d=it||{date:new Date().toISOString().slice(0,10),pri:"ปานกลาง",status:"open"};
-["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>f.elements[k].value=d[k]??"");f.elements.date.value=dmyToIso(d.date)||"";f.elements.inst.value=dmyToIso(d.inst)||"";updDur();$("dlg").showModal()}
+["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>f.elements[k].value=d[k]??"");f.elements.date.value=dmyToIso(d.date)||"";f.elements.inst.value=dmyToIso(d.inst)||"";formPhotos={before:d.photoBefore||"",after:d.photoAfter||""};renderPhotoBox("before");renderPhotoBox("after");updDur();$("dlg").showModal()}
 const days=(a,b)=>{a=dmyToIso(a);b=dmyToIso(b);return(a&&b)?Math.round((new Date(b)-new Date(a))/864e5):null};
 const durTxt=(a,b)=>{const n=days(a,b);return n===null?"":n<0?"วันที่ติดตั้งต้องไม่ก่อนวันที่แจ้ง":n===0?"ภายในวันเดียว":n+" วัน"};
 function updDur(){const f=$("f").elements;$("dur").value=durTxt(f.date.value,f.inst.value)}
 $("f").addEventListener("input",updDur);
 $("add").onclick=()=>openForm();
 $("cancel").onclick=()=>$("dlg").close();
-$("f").onsubmit=e=>{e.preventDefault();if(saving)return;saving=true;setTimeout(()=>saving=false,1200);
+$("f").onsubmit=async e=>{e.preventDefault();if(saving)return;saving=true;setTimeout(()=>saving=false,1200);
 const f=e.target.elements,o={};["asset","reporter","desc","loc","tech","pri","status","date","inst","cost","note","inspector"].forEach(k=>o[k]=f[k].value.trim());
 const isoDate=dmyToIso(o.date),isoInst=dmyToIso(o.inst);
 if(!isoDate||isoInst===null){toast("แตะช่องวันที่แจ้ง แล้วเลือกวันจากปฏิทิน");return}
 o.date=isoToDmy(isoDate);o.inst=isoToDmy(isoInst);
+try{await ensurePhotosUploaded()}catch(err){toast("อัพรูปขึ้น Drive ไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง");saving=false;return}
+o.photoBefore=formPhotos.before||"";o.photoAfter=formPhotos.after||"";
 let saved;
 if(editing){items=items.map(i=>i.id===editing?{...i,...o,updatedAt:new Date().toISOString()}:i);saved=items.find(i=>i.id===editing)}
 else{saved={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};items.unshift(saved)}
@@ -459,8 +528,8 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.
 if(D.e)openForm(items.find(i=>i.id===D.e));
 if(D.n){items=items.map(i=>i.id===D.n?{...i,status:i.status==="open"?"prog":"done",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.n))}
 if(D.d){if(b.dataset.sure){items=items.map(i=>i.id===D.d?{...i,hidden:"1",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.d));toast("ลบออกจากหน้านี้แล้ว ข้อมูลส่งออกยังอยู่")}else{b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบจากหน้านี้";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000)}}};
-const EXPORT_H=["วันที่แจ้ง","เครื่อง","ผู้แจ้งซ่อม","รายละเอียด","สถานที่","ผู้รับผิดชอบ","ความเร่งด่วน","สถานะ","ค่าใช้จ่าย","วันที่ติดตั้ง","ระยะเวลาซ่อม (วัน)","บันทึก","ผู้ตรวจรับงาน"];
-const exportRows=(list=items)=>list.map(i=>[fmtDate(i.date),i.asset,i.reporter||"",i.desc,i.loc,i.tech,i.pri,ST[i.status]||i.status,i.cost,fmtDate(i.inst),days(i.date,i.inst),i.note,i.inspector||""]);
+const EXPORT_H=["วันที่แจ้ง","เครื่อง","ผู้แจ้งซ่อม","รายละเอียด","สถานที่","ผู้รับผิดชอบ","ความเร่งด่วน","สถานะ","ค่าใช้จ่าย","วันที่ติดตั้ง","ระยะเวลาซ่อม (วัน)","บันทึก","ผู้ตรวจรับงาน","รูปก่อนซ่อม","รูปหลังซ่อม"];
+const exportRows=(list=items,photoVal)=>list.map(i=>[fmtDate(i.date),i.asset,i.reporter||"",i.desc,i.loc,i.tech,i.pri,ST[i.status]||i.status,i.cost,fmtDate(i.inst),days(i.date,i.inst),i.note,i.inspector||"",photoVal?photoVal(i,"before"):(i.photoBefore||""),photoVal?photoVal(i,"after"):(i.photoAfter||"")]);
 function downloadFile(name,content,type){
   const a=document.createElement("a");
   a.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}));
@@ -476,7 +545,7 @@ function makeZip(files){
   const u16=v=>new Uint8Array([v&255,(v>>8)&255]);
   const u32=v=>new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255]);
   files.forEach(f=>{
-    const name=enc.encode(f.name),data=enc.encode(f.content),crc=crc32(data);
+    const name=enc.encode(f.name),data=typeof f.content==="string"?enc.encode(f.content):f.content,crc=crc32(data);
     const local=[u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x5C21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data];
     local.forEach(p=>parts.push(p));
     central.push([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x5C21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
@@ -486,21 +555,56 @@ function makeZip(files){
   parts.push(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(offset-cdStart),u32(cdStart),u16(0));
   return new Blob(parts,{type:"application/zip"});
 }
-function csvText(rows){
-  const r=exportRows(rows).map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
+function csvText(rows,photoVal){
+  const r=exportRows(rows,photoVal).map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
   return "\ufeff"+[EXPORT_H.join(","),...r].join("\n");
 }
-function exportCsv(selectedKeys){
+const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,"-").trim()||"ไม่ระบุเครื่อง";
+async function photoBytes(url){
+  if(!url)return null;
+  if(String(url).startsWith("data:image")){
+    const bin=atob(String(url).split(",")[1]||"");const arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    return{buffer:arr,ext:String(url).includes("png")?"png":"jpeg"};
+  }
+  const m=String(url).match(/[?&]id=([^&]+)/)||String(url).match(/\/d\/([^\/]+)/);
+  if(m){
+    try{
+      const r=await fetch(PHOTO_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"getPhoto",id:m[1]})});
+      const j=await r.json();
+      if(j&&j.ok&&j.base64){const bin=atob(j.base64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return{buffer:arr,ext:(j.mime||"").includes("png")?"png":"jpeg"}}
+    }catch(e){}
+  }
+  return null;
+}
+async function exportCsv(selectedKeys){
   const groups=machineGroups().filter(g=>!selectedKeys||selectedKeys.has(g.key));
   if(!groups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
-  const safe=s=>String(s).replace(/[\\/:*?"<>|]+/g,"-").trim()||"ไม่ระบุเครื่อง";
-  if(groups.length===1){
-    downloadFile(safe(groups[0].label)+".csv",csvText(groups[0].rows),"text/csv;charset=utf-8");
+  toast("กำลังส่งออก CSV พร้อมรูป...");
+  const files=[];let photoCount=0;
+  for(const g of groups){
+    const names=new Map();
+    for(let idx=0;idx<g.rows.length;idx++){
+      const i=g.rows[idx];
+      for(const key of["before","after"]){
+        const url=key==="before"?i.photoBefore:i.photoAfter;
+        if(!url)continue;
+        const img=await photoBytes(url);
+        if(!img)continue;
+        const fname=safeName(g.label)+"/"+safeName(i.asset)+"-"+String(fmtDate(i.date)).replace(/\//g,"-")+"-"+(key==="before"?"ก่อนซ่อม":"หลังซ่อม")+"-"+(idx+1)+"."+(img.ext==="jpeg"?"jpg":img.ext);
+        names.set(i.id+"|"+key,fname);
+        files.push({name:fname,content:img.buffer});photoCount++;
+      }
+    }
+    const photoVal=(i,key)=>names.get(i.id+"|"+key)||"";
+    files.push({name:safeName(g.label)+".csv",content:csvText(g.rows,photoVal)});
+  }
+  if(files.length===1&&!photoCount){
+    downloadFile(files[0].name,files[0].content,"text/csv;charset=utf-8");
   }else{
-    const files=groups.map(g=>({name:safe(g.label)+".csv",content:csvText(g.rows)}));
     downloadFile(exportName("zip").replace("งานซ่อมบำรุง-","งานซ่อมบำรุง-CSVแยกเบอร์-"),makeZip(files),"application/zip");
   }
-  toast("ส่งออก CSV แยกเบอร์แล้ว "+groups.length+" ไฟล์");
+  toast("ส่งออก CSV แยกเบอร์แล้ว "+groups.length+" ไฟล์"+(photoCount?" แนบรูป "+photoCount+" รูปใน ZIP":""));
 }
 function machineGroups(){
   const groups=new Map();
@@ -512,12 +616,12 @@ function machineGroups(){
   });
   return[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,"th",{numeric:true}));
 }
-function exportExcel(selectedKeys){
+function exportExcelXml(selectedKeys){
   if(!items.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const xesc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const cell=(v,isNum,style)=>`<Cell${style?` ss:StyleID="${style}"`:""}><Data ss:Type="${isNum&&v!==""&&v!==null&&!isNaN(Number(v))?"Number":"String"}">${xesc(v??"")}</Data></Cell>`;
   const head="<Row>"+EXPORT_H.map(h=>cell(h,false,"header")).join("")+"</Row>";
-  const widths=[90,110,260,120,110,90,110,90,100,110,220];
+  const widths=[90,110,260,120,110,90,110,90,100,110,220,120,220,220];
   const cols=widths.map(w=>`<Column ss:Width="${w}"/>`).join("");
   /* แยกตามเบอร์เครื่อง: CT1 หนึ่งแผ่น CT2 อีกหนึ่งแผ่น (CT1 กับ ct1 ถือเป็นเบอร์เดียวกัน) */
   const sortedGroups=machineGroups();
@@ -549,6 +653,57 @@ function exportExcel(selectedKeys){
   downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xls","\ufeff"+xml,"application/vnd.ms-excel;charset=utf-8");
   toast("ส่งออก Excel แล้ว "+chosenGroups.length+" แผ่นงาน");
 };
+
+
+/* ส่งออก Excel ฝังรูปลงช่อง รูปก่อนซ่อม/รูปหลังซ่อม เหมือนงานซ่อมบำรุง (ExcelJS) โหลดไม่ได้ใช้แบบเดิม */
+async function exportExcel(selectedKeys){
+  if(!items.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  const groups=selectedKeys?machineGroups().filter(g=>selectedKeys.has(g.key)):machineGroups();
+  if(!groups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  try{
+    toast("กำลังส่งออก Excel พร้อมรูป...");
+    if(!window.ExcelJS){
+      for(const src of["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js","https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js","https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js"]){
+        if(window.ExcelJS)break;
+        await new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.head.appendChild(sc)});
+      }
+    }
+    if(!window.ExcelJS)throw new Error("no exceljs");
+    const wb=new window.ExcelJS.Workbook();
+    const used=new Set();
+    for(const g of groups){
+      let name=String(g.label).replace(/[\\\/?*\[\]:]/g,"_").trim().slice(0,31)||"ไม่ระบุเครื่อง";
+      const base=name;let n=2;
+      while(used.has(name.toLowerCase())){const suf=" ("+n+")";name=base.slice(0,31-suf.length)+suf;n++}
+      used.add(name.toLowerCase());
+      const ws=wb.addWorksheet(name);
+      ws.addRow(EXPORT_H);
+      ws.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+      ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF14304F"}};
+      ws.columns=EXPORT_H.map((h,idx)=>({width:idx>=13?32:idx===3||idx===11?30:16}));
+      ws.views=[{state:"frozen",ySplit:1}];
+      const rows=exportRows(g.rows);
+      rows.forEach(r=>ws.addRow(r));
+      for(let i=0;i<g.rows.length;i++){
+        for(const[key,col]of[["before",13],["after",14]]){
+          const url=key==="before"?g.rows[i].photoBefore:g.rows[i].photoAfter;
+          if(!url)continue;
+          const img=await photoBytes(url);
+          if(!img)continue;
+          const imgId=wb.addImage({buffer:img.buffer,extension:img.ext});
+          ws.getRow(i+2).height=95;
+          ws.addImage(imgId,{tl:{col:col,row:i+1},ext:{width:150,height:90}});
+          ws.getCell(i+2,col+1).value="";
+        }
+      }
+    }
+    const buf=await wb.xlsx.writeBuffer();
+    downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    toast("ส่งออก Excel พร้อมรูปแล้ว "+groups.length+" แผ่นงาน");
+  }catch(e){
+    exportExcelXml(selectedKeys);
+  }
+}
 
 /* กดส่งออก Excel แล้วเลือกเบอร์เครื่องก่อน */
 let exportMode="excel";
