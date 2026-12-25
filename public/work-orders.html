@@ -73,6 +73,8 @@ button.csvBtn{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:700
 button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
 .contractBtn{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:700}
 .contractBtn:hover{filter:brightness(1.12)}
+.annualBtn{background:#c2410c;border-color:#c2410c;color:#fff;font-weight:700}
+.annualBtn:hover{filter:brightness(1.12)}
 .settingsBtn{background:#334155;border-color:#334155;color:#fff;font-weight:700}
 .settingsBtn:hover{filter:brightness(1.15)}
 .dateWrap{position:relative;display:block}
@@ -87,7 +89,15 @@ button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
 /* กล่องในหน้าตั้งค่า */
 .setBox{border:1px solid var(--line);padding:12px;display:grid;gap:8px;background:var(--bg)}
 .setBox .sync{margin:0}
-@media(max-width:760px){#dlg form,#contractDlg form{padding:14px}#contractDlg #contractList,#contractDlg>.fa{padding:6px 14px 14px}}
+#annualDlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none}
+#annualDlg form{max-width:980px;margin:0 auto;padding:22px 22px 6px;align-content:start;gap:14px}
+#annualDlg #annualList,#annualDlg>.fa{max-width:980px;margin:0 auto;padding:6px 22px 22px}
+#annualDlg h2{font-size:1.45rem}
+#annualDlg input,#annualDlg select,#annualDlg textarea{padding:12px}
+#annualDlg input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
+#annualDlg .fa button{padding:14px 18px;font-size:1.05rem}
+#annualDlg .fa button.primary{flex:1}
+@media(max-width:760px){#dlg form,#contractDlg form,#annualDlg form{padding:14px}#contractDlg #contractList,#contractDlg>.fa,#annualDlg #annualList,#annualDlg>.fa{padding:6px 14px 14px}}
 @media(max-width:760px){
 .layout{grid-template-columns:148px minmax(0,1fr);gap:10px;padding:10px}
 .side{top:10px;gap:8px}
@@ -98,11 +108,11 @@ button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
 .row{grid-template-columns:1fr}
 .chartGrid{grid-template-columns:1fr}.donutWrap{flex-direction:column;align-items:stretch}.donut{margin:0 auto}
 }
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .stat{background:var(--surface);border:1px solid var(--line);border-left-width:5px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
 .stat b{display:block;font-size:1.5rem;line-height:1.1}
 .stat span{font-size:.85rem;color:var(--muted)}
-.s-open{border-left-color:var(--open)}.s-prog{border-left-color:var(--prog)}.s-done{border-left-color:var(--done)}
+.s-contract{border-left-color:#6d28d9}.s-open{border-left-color:var(--open)}.s-prog{border-left-color:var(--prog)}.s-done{border-left-color:var(--done)}
 .stat.on{outline:2px solid var(--ink)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .bar input[type=search]{flex:1 1 180px}
@@ -207,6 +217,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <h2>เมนูงานซ่อม</h2>
 <button class="primary" id="add" type="button"><svg class="toolIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>เพิ่มงานซ่อม</span></button>
 <button id="contractsBtn" class="contractBtn" type="button">📄 สัญญารายปี</button>
+<button id="annualBtn" class="annualBtn" type="button">🗓️ ซ่อมบำรุงประจำปี</button>
 <div class="exportHead">ส่งออกข้อมูล</div>
 <button id="excel" class="excelBtn" type="button">ส่งออก Excel</button>
 <button id="csv" class="csvBtn" type="button">ส่งออก CSV</button>
@@ -226,6 +237,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 </aside>
 <main id="mainArea">
 <div class="contractAlert" id="contractAlert"></div>
+<div class="contractAlert" id="annualAlert"></div>
 <div class="stats" id="stats"></div>
 <section class="chartCard" id="chartCard">
 <h2>กราฟแสดงการซ่อมบำรุง</h2>
@@ -280,6 +292,23 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <div id="contractWarnList"></div>
 <div class="fa"><button type="button" id="contractWarnClose">ปิด</button><button type="button" class="primary" id="contractWarnOpen">ดูสัญญารายปี</button></div>
 </dialog>
+<dialog id="annualDlg">
+<form id="annualF" method="dialog">
+<h2 id="annualFt">ซ่อมบำรุงประจำปี</h2>
+<label>รายละเอียดงาน<textarea name="aDetail" rows="2" required></textarea></label>
+<div class="row"><label>ราคา (บาท)<input type="number" name="aPrice" min="0" step="any"></label><label>บริษัท<input name="aCompany"></label></div>
+<div class="row"><label>วันที่เริ่มสัญญา<input type="date" name="aStart" required></label><label>ผู้ติดต่อ<input name="aContact"></label></div>
+<label>เบอร์โทรศัพท์<input type="tel" name="aPhone"></label>
+<div class="fa"><button type="button" id="annualCancelEdit" style="display:none">ยกเลิกการแก้ไข</button><button class="primary" type="submit" id="annualSaveBtn">บันทึกซ่อมบำรุงประจำปี</button></div>
+</form>
+<div id="annualList"></div>
+<div class="fa"><button type="button" id="annualClose">ปิด</button></div>
+</dialog>
+<dialog id="annualWarnDlg">
+<h2>⚠️ ซ่อมบำรุงประจำปีใกล้ถึงวันเริ่มสัญญา</h2>
+<div id="annualWarnList"></div>
+<div class="fa"><button type="button" id="annualWarnClose">ปิด</button><button type="button" class="primary" id="annualWarnOpen">ดูซ่อมบำรุงประจำปี</button></div>
+</dialog>
 <dialog id="setDlg">
 <form id="setF" method="dialog">
 <h2>ตั้งค่า</h2>
@@ -300,6 +329,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>เพิ่มหัวข้อซ่อมบำรุงประจำปีใต้สัญญารายปี เก็บลง Google Sheets แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน และเพิ่มกล่องจำนวนสัญญารายปีแถวเดียวกับเสร็จแล้ว ข้อมูลอื่นเหมือนเดิม</li>
 <li>สัญญารายปีเก็บลง Google Sheets จริงทุกเครื่องเห็นตรงกัน เครื่องที่เคยมีสัญญาในเครื่องจะส่งขึ้นชีทให้เองตอนเปิดหน้า กดส่งออกจะโหลดข้อมูลล่าสุดจากชีทก่อน ข้อมูลอื่นเหมือนเดิม</li>
 <li>ส่งออก Excel/CSV แยกหัวข้อให้ติ๊กเลือก เพิ่มงานซ่อม กับ สัญญารายปี ติ๊กเพิ่มงานซ่อมแล้วเบอร์เครื่องขึ้นให้เลือก ติ๊กสัญญารายปีส่งออกได้เลย ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้ไขข้อมูลแก้ทับแถวเดิม ไม่เพิ่มแถวใหม่ กันแถวซ้ำรหัสเดียวกัน กดลบแล้วหายจริงทั้งหน้านี้และไฟล์ส่งออก Excel/CSV ส่งออกเพิ่มแผ่นสัญญารายปี และแยกแผ่นงานตามปี เริ่มปีใหม่ขึ้นแผ่นงานใหม่เอง ข้อมูลอื่นเหมือนเดิม</li>
@@ -337,6 +367,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <div id="excelList" class="checkList"></div>
 </div>
 <label class="checkRow"><input type="checkbox" id="topicContract" checked><b>สัญญารายปี</b><span class="cnt" id="topicContractCount"></span></label>
+<label class="checkRow"><input type="checkbox" id="topicAnnual" checked><b>ซ่อมบำรุงประจำปี</b><span class="cnt" id="topicAnnualCount"></span></label>
 <div class="fa"><button type="button" id="excelCancel">ยกเลิก</button><button class="excelBtn" id="exportGo" type="submit">ส่งออก Excel</button></div>
 </form>
 </dialog>
@@ -346,11 +377,15 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 4"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 5"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
 let contracts=[],editingContract=null,contractWarnShown=false;
+const ANNUAL_KEY="maint-annuals-v1";
+let annuals=[],editingAnnual=null,annualWarnShown=false;
+try{annuals=JSON.parse(localStorage.getItem(ANNUAL_KEY)||"[]")}catch(e){annuals=[]}
+const saveAnnualsLocal=()=>{try{localStorage.setItem(ANNUAL_KEY,JSON.stringify(annuals))}catch(e){}};
 try{contracts=JSON.parse(localStorage.getItem(CONTRACT_KEY)||"[]")}catch(e){contracts=[]}
 const saveContractsLocal=()=>{try{localStorage.setItem(CONTRACT_KEY,JSON.stringify(contracts))}catch(e){}};
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
@@ -392,6 +427,20 @@ function itemToContract(i){
   return {...i,kind:"contract"};
 }
 const isContractItem=i=>i&&(i.kind==="contract"||String(i.id||"").indexOf("contract-")===0||i.asset===CONTRACT_MARK);
+/* ซ่อมบำรุงประจำปีฝากเก็บในช่องงานซ่อมที่ชีทมีอยู่แล้วเหมือนสัญญารายปี */
+const ANNUAL_MARK="__ซ่อมบำรุงประจำปี__";
+function annualToItem(a){
+  return {id:a.id,kind:"annual",asset:ANNUAL_MARK,reporter:a.aCompany||"",desc:JSON.stringify(a),
+    loc:"",tech:a.aContact||"",pri:"",status:"done",date:a.aStart||"",inst:"",
+    cost:a.aPrice||"",note:a.aDetail||"",inspector:a.aPhone||"",hidden:"",updatedAt:a.updatedAt||new Date().toISOString()};
+}
+function itemToAnnual(i){
+  let a=null;
+  try{a=JSON.parse(i.desc||"")}catch(e){}
+  if(a&&typeof a==="object"&&("aDetail" in a||"aStart" in a))return {...a,id:i.id,kind:"annual"};
+  return {id:i.id,kind:"annual",aDetail:i.note||"",aPrice:i.cost||"",aCompany:i.reporter||"",aStart:i.date||"",aContact:i.tech||"",aPhone:i.inspector||""};
+}
+const isAnnualItem=i=>i&&(i.kind==="annual"||String(i.id||"").indexOf("annual-")===0||i.asset===ANNUAL_MARK);
 async function loadFromSheets(showMsg){
   if(!API_URL){setSync("","ยังไม่เชื่อม Google Sheets (เก็บในเครื่องนี้)");render();return}
   try{
@@ -401,21 +450,28 @@ async function loadFromSheets(showMsg){
     const dedupeById=list=>{const m=new Map();list.forEach(i=>{if(!i||!i.id)return;const old=m.get(String(i.id));if(!old||String(i.updatedAt||"")>=String(old.updatedAt||""))m.set(String(i.id),i)});return[...m.values()]};
     const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]);
     const remoteContracts=remoteAll.filter(isContractItem).map(itemToContract);
-    const remote=remoteAll.filter(i=>!isContractItem(i));
+    const remoteAnnuals=remoteAll.filter(isAnnualItem).map(itemToAnnual);
+    const remote=remoteAll.filter(i=>!isContractItem(i)&&!isAnnualItem(i));
     /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
     const localCById=new Map(contracts.map(c=>[String(c.id),c]));
     remoteContracts.forEach(c=>{const l=localCById.get(String(c.id));if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
     const remoteCIds=new Set(remoteContracts.map(c=>String(c.id)));
     const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(String(c.id)));
     contracts=[...remoteContracts,...localOnlyContracts];saveContractsLocal();
+    const localAById=new Map(annuals.map(a=>[String(a.id),a]));
+    remoteAnnuals.forEach(a=>{const l=localAById.get(String(a.id));if(l)["aDetail","aPrice","aCompany","aStart","aContact","aPhone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
+    const remoteAIds=new Set(remoteAnnuals.map(a=>String(a.id)));
+    const localOnlyAnnuals=annuals.filter(a=>a.id&&!remoteAIds.has(String(a.id)));
+    annuals=[...remoteAnnuals,...localOnlyAnnuals];saveAnnualsLocal();
     /* กันรูปหายถ้าชีทยังไม่มีคอลัมน์รูป: เก็บลิงก์รูปจากเครื่องนี้ไว้ก่อน */
     const localById=new Map(items.map(i=>[String(i.id),i]));
     remote.forEach(i=>{const l=localById.get(String(i.id));if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
     const remoteIds=new Set(remote.map(i=>String(i.id)));
     const localOnly=items.filter(i=>i.id&&!remoteIds.has(String(i.id)));
     items=remote; saveLocal(); render();
-    renderContractAlert();maybeWarnContracts();
+    renderContractAlert();maybeWarnContracts();renderAnnualAlert();maybeWarnAnnuals();
     if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(contractToItem)})}catch(e){}}
+    if(localOnlyAnnuals.length){try{await apiPost({action:"bulk",items:localOnlyAnnuals.map(annualToItem)})}catch(e){}}
     const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
@@ -510,7 +566,8 @@ $("chartCard").onclick=e=>{
 function render(){
 $("mainArea").classList.toggle("searching",!!searchApplied.trim());
 const c={open:0,prog:0,done:0};visibleItems().forEach(i=>c[i.status]++);
-$("stats").innerHTML=["open","prog","done"].map(k=>`<button class="stat s-${k} ${filter===k?"on":""}" data-f="${k}"><b>${c[k]}</b><span>${ST[k]}</span></button>`).join("");
+$("stats").innerHTML=["open","prog","done"].map(k=>`<button class="stat s-${k} ${filter===k?"on":""}" data-f="${k}"><b>${c[k]}</b><span>${ST[k]}</span></button>`).join("")
++`<button class="stat s-contract" data-contract="1" type="button"><b>${contracts.length}</b><span>สัญญารายปี</span></button>`;
 renderCharts();
 const rows=visibleItems().filter(i=>(filter==="all"||i.status===filter)&&matchesSearch(i));
 $("list").innerHTML=rows.length?rows.map(i=>`<article class="card"><div class="top"><div><h3>${esc(i.asset)}</h3><div class="meta">วันที่แจ้ง ${esc(fmtDate(i.date))}${i.loc?" · "+esc(i.loc):""}${i.tech?" · "+esc(i.tech):""}${i.reporter?" · ผู้แจ้งซ่อม "+esc(i.reporter):""}</div></div><div style="display:flex;gap:6px"><span class="badge pri-${esc(i.pri)}">${esc(i.pri)}</span><span class="badge b-${i.status}">${ST[i.status]}</span></div></div><p>${esc(i.desc)}</p>${i.note?`<p class="meta">บันทึก: ${esc(i.note)}</p>`:""}${i.inspector?`<div class="meta">ผู้ตรวจรับงาน ${esc(i.inspector)}</div>`:""}${i.cost?`<div class="meta">ค่าใช้จ่าย ${Number(i.cost).toLocaleString("th-TH")} บาท</div>`:""}${i.inst?`<div class="meta">วันที่ติดตั้ง ${esc(fmtDate(i.inst))} · ระยะเวลาซ่อม ${durTxt(i.date,i.inst)}</div>`:""}${photoThumbs(i)}<div class="actions"><button data-e="${i.id}">แก้ไข</button>${i.status!=="done"?`<button data-n="${i.id}">${i.status==="open"?"เริ่มซ่อม":"ปิดงาน"}</button>`:""}<button class="danger" data-d="${i.id}">ลบ</button></div></article>`).join(""):`<div class="empty">${visibleItems().length?"ไม่พบงานที่ตรงกับเงื่อนไข":items.length?"ข้อมูล "+items.length+" งานถูกซ่อนจากหน้านี้ กด ตั้งค่า แล้วกู้คืนให้กลับมาโชว์":"ยังไม่มีงานซ่อม กด “เพิ่มงานซ่อม” เพื่อเริ่มบันทึก"}</div>`;
@@ -599,7 +656,7 @@ $("searchBtn").onclick=doSearch;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doSearch()}});
 $("searchClear").onclick=()=>{$("q").value="";searchApplied="";render();$("q").focus()};
 $("editList").onclick=e=>{const b=e.target.closest("[data-edit-row]");if(b)openForm(items.find(i=>i.id===b.dataset.editRow))};
-$("stats").onclick=e=>{const b=e.target.closest("[data-f]");if(b){filter=filter===b.dataset.f?"all":b.dataset.f;render()}};
+$("stats").onclick=e=>{const cb=e.target.closest("[data-contract]");if(cb){openContracts();return}const b=e.target.closest("[data-f]");if(b){filter=filter===b.dataset.f?"all":b.dataset.f;render()}};
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
 if(D.e)openForm(items.find(i=>i.id===D.e));
 if(D.n){items=items.map(i=>i.id===D.n?{...i,status:i.status==="open"?"prog":"done",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.n))}
@@ -653,10 +710,11 @@ async function photoBytes(url){
   }
   return null;
 }
-async function exportCsv(selectedKeys,includeContracts=true){
+async function exportCsv(selectedKeys,includeContracts=true,includeAnnuals=true){
   const groups=expandYearGroups(machineGroups().filter(g=>!selectedKeys||selectedKeys.has(g.key)));
   const cGroups=includeContracts?contractYearGroups():[];
-  if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  const aGroups=includeAnnuals?annualYearGroups():[];
+  if(!groups.length&&!cGroups.length&&!aGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   toast("กำลังส่งออก CSV พร้อมรูป...");
   const files=[];let photoCount=0;
   for(const g of groups){
@@ -677,12 +735,13 @@ async function exportCsv(selectedKeys,includeContracts=true){
     files.push({name:safeName(g.label)+".csv",content:csvText(g.rows,photoVal)});
   }
   cGroups.forEach(g=>files.push({name:safeName(g.label)+".csv",content:contractCsvText(g.rows)}));
+  aGroups.forEach(g=>files.push({name:safeName(g.label)+".csv",content:annualCsvText(g.rows)}));
   if(files.length===1&&!photoCount){
     downloadFile(files[0].name,files[0].content,"text/csv;charset=utf-8");
   }else{
     downloadFile(exportName("zip").replace("งานซ่อมบำรุง-","งานซ่อมบำรุง-CSVแยกเบอร์-"),makeZip(files),"application/zip");
   }
-  toast("ส่งออก CSV แยกเบอร์แยกปีแล้ว "+(groups.length+cGroups.length)+" ไฟล์"+(photoCount?" แนบรูป "+photoCount+" รูปใน ZIP":""));
+  toast("ส่งออก CSV แยกเบอร์แยกปีแล้ว "+(groups.length+cGroups.length+aGroups.length)+" ไฟล์"+(photoCount?" แนบรูป "+photoCount+" รูปใน ZIP":""));
 }
 
 /* ===== ส่งออกแยกตามปี + สัญญารายปี ===== */
@@ -707,6 +766,17 @@ function contractCsvText(rows){
   const r=contractExportRows(rows).map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
   return "\ufeff"+[CONTRACT_H.join(","),...r].join("\n");
 }
+const ANNUAL_H=["รายละเอียดงาน","ราคา (บาท)","บริษัท","วันที่เริ่มสัญญา","ผู้ติดต่อ","เบอร์โทรศัพท์"];
+const annualExportRows=list=>list.map(a=>[a.aDetail||"",a.aPrice||"",a.aCompany||"",fmtDate(a.aStart),a.aContact||"",a.aPhone||""]);
+function annualYearGroups(){
+  const byYear=new Map();
+  annuals.forEach(a=>{const y=yearOf(a.aStart);if(!byYear.has(y))byYear.set(y,[]);byYear.get(y).push(a)});
+  return[...byYear.keys()].sort().map(y=>({year:y,label:"ซ่อมบำรุงประจำปี "+y,rows:byYear.get(y)}));
+}
+function annualCsvText(rows){
+  const r=annualExportRows(rows).map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
+  return "\ufeff"+[ANNUAL_H.join(","),...r].join("\n");
+}
 function machineGroups(){
   const groups=new Map();
   visibleItems().forEach(i=>{
@@ -717,8 +787,8 @@ function machineGroups(){
   });
   return[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,"th",{numeric:true}));
 }
-function exportExcelXml(selectedKeys,includeContracts=true){
-  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+function exportExcelXml(selectedKeys,includeContracts=true,includeAnnuals=true){
+  if(!visibleItems().length&&!contracts.length&&!annuals.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const xesc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const cell=(v,isNum,style)=>`<Cell${style?` ss:StyleID="${style}"`:""}><Data ss:Type="${isNum&&v!==""&&v!==null&&!isNaN(Number(v))?"Number":"String"}">${xesc(v??"")}</Data></Cell>`;
   const head="<Row>"+EXPORT_H.map(h=>cell(h,false,"header")).join("")+"</Row>";
@@ -728,7 +798,8 @@ function exportExcelXml(selectedKeys,includeContracts=true){
   const sortedGroups=machineGroups();
   const chosenGroups=expandYearGroups(selectedKeys?sortedGroups.filter(g=>selectedKeys.has(g.key)):sortedGroups);
   const cGroups=includeContracts?contractYearGroups():[];
-  if(!chosenGroups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  const aGroups=includeAnnuals?annualYearGroups():[];
+  if(!chosenGroups.length&&!cGroups.length&&!aGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   const usedNames=new Set();
   const sheetName=raw=>{
     let name=String(raw).replace(/[\\\/\?\*\[\]:]/g,"_").replace(/^'+|'+$/g,"").trim()||"ไม่ระบุเครื่อง";
@@ -749,6 +820,13 @@ function exportExcelXml(selectedKeys,includeContracts=true){
     const freeze='<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions>';
     return`<Worksheet ss:Name="${xesc(sheetName(g.label))}"><Table>${cCols}${cHead}${body}</Table>${freeze}</Worksheet>`;
   }).join("");
+  const aHead="<Row>"+ANNUAL_H.map(h=>cell(h,false,"header")).join("")+"</Row>";
+  const aCols=[260,110,160,130,140,140].map(w=>`<Column ss:Width="${w}"/>`).join("");
+  const annualSheets=aGroups.map(g=>{
+    const body=annualExportRows(g.rows).map(row=>"<Row>"+row.map((v,idx)=>cell(v,idx===1)).join("")+"</Row>").join("");
+    const freeze='<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions>';
+    return`<Worksheet ss:Name="${xesc(sheetName(g.label))}"><Table>${aCols}${aHead}${body}</Table>${freeze}</Worksheet>`;
+  }).join("");
   const sheets=chosenGroups.map(g=>{
     const rows=[...g.rows];
     const body=exportRows(rows).map(row=>"<Row>"+row.map((v,idx)=>cell(v,idx===7||idx===9)).join("")+"</Row>").join("");
@@ -758,18 +836,19 @@ function exportExcelXml(selectedKeys,includeContracts=true){
   const styles='<Styles><Style ss:ID="header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#14304F" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style></Styles>';
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
     +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-    +styles+sheets+contractSheets+"</Workbook>";
+    +styles+sheets+contractSheets+annualSheets+"</Workbook>";
   downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xls","\ufeff"+xml,"application/vnd.ms-excel;charset=utf-8");
-  toast("ส่งออก Excel แล้ว "+(chosenGroups.length+cGroups.length)+" แผ่นงาน");
+  toast("ส่งออก Excel แล้ว "+(chosenGroups.length+cGroups.length+aGroups.length)+" แผ่นงาน");
 };
 
 
 /* ส่งออก Excel ฝังรูปลงช่อง รูปก่อนซ่อม/รูปหลังซ่อม เหมือนงานซ่อมบำรุง (ExcelJS) โหลดไม่ได้ใช้แบบเดิม */
-async function exportExcel(selectedKeys,includeContracts=true){
-  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+async function exportExcel(selectedKeys,includeContracts=true,includeAnnuals=true){
+  if(!visibleItems().length&&!contracts.length&&!annuals.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const groups=expandYearGroups(selectedKeys?machineGroups().filter(g=>selectedKeys.has(g.key)):machineGroups());
   const cGroups=includeContracts?contractYearGroups():[];
-  if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  const aGroups=includeAnnuals?annualYearGroups():[];
+  if(!groups.length&&!cGroups.length&&!aGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   try{
     toast("กำลังส่งออก Excel พร้อมรูป...");
     if(!window.ExcelJS){
@@ -819,11 +898,23 @@ async function exportExcel(selectedKeys,includeContracts=true){
       ws.views=[{state:"frozen",ySplit:1}];
       contractExportRows(g.rows).forEach(r=>ws.addRow(r));
     }
+    for(const g of aGroups){
+      let name=g.label.slice(0,31);const base=name;let n=2;
+      while(used.has(name.toLowerCase())){const suf=" ("+n+")";name=base.slice(0,31-suf.length)+suf;n++}
+      used.add(name.toLowerCase());
+      const ws=wb.addWorksheet(name);
+      ws.addRow(ANNUAL_H);
+      ws.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+      ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFC2410C"}};
+      ws.columns=[38,16,24,18,18,18].map(w=>({width:w}));
+      ws.views=[{state:"frozen",ySplit:1}];
+      annualExportRows(g.rows).forEach(r=>ws.addRow(r));
+    }
     const buf=await wb.xlsx.writeBuffer();
     downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-    toast("ส่งออก Excel พร้อมรูปแล้ว "+(groups.length+cGroups.length)+" แผ่นงาน");
+    toast("ส่งออก Excel พร้อมรูปแล้ว "+(groups.length+cGroups.length+aGroups.length)+" แผ่นงาน");
   }catch(e){
-    exportExcelXml(selectedKeys,includeContracts);
+    exportExcelXml(selectedKeys,includeContracts,includeAnnuals);
   }
 }
 
@@ -833,14 +924,15 @@ async function openExportPicker(mode){
   toast("กำลังโหลดข้อมูลล่าสุดจาก Google Sheets...");await loadFromSheets(false);
   exportMode=mode;
   $("exportDlgTitle").textContent=mode==="csv"?"ส่งออก CSV เลือกหัวข้อ":"ส่งออก Excel เลือกหัวข้อ";
-  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 ติ๊กสัญญารายปีส่งออกได้เลย แยกไฟล์ตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง ติ๊กสัญญารายปีส่งออกได้เลย แยกแผ่นตามปี";
+  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 ติ๊กสัญญารายปีหรือซ่อมบำรุงประจำปีส่งออกได้เลย แยกไฟล์ตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง ติ๊กสัญญารายปีหรือซ่อมบำรุงประจำปีส่งออกได้เลย แยกแผ่นตามปี";
   $("exportGo").textContent=mode==="csv"?"ส่งออก CSV":"ส่งออก Excel";
   $("exportGo").className=mode==="csv"?"csvBtn":"excelBtn";
-  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  if(!visibleItems().length&&!contracts.length&&!annuals.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const groups=machineGroups();
-  $("topicWork").checked=true;$("topicContract").checked=true;
+  $("topicWork").checked=true;$("topicContract").checked=true;$("topicAnnual").checked=true;
   $("topicWorkCount").textContent=visibleItems().length+" งาน";
   $("topicContractCount").textContent=contracts.length+" สัญญา";
+  $("topicAnnualCount").textContent=annuals.length+" รายการ";
   $("excelAllCount").textContent=groups.length+" เบอร์";
   syncTopicPick();
   $("excelAll").checked=true;$("excelAll").indeterminate=false;
@@ -865,12 +957,13 @@ $("excelList").onchange=()=>{
 $("excelCancel").onclick=()=>$("excelDlg").close();
 $("excelF").onsubmit=e=>{
   e.preventDefault();
-  const wantWork=$("topicWork").checked,wantContract=$("topicContract").checked;
-  if(!wantWork&&!wantContract){toast("ติ๊กเลือกหัวข้ออย่างน้อย 1 หัวข้อ");return}
+  const wantWork=$("topicWork").checked,wantContract=$("topicContract").checked,wantAnnual=$("topicAnnual").checked;
+  if(!wantWork&&!wantContract&&!wantAnnual){toast("ติ๊กเลือกหัวข้ออย่างน้อย 1 หัวข้อ");return}
   const selected=new Set(wantWork?[...document.querySelectorAll(".excelPick")].filter(c=>c.checked).map(c=>c.value):[]);
-  if(wantWork&&!selected.size&&!wantContract){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
-  if(wantContract&&!contracts.length&&!selected.size){toast("ยังไม่มีสัญญารายปีให้ส่งออก");return}
-  if(exportMode==="csv")exportCsv(selected,wantContract);else exportExcel(selected,wantContract);
+  if(wantWork&&!selected.size&&!wantContract&&!wantAnnual){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  if(wantContract&&!contracts.length&&!selected.size&&!(wantAnnual&&annuals.length)){toast("ยังไม่มีสัญญารายปีให้ส่งออก");return}
+  if(wantAnnual&&!annuals.length&&!selected.size&&!(wantContract&&contracts.length)){toast("ยังไม่มีซ่อมบำรุงประจำปีให้ส่งออก");return}
+  if(exportMode==="csv")exportCsv(selected,wantContract,wantAnnual);else exportExcel(selected,wantContract,wantAnnual);
   $("excelDlg").close();
 };
 function renderHidden(){
@@ -964,7 +1057,7 @@ $("contractList").onclick=async e=>{
   if(b.dataset.cDel){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบสัญญา";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
     contracts=contracts.filter(x=>x.id!==b.dataset.cDel);
-    saveContractsLocal();renderContractList();renderContractAlert();
+    saveContractsLocal();renderContractList();renderContractAlert();render();
     if(API_URL){try{await apiPost({action:"delete",id:b.dataset.cDel})}catch(err){}}
     toast("ลบสัญญาแล้ว");
   }
@@ -980,9 +1073,95 @@ $("contractF").onsubmit=async e=>{
   let saved;const wasEditing=!!editingContract;
   if(editingContract){let kept=false;contracts=contracts.filter(c=>{if(String(c.id)!==String(editingContract))return true;if(kept)return false;kept=true;return true}).map(c=>String(c.id)===String(editingContract)?{...c,...o,id:editingContract,kind:"contract",updatedAt:new Date().toISOString()}:c);saved=contracts.find(c=>String(c.id)===String(editingContract))}
   else{saved={id:"contract-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};contracts.unshift(saved)}
-  fillContractForm(null);renderContractList();renderContractAlert();
+  fillContractForm(null);renderContractList();renderContractAlert();render();
   await pushContract(saved);
   toast(wasEditing?"บันทึกสัญญาแล้ว":"เพิ่มสัญญารายปีแล้ว");
+};
+
+
+/* ===== ซ่อมบำรุงประจำปี + แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน ===== */
+function annualDaysToStart(a){
+  const iso=dmyToIso(a.aStart);if(!iso)return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  return Math.round((new Date(iso+"T00:00:00")-today)/864e5);
+}
+const upcomingAnnuals=()=>annuals.map(a=>({a,d:annualDaysToStart(a)})).filter(x=>x.d!==null&&x.d<=30).sort((x,y)=>x.d-y.d);
+const annualWarnText=x=>x.d<0?("เลยวันเริ่มสัญญาแล้ว "+Math.abs(x.d)+" วัน"):x.d===0?"เริ่มสัญญาวันนี้":("เหลืออีก "+x.d+" วันจะเริ่มสัญญา");
+function renderAnnualAlert(){
+  const box=$("annualAlert");if(!box)return;
+  const list=upcomingAnnuals();
+  if(!list.length){box.className="contractAlert";box.innerHTML="";return}
+  box.className="contractAlert show";
+  box.innerHTML="<b>⚠️ ซ่อมบำรุงประจำปีใกล้ถึงวันเริ่มสัญญา "+list.length+" รายการ</b><ul>"
+    +list.map(x=>"<li>"+esc(x.a.aDetail||"ซ่อมบำรุงประจำปี")+(x.a.aCompany?" · "+esc(x.a.aCompany):"")+" · เริ่มสัญญา "+esc(fmtDate(x.a.aStart))+" · <b>"+annualWarnText(x)+"</b></li>").join("")
+    +'</ul><button type="button" id="annualAlertBtn">ดูซ่อมบำรุงประจำปี</button>';
+  $("annualAlertBtn").onclick=openAnnuals;
+}
+function maybeWarnAnnuals(){
+  if(annualWarnShown)return;
+  const list=upcomingAnnuals();if(!list.length)return;
+  annualWarnShown=true;
+  $("annualWarnList").innerHTML="<ul style='line-height:1.8;padding-left:20px'>"
+    +list.map(x=>"<li>"+esc(x.a.aDetail||"ซ่อมบำรุงประจำปี")+(x.a.aCompany?" · "+esc(x.a.aCompany):"")+"<br>เริ่มสัญญา "+esc(fmtDate(x.a.aStart))+" · <b style='color:#b3261e'>"+annualWarnText(x)+"</b></li>").join("")+"</ul>";
+  if(!$("annualDlg").open&&!$("dlg").open&&!$("contractWarnDlg").open)$("annualWarnDlg").showModal();
+}
+function renderAnnualList(){
+  const box=$("annualList");
+  const sorted=[...annuals].sort((a,b)=>(annualDaysToStart(a)??99999)-(annualDaysToStart(b)??99999));
+  box.innerHTML=sorted.length?sorted.map(a=>{
+    const d=annualDaysToStart(a);
+    return `<div class="contractRow"><b>${esc(a.aDetail||"")}</b>
+    <div class="meta">${a.aCompany?"บริษัท "+esc(a.aCompany)+" · ":""}${a.aPrice?"ราคา "+Number(a.aPrice).toLocaleString("th-TH")+" บาท":""}</div>
+    <div class="meta">เริ่มสัญญา ${esc(fmtDate(a.aStart)||"-")}${d!==null?' · <span class="'+(d<=30?"soon":"")+'">'+annualWarnText({d})+"</span>":""}</div>
+    <div class="meta">${a.aContact?"ผู้ติดต่อ "+esc(a.aContact)+" · ":""}${a.aPhone?"โทร "+esc(a.aPhone):""}</div>
+    <div class="actions"><button type="button" data-a-edit="${a.id}">แก้ไข</button><button type="button" class="danger" data-a-del="${a.id}">ลบ</button></div></div>`;
+  }).join(""):'<p class="note">ยังไม่มีซ่อมบำรุงประจำปี กรอกฟอร์มด้านบนแล้วกดบันทึก</p>';
+}
+function fillAnnualForm(a){
+  editingAnnual=a?a.id:null;
+  const f=$("annualF");f.reset();
+  ["aDetail","aPrice","aCompany","aContact","aPhone"].forEach(k=>f.elements[k].value=a?(a[k]??""):"");
+  f.elements.aStart.value=a?(dmyToIso(a.aStart)||""):"";
+  $("annualFt").textContent=a?"แก้ไขซ่อมบำรุงประจำปี":"ซ่อมบำรุงประจำปี";
+  $("annualSaveBtn").textContent=a?"บันทึกการแก้ไข":"บันทึกซ่อมบำรุงประจำปี";
+  $("annualCancelEdit").style.display=a?"":"none";
+}
+async function openAnnuals(){await loadFromSheets(false);fillAnnualForm(null);renderAnnualList();$("annualDlg").showModal()}
+async function pushAnnual(a){
+  saveAnnualsLocal();
+  if(!API_URL)return;
+  try{await apiPost({action:"upsert",item:annualToItem(a)});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกซ่อมบำรุงประจำปีแล้ว")}
+  catch(e){toast("บันทึกซ่อมบำรุงประจำปีลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน")}
+}
+$("annualBtn").onclick=openAnnuals;
+$("annualClose").onclick=()=>$("annualDlg").close();
+$("annualCancelEdit").onclick=()=>fillAnnualForm(null);
+$("annualWarnClose").onclick=()=>$("annualWarnDlg").close();
+$("annualWarnOpen").onclick=()=>{$("annualWarnDlg").close();openAnnuals()};
+$("annualList").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.aEdit){const a=annuals.find(x=>x.id===b.dataset.aEdit);if(a){fillAnnualForm(a);$("annualDlg").scrollTop=0}return}
+  if(b.dataset.aDel){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบ";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
+    annuals=annuals.filter(x=>x.id!==b.dataset.aDel);
+    saveAnnualsLocal();renderAnnualList();renderAnnualAlert();
+    if(API_URL){try{await apiPost({action:"delete",id:b.dataset.aDel})}catch(err){}}
+    toast("ลบซ่อมบำรุงประจำปีแล้ว");
+  }
+};
+$("annualF").onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target.elements,o={};
+  ["aDetail","aPrice","aCompany","aContact","aPhone"].forEach(k=>o[k]=f[k].value.trim());
+  const isoStart=dmyToIso(o.aStart=f.aStart.value);
+  if(!isoStart){toast("แตะช่องวันที่เริ่มสัญญา แล้วเลือกวันจากปฏิทิน");return}
+  o.aStart=isoToDmy(isoStart);
+  let saved;const wasEditing=!!editingAnnual;
+  if(editingAnnual){let kept=false;annuals=annuals.filter(a=>{if(String(a.id)!==String(editingAnnual))return true;if(kept)return false;kept=true;return true}).map(a=>String(a.id)===String(editingAnnual)?{...a,...o,id:editingAnnual,kind:"annual",updatedAt:new Date().toISOString()}:a);saved=annuals.find(a=>String(a.id)===String(editingAnnual))}
+  else{saved={id:"annual-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};annuals.unshift(saved)}
+  fillAnnualForm(null);renderAnnualList();renderAnnualAlert();
+  await pushAnnual(saved);
+  toast(wasEditing?"บันทึกซ่อมบำรุงประจำปีแล้ว":"เพิ่มซ่อมบำรุงประจำปีแล้ว");
 };
 
 /* ช่องวันที่โชว์ dd/mm/yyyy เสมอ ไม่ตาม locale เครื่อง แตะแล้วยังเด้งปฏิทินเดิม */
@@ -1005,10 +1184,10 @@ document.querySelectorAll("input[type=date]").forEach(d=>{
 });
 syncDateDisplays();
 setInterval(syncDateDisplays,400);
-render();renderContractAlert();
+render();renderContractAlert();renderAnnualAlert();
 if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(()=>$("q").focus(),300);
 loadFromSheets(false);
-setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("setDlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open)loadFromSheets(false)},10000);
+setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("setDlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open&&!$("annualDlg").open&&!$("annualWarnDlg").open)loadFromSheets(false)},10000);
 </script>
 </body>
 </html>
