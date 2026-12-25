@@ -329,6 +329,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>แก้สัญญารายปีและซ่อมบำรุงประจำปีไม่ขึ้นใน Google Sheets แถวที่ว่างในชีทแอพส่งข้อมูลที่ค้างในเครื่องขึ้นไปซ่อมให้เองตอนเปิดหน้า ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มหัวข้อซ่อมบำรุงประจำปีใต้สัญญารายปี เก็บลง Google Sheets แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน และเพิ่มกล่องจำนวนสัญญารายปีแถวเดียวกับเสร็จแล้ว ข้อมูลอื่นเหมือนเดิม</li>
 <li>สัญญารายปีเก็บลง Google Sheets จริงทุกเครื่องเห็นตรงกัน เครื่องที่เคยมีสัญญาในเครื่องจะส่งขึ้นชีทให้เองตอนเปิดหน้า กดส่งออกจะโหลดข้อมูลล่าสุดจากชีทก่อน ข้อมูลอื่นเหมือนเดิม</li>
 <li>ส่งออก Excel/CSV แยกหัวข้อให้ติ๊กเลือก เพิ่มงานซ่อม กับ สัญญารายปี ติ๊กเพิ่มงานซ่อมแล้วเบอร์เครื่องขึ้นให้เลือก ติ๊กสัญญารายปีส่งออกได้เลย ข้อมูลอื่นเหมือนเดิม</li>
@@ -377,7 +378,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 5"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 6"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -453,11 +454,13 @@ async function loadFromSheets(showMsg){
     const remoteAnnuals=remoteAll.filter(isAnnualItem).map(itemToAnnual);
     const remote=remoteAll.filter(i=>!isContractItem(i)&&!isAnnualItem(i));
     /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
+    const blankCIds=new Set(remoteContracts.filter(c=>!c.cDetail&&!c.cEnd).map(c=>String(c.id)));
     const localCById=new Map(contracts.map(c=>[String(c.id),c]));
     remoteContracts.forEach(c=>{const l=localCById.get(String(c.id));if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
     const remoteCIds=new Set(remoteContracts.map(c=>String(c.id)));
     const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(String(c.id)));
     contracts=[...remoteContracts,...localOnlyContracts];saveContractsLocal();
+    const blankAIds=new Set(remoteAnnuals.filter(a=>!a.aDetail&&!a.aStart).map(a=>String(a.id)));
     const localAById=new Map(annuals.map(a=>[String(a.id),a]));
     remoteAnnuals.forEach(a=>{const l=localAById.get(String(a.id));if(l)["aDetail","aPrice","aCompany","aStart","aContact","aPhone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
     const remoteAIds=new Set(remoteAnnuals.map(a=>String(a.id)));
@@ -472,6 +475,11 @@ async function loadFromSheets(showMsg){
     renderContractAlert();maybeWarnContracts();renderAnnualAlert();maybeWarnAnnuals();
     if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(contractToItem)})}catch(e){}}
     if(localOnlyAnnuals.length){try{await apiPost({action:"bulk",items:localOnlyAnnuals.map(annualToItem)})}catch(e){}}
+    /* แถวสัญญา/ซ่อมบำรุงประจำปีในชีทที่ว่าง แต่เครื่องนี้มีข้อมูล ส่งขึ้นไปซ่อมแถวเดิมให้เอง */
+    const repairContracts=contracts.filter(c=>blankCIds.has(String(c.id))&&(c.cDetail||c.cEnd));
+    if(repairContracts.length){try{await apiPost({action:"bulk",items:repairContracts.map(contractToItem)})}catch(e){}}
+    const repairAnnuals=annuals.filter(a=>blankAIds.has(String(a.id))&&(a.aDetail||a.aStart));
+    if(repairAnnuals.length){try{await apiPost({action:"bulk",items:repairAnnuals.map(annualToItem)})}catch(e){}}
     const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
