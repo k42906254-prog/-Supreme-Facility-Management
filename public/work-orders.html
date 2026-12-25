@@ -318,7 +318,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <button id="refresh" type="button">รีเฟรชข้อมูล</button>
 </div>
 <label>ลิงก์ Web App (/exec) จาก Apps Script<input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
-<p class="note" style="margin:0">ฝังลิงก์ /exec ในไฟล์แล้ว เปิดเครื่องไหนก็เชื่อม Google Sheets อัตโนมัติ ไม่ต้องวางลิงก์เอง</p>
+<p class="note" style="margin:0">ฝังลิงก์ /exec ในไฟล์แล้ว เปิดเครื่องไหนก็เชื่อม Google Sheets อัตโนมัติ ถ้า Deploy ใหม่ได้ลิงก์ใหม่ วางทับตรงนี้แล้วกดบันทึกและเชื่อม เครื่องนี้จะจำลิงก์ใหม่ไว้ ล้างช่องนี้แล้วบันทึกเพื่อกลับไปใช้ลิงก์ที่ฝังในไฟล์</p>
 <div class="setBox" id="hiddenBox">
 <b>ข้อมูลที่ลบออกจากหน้านี้</b>
 <div class="note" id="hiddenCount" style="margin:0">ไม่มีข้อมูลที่ซ่อนอยู่</div>
@@ -329,6 +329,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>เชื่อม Google Sheets ไม่สำเร็จจะโชว์สาเหตุจริงในตั้งค่า หลังบ้าน error โชว์ข้อความ error นั้นเลย Deploy ไม่ใช่ Anyone จะบอกตรง ๆ วางลิงก์ /exec ใหม่ในตั้งค่าแล้วกดบันทึกและเชื่อม เครื่องจะจำลิงก์นั้นไว้ไม่เด้งกลับลิงก์เก่า ล้างช่องลิงก์แล้วบันทึกเพื่อกลับไปใช้ลิงก์ที่ฝังในไฟล์ ข้อมูลอื่นเหมือนเดิม</li>
 <li>แยกแท็บเด็ดขาด แท็บ Maintenance ใน Google Sheets มีเฉพาะงานจากปุ่มเพิ่มงานซ่อมเท่านั้น สัญญารายปีอยู่เฉพาะแท็บสัญญารายปี ซ่อมบำรุงประจำปีอยู่เฉพาะแท็บซ่อมบำรุงประจำปี แถวเก่าที่ค้างใน Maintenance ย้ายออกให้เองตอนเปิดแอพหลังอัพหลังบ้านรุ่นใหม่ ข้อมูลอื่นเหมือนเดิม</li>
 <li>ช่องค้นหาค้นสัญญารายปีและซ่อมบำรุงประจำปีจากรายละเอียดงานได้ รายการใต้ฟอร์มบันทึกสัญญา/ซ่อมบำรุงประจำปีไม่โชว์แล้ว ไปโชว์เป็นการ์ดที่ผลค้นหาหน้าหลักแทน เพิ่มกล่องซ่อมบำรุงประจำปีต่อจากกล่องสัญญารายปี กดบันทึกว่าทำแล้วตัวเลขลดลงอัตโนมัติ ข้อมูลลงชีทหมด ข้อมูลอื่นเหมือนเดิม</li>
 <li>ลบแถวใน Google Sheets โดยตรงแล้วข้อมูลไม่กลับมาเหมือนเดิม: แอพจำข้อมูลที่เคยอยู่ในชีท ถ้าหายไปจากชีทถือว่าถูกลบ ลบในเครื่องตามและไม่ส่งกลับขึ้นไป ข้อมูลอื่นเหมือนเดิม</li>
@@ -383,8 +384,8 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 11"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
-let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 12"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+let API_URL=((localStorage.getItem("maint-api-url-override")==="1"&&localStorage.getItem("maint-api-url"))||DEFAULT_API_URL||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
 let contracts=[],editingContract=null,contractWarnShown=false;
@@ -406,9 +407,21 @@ document.querySelectorAll(".appVer").forEach(el=>el.textContent=APP_VERSION);
 let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2000)}
 function setSync(state,msg){$("dot").className="dot"+(state==="ok"?" ok":state==="wait"?" wait":"");$("syncTxt").textContent=msg}
+async function readApiJson(r){
+  const text=await r.text();
+  let j=null;
+  try{j=JSON.parse(text)}catch(e){}
+  if(!j){
+    if(/accounts\.google\.com|ServiceLogin|ขอสิทธิ์|Request access/i.test(text))
+      throw new Error("หลังบ้านยังไม่เปิดให้ทุกคนเข้า เช็ค Deploy Who has access เป็น Anyone");
+    throw new Error("หลังบ้านตอบกลับไม่ใช่ข้อมูล (HTTP "+r.status+") เช็ค Deploy เป็น New version และลิงก์ /exec");
+  }
+  if(!j.ok) throw new Error(j.error||"Sheets error");
+  return j;
+}
 async function apiPost(payload){
   const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:API_KEY,...payload})});
-  const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error"); return j;
+  return readApiJson(r);
 }
 async function pushItem(item){
   if(isContractItem(item))return pushContract(itemToContract(item));
@@ -455,7 +468,7 @@ async function loadFromSheets(showMsg){
   try{
     setSync("wait","กำลังโหลดจาก Google Sheets...");
     const r=await fetch(API_URL+"?action=list&key="+encodeURIComponent(API_KEY)+"&t="+Date.now());
-    const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
+    const j=await readApiJson(r);
     const dedupeById=list=>{const m=new Map();list.forEach(i=>{if(!i||!i.id)return;const old=m.get(String(i.id));if(!old||String(i.updatedAt||"")>=String(old.updatedAt||""))m.set(String(i.id),i)});return[...m.values()]};
     const deletedIds=new Set((Array.isArray(j.deletedIds)?j.deletedIds:[]).map(String));
     const seenRemote=loadSeen();const manualDeletedIds=[];
@@ -523,8 +536,9 @@ async function loadFromSheets(showMsg){
     }
     if(showMsg)toast("เชื่อม Google Sheets สำเร็จ");
   }catch(e){
-    setSync("","เชื่อม Google Sheets ไม่สำเร็จ เช็ค Deploy เป็น Anyone และลิงก์ /exec");
-    if(showMsg)toast("เชื่อมไม่สำเร็จ เช็คการ Deploy อีกครั้ง");
+    const detail=String((e&&e.message)||e||"").slice(0,220);
+    setSync("","เชื่อม Google Sheets ไม่สำเร็จ: "+detail);
+    if(showMsg)toast("เชื่อมไม่สำเร็จ ดูสาเหตุในตั้งค่า");
     render();
   }
 }
@@ -1082,7 +1096,8 @@ $("settings").onclick=()=>{$("apiUrl").value=API_URL;$("setDlg").showModal()};
 $("setCancel").onclick=()=>$("setDlg").close();
 $("setF").onsubmit=()=>{const v=$("apiUrl").value.trim();
   if(v&&!(v.startsWith("https://script.google.com/")&&v.includes("/exec"))){toast("ลิงก์ต้องเป็น script.google.com และลงท้าย /exec");return}
-  API_URL=v; if(v)localStorage.setItem("maint-api-url",v); else localStorage.removeItem("maint-api-url");
+  if(v&&v!==DEFAULT_API_URL){API_URL=v;localStorage.setItem("maint-api-url",v);localStorage.setItem("maint-api-url-override","1")}
+  else{API_URL=DEFAULT_API_URL;localStorage.removeItem("maint-api-url");localStorage.removeItem("maint-api-url-override");$("apiUrl").value=API_URL}
   loadFromSheets(true)};
 
 /* ===== สัญญารายปี + แจ้งเตือนก่อนหมด 30 วัน ===== */
