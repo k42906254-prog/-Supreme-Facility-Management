@@ -300,6 +300,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>สัญญารายปีเก็บลง Google Sheets จริงทุกเครื่องเห็นตรงกัน เครื่องที่เคยมีสัญญาในเครื่องจะส่งขึ้นชีทให้เองตอนเปิดหน้า กดส่งออกจะโหลดข้อมูลล่าสุดจากชีทก่อน ข้อมูลอื่นเหมือนเดิม</li>
 <li>ส่งออก Excel/CSV แยกหัวข้อให้ติ๊กเลือก เพิ่มงานซ่อม กับ สัญญารายปี ติ๊กเพิ่มงานซ่อมแล้วเบอร์เครื่องขึ้นให้เลือก ติ๊กสัญญารายปีส่งออกได้เลย ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้ไขข้อมูลแก้ทับแถวเดิม ไม่เพิ่มแถวใหม่ กันแถวซ้ำรหัสเดียวกัน กดลบแล้วหายจริงทั้งหน้านี้และไฟล์ส่งออก Excel/CSV ส่งออกเพิ่มแผ่นสัญญารายปี และแยกแผ่นงานตามปี เริ่มปีใหม่ขึ้นแผ่นงานใหม่เอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>ปุ่มสัญญารายปีและตั้งค่าใส่สี ฟอร์มสัญญารายปีขยายเต็มหน้าจอเหมือนเพิ่มงานซ่อม ช่องวันที่ทุกช่องโชว์ dd/mm/yyyy แตะแล้วยังเด้งปฏิทินเหมือนเดิม ข้อมูลอื่นเหมือนเดิม</li>
@@ -345,7 +346,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 3"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 4"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -376,6 +377,21 @@ async function pushDelete(id){
   try{setSync("wait","กำลังลบใน Google Sheets...");await apiPost({action:"delete",id});setSync("ok","เชื่อม Google Sheets แล้ว · ลบแล้ว")}
   catch(e){setSync("","ลบใน Sheets ไม่สำเร็จ");toast("ลบใน Sheets ไม่สำเร็จ")}
 }
+
+/* สัญญารายปีฝากเก็บในช่องงานซ่อมที่ชีทมีอยู่แล้ว เครื่องอื่นจึงเห็นตรงกัน */
+const CONTRACT_MARK="__สัญญารายปี__";
+function contractToItem(c){
+  return {id:c.id,kind:"contract",asset:CONTRACT_MARK,reporter:c.cCompany||"",desc:JSON.stringify(c),
+    loc:"",tech:c.cContact||"",pri:"",status:"done",date:c.cStart||"",inst:c.cEnd||"",
+    cost:c.cPrice||"",note:c.cDetail||"",inspector:c.cPo||"",hidden:"",updatedAt:c.updatedAt||new Date().toISOString()};
+}
+function itemToContract(i){
+  let c=null;
+  try{c=JSON.parse(i.desc||"")}catch(e){}
+  if(c&&typeof c==="object"&&("cDetail" in c||"cEnd" in c))return {...c,id:i.id,kind:"contract"};
+  return {...i,kind:"contract"};
+}
+const isContractItem=i=>i&&(i.kind==="contract"||String(i.id||"").indexOf("contract-")===0||i.asset===CONTRACT_MARK);
 async function loadFromSheets(showMsg){
   if(!API_URL){setSync("","ยังไม่เชื่อม Google Sheets (เก็บในเครื่องนี้)");render();return}
   try{
@@ -384,8 +400,8 @@ async function loadFromSheets(showMsg){
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
     const dedupeById=list=>{const m=new Map();list.forEach(i=>{if(!i||!i.id)return;const old=m.get(String(i.id));if(!old||String(i.updatedAt||"")>=String(old.updatedAt||""))m.set(String(i.id),i)});return[...m.values()]};
     const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]);
-    const remoteContracts=remoteAll.filter(i=>i.kind==="contract");
-    const remote=remoteAll.filter(i=>i.kind!=="contract");
+    const remoteContracts=remoteAll.filter(isContractItem).map(itemToContract);
+    const remote=remoteAll.filter(i=>!isContractItem(i));
     /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
     const localCById=new Map(contracts.map(c=>[String(c.id),c]));
     remoteContracts.forEach(c=>{const l=localCById.get(String(c.id));if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
@@ -399,7 +415,7 @@ async function loadFromSheets(showMsg){
     const localOnly=items.filter(i=>i.id&&!remoteIds.has(String(i.id)));
     items=remote; saveLocal(); render();
     renderContractAlert();maybeWarnContracts();
-    if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(c=>({...c,kind:"contract"}))})}catch(e){}}
+    if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(contractToItem)})}catch(e){}}
     const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
@@ -813,7 +829,8 @@ async function exportExcel(selectedKeys,includeContracts=true){
 
 /* กดส่งออก Excel แล้วเลือกเบอร์เครื่องก่อน */
 let exportMode="excel";
-function openExportPicker(mode){
+async function openExportPicker(mode){
+  toast("กำลังโหลดข้อมูลล่าสุดจาก Google Sheets...");await loadFromSheets(false);
   exportMode=mode;
   $("exportDlgTitle").textContent=mode==="csv"?"ส่งออก CSV เลือกหัวข้อ":"ส่งออก Excel เลือกหัวข้อ";
   $("exportDlgNote").textContent=mode==="csv"?"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 ติ๊กสัญญารายปีส่งออกได้เลย แยกไฟล์ตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง ติ๊กสัญญารายปีส่งออกได้เลย แยกแผ่นตามปี";
@@ -928,11 +945,11 @@ function fillContractForm(c,focusEnd){
   $("contractCancelEdit").style.display=c?"":"none";
   if(focusEnd)setTimeout(()=>f.elements.cEnd.focus(),50);
 }
-function openContracts(){fillContractForm(null);renderContractList();$("contractDlg").showModal()}
+async function openContracts(){await loadFromSheets(false);fillContractForm(null);renderContractList();$("contractDlg").showModal()}
 async function pushContract(c){
   saveContractsLocal();
   if(!API_URL)return;
-  try{await apiPost({action:"upsert",item:{...c,kind:"contract"}});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกสัญญาแล้ว")}
+  try{await apiPost({action:"upsert",item:contractToItem(c)});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกสัญญาแล้ว")}
   catch(e){toast("บันทึกสัญญาลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน")}
 }
 $("contractsBtn").onclick=openContracts;
