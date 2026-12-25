@@ -21,18 +21,31 @@ const sections = [
 
 function Hub(){
   const [contractWarn,setContractWarn]=useState([])
+  const [annualWarn,setAnnualWarn]=useState([])
   useEffect(()=>{
     fetch('https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec?action=list&key=SUPREME2026&t='+Date.now())
       .then(r=>r.json()).then(j=>{
         const today=new Date();today.setHours(0,0,0,0)
-        const list=(j.items||[]).filter(i=>i.kind==='contract').map(c=>{
-          const mm=String(c.cEnd||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
-          if(!mm)return null
-          const end=new Date(+mm[3],+mm[2]-1,+mm[1])
-          const d=Math.round((end-today)/864e5)
-          return d<=30?{...c,d}:null
+        const parseItem=i=>{try{const o=JSON.parse(i.desc||'');if(o&&typeof o==='object')return{...o,id:i.id}}catch(e){}return i}
+        const daysTo=v=>{
+          v=String(v||'').trim()
+          let mm=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+          const dt=mm?new Date(+mm[3],+mm[2]-1,+mm[1]):((mm=v.match(/^(\d{4})-(\d{2})-(\d{2})/))?new Date(+mm[1],+mm[2]-1,+mm[3]):null)
+          return dt?Math.round((dt-today)/864e5):null
+        }
+        const items=j.items||[]
+        const list=items.filter(i=>i.kind==='contract'||String(i.id||'').indexOf('contract-')===0||i.asset==='__สัญญารายปี__').map(i=>{
+          const c=parseItem(i);c.cEnd=c.cEnd||i.inst||''
+          const d=daysTo(c.cEnd)
+          return d!==null&&d<=30?{...c,d}:null
         }).filter(Boolean).sort((a,b)=>a.d-b.d)
         setContractWarn(list)
+        const aList=items.filter(i=>i.kind==='annual'||String(i.id||'').indexOf('annual-')===0||i.asset==='__ซ่อมบำรุงประจำปี__').map(i=>{
+          const a=parseItem(i);a.aStart=a.aStart||i.date||''
+          const d=daysTo(a.aStart)
+          return d!==null&&d<=30?{...a,d}:null
+        }).filter(Boolean).sort((a,b)=>a.d-b.d)
+        setAnnualWarn(aList)
       }).catch(()=>{})
   },[])
   return (
@@ -54,6 +67,15 @@ function Hub(){
               <div key={i}>{c.cDetail||'สัญญา'}{c.cCompany?' · '+c.cCompany:''} · สิ้นสุด {c.cEnd} · <b>{c.d<0?('หมดสัญญาแล้ว '+Math.abs(c.d)+' วัน'):c.d===0?'หมดสัญญาวันนี้':('เหลืออีก '+c.d+' วัน')}</b></div>
             ))}
             <span style={{textDecoration:'underline'}}>แตะเพื่อดู / ต่อสัญญาในจัดเก็บข้อมูลงานซ่อมบำรุง</span>
+          </a>
+        )}
+        {annualWarn.length>0 && (
+          <a href="/work-orders.html" style={{display:'block',background:'#fff4e5',border:'1.5px solid #e09f00',borderRadius:14,padding:'16px 20px',marginBottom:8,color:'#7a4d00',textDecoration:'none',lineHeight:1.7}}>
+            <b style={{color:'#b3261e'}}>⚠️ ซ่อมบำรุงประจำปีใกล้ถึงวันเริ่มสัญญา {annualWarn.length} รายการ</b>
+            {annualWarn.map((a,i)=>(
+              <div key={i}>{a.aDetail||'ซ่อมบำรุงประจำปี'}{a.aCompany?' · '+a.aCompany:''} · เริ่มสัญญา {a.aStart} · <b>{a.d<0?('เลยวันเริ่มสัญญาแล้ว '+Math.abs(a.d)+' วัน'):a.d===0?'เริ่มสัญญาวันนี้':('เหลืออีก '+a.d+' วันจะเริ่มสัญญา')}</b></div>
+            ))}
+            <span style={{textDecoration:'underline'}}>แตะเพื่อดูซ่อมบำรุงประจำปีในจัดเก็บข้อมูลงานซ่อมบำรุง</span>
           </a>
         )}
         {sections.map(s=>(
