@@ -300,6 +300,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>ส่งออก Excel/CSV แยกหัวข้อให้ติ๊กเลือก เพิ่มงานซ่อม กับ สัญญารายปี ติ๊กเพิ่มงานซ่อมแล้วเบอร์เครื่องขึ้นให้เลือก ติ๊กสัญญารายปีส่งออกได้เลย ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้ไขข้อมูลแก้ทับแถวเดิม ไม่เพิ่มแถวใหม่ กันแถวซ้ำรหัสเดียวกัน กดลบแล้วหายจริงทั้งหน้านี้และไฟล์ส่งออก Excel/CSV ส่งออกเพิ่มแผ่นสัญญารายปี และแยกแผ่นงานตามปี เริ่มปีใหม่ขึ้นแผ่นงานใหม่เอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>ปุ่มสัญญารายปีและตั้งค่าใส่สี ฟอร์มสัญญารายปีขยายเต็มหน้าจอเหมือนเพิ่มงานซ่อม ช่องวันที่ทุกช่องโชว์ dd/mm/yyyy แตะแล้วยังเด้งปฏิทินเหมือนเดิม ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มสัญญารายปีใต้ปุ่มเพิ่มงานซ่อม มีรายละเอียดงาน ราคา บริษัท วันที่เริ่ม/สิ้นสุดสัญญา หมายเลขสั่งซื้อ ผู้ติดต่อ เบอร์โทรศัพท์ แจ้งเตือนก่อนหมดสัญญา 30 วันตอนเข้าแอพและโชว์ที่หน้าหลัก ต่อสัญญาแก้วันที่สิ้นสุดแล้วข้อความหายเอง ข้อมูลอื่นเหมือนเดิม</li>
@@ -327,10 +328,14 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 </dialog>
 <dialog id="excelDlg">
 <form id="excelF" method="dialog">
-<h2 id="exportDlgTitle">ส่งออก Excel เลือกเบอร์เครื่อง</h2>
-<p class="note" id="exportDlgNote" style="margin:0">ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง และมีแผ่นสัญญารายปีแยกตามปีให้ด้วย</p>
+<h2 id="exportDlgTitle">ส่งออก Excel เลือกหัวข้อ</h2>
+<p class="note" id="exportDlgNote" style="margin:0">ติ๊กหัวข้อที่ต้องการส่งออก</p>
+<label class="checkRow"><input type="checkbox" id="topicWork" checked><b>เพิ่มงานซ่อม</b><span class="cnt" id="topicWorkCount"></span></label>
+<div id="machinePickBox">
 <label class="checkRow"><input type="checkbox" id="excelAll" checked><b>เลือกทุกเบอร์</b><span class="cnt" id="excelAllCount"></span></label>
 <div id="excelList" class="checkList"></div>
+</div>
+<label class="checkRow"><input type="checkbox" id="topicContract" checked><b>สัญญารายปี</b><span class="cnt" id="topicContractCount"></span></label>
 <div class="fa"><button type="button" id="excelCancel">ยกเลิก</button><button class="excelBtn" id="exportGo" type="submit">ส่งออก Excel</button></div>
 </form>
 </dialog>
@@ -340,7 +345,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 2"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 3"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -632,9 +637,9 @@ async function photoBytes(url){
   }
   return null;
 }
-async function exportCsv(selectedKeys){
+async function exportCsv(selectedKeys,includeContracts=true){
   const groups=expandYearGroups(machineGroups().filter(g=>!selectedKeys||selectedKeys.has(g.key)));
-  const cGroups=contractYearGroups();
+  const cGroups=includeContracts?contractYearGroups():[];
   if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   toast("กำลังส่งออก CSV พร้อมรูป...");
   const files=[];let photoCount=0;
@@ -696,7 +701,7 @@ function machineGroups(){
   });
   return[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,"th",{numeric:true}));
 }
-function exportExcelXml(selectedKeys){
+function exportExcelXml(selectedKeys,includeContracts=true){
   if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const xesc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const cell=(v,isNum,style)=>`<Cell${style?` ss:StyleID="${style}"`:""}><Data ss:Type="${isNum&&v!==""&&v!==null&&!isNaN(Number(v))?"Number":"String"}">${xesc(v??"")}</Data></Cell>`;
@@ -706,7 +711,7 @@ function exportExcelXml(selectedKeys){
   /* แยกตามเบอร์เครื่อง: CT1 หนึ่งแผ่น CT2 อีกหนึ่งแผ่น (CT1 กับ ct1 ถือเป็นเบอร์เดียวกัน) */
   const sortedGroups=machineGroups();
   const chosenGroups=expandYearGroups(selectedKeys?sortedGroups.filter(g=>selectedKeys.has(g.key)):sortedGroups);
-  const cGroups=contractYearGroups();
+  const cGroups=includeContracts?contractYearGroups():[];
   if(!chosenGroups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   const usedNames=new Set();
   const sheetName=raw=>{
@@ -744,10 +749,10 @@ function exportExcelXml(selectedKeys){
 
 
 /* ส่งออก Excel ฝังรูปลงช่อง รูปก่อนซ่อม/รูปหลังซ่อม เหมือนงานซ่อมบำรุง (ExcelJS) โหลดไม่ได้ใช้แบบเดิม */
-async function exportExcel(selectedKeys){
+async function exportExcel(selectedKeys,includeContracts=true){
   if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const groups=expandYearGroups(selectedKeys?machineGroups().filter(g=>selectedKeys.has(g.key)):machineGroups());
-  const cGroups=contractYearGroups();
+  const cGroups=includeContracts?contractYearGroups():[];
   if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   try{
     toast("กำลังส่งออก Excel พร้อมรูป...");
@@ -802,7 +807,7 @@ async function exportExcel(selectedKeys){
     downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
     toast("ส่งออก Excel พร้อมรูปแล้ว "+(groups.length+cGroups.length)+" แผ่นงาน");
   }catch(e){
-    exportExcelXml(selectedKeys);
+    exportExcelXml(selectedKeys,includeContracts);
   }
 }
 
@@ -810,19 +815,25 @@ async function exportExcel(selectedKeys){
 let exportMode="excel";
 function openExportPicker(mode){
   exportMode=mode;
-  $("exportDlgTitle").textContent=mode==="csv"?"ส่งออก CSV เลือกเบอร์เครื่อง":"ส่งออก Excel เลือกเบอร์เครื่อง";
-  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 และมีไฟล์สัญญารายปีแยกตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง และมีแผ่นสัญญารายปีแยกตามปีให้ด้วย";
+  $("exportDlgTitle").textContent=mode==="csv"?"ส่งออก CSV เลือกหัวข้อ":"ส่งออก Excel เลือกหัวข้อ";
+  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 ติ๊กสัญญารายปีส่งออกได้เลย แยกไฟล์ตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กหัวข้อที่ต้องการส่งออก ติ๊กเพิ่มงานซ่อมแล้วเลือกเบอร์เครื่อง แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง ติ๊กสัญญารายปีส่งออกได้เลย แยกแผ่นตามปี";
   $("exportGo").textContent=mode==="csv"?"ส่งออก CSV":"ส่งออก Excel";
   $("exportGo").className=mode==="csv"?"csvBtn":"excelBtn";
   if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const groups=machineGroups();
-  $("excelAllCount").textContent=groups.length+" เบอร์ · "+visibleItems().length+" งาน · สัญญารายปี "+contracts.length+" สัญญา (แยกแผ่นตามปีให้อัตโนมัติ)";
+  $("topicWork").checked=true;$("topicContract").checked=true;
+  $("topicWorkCount").textContent=visibleItems().length+" งาน";
+  $("topicContractCount").textContent=contracts.length+" สัญญา";
+  $("excelAllCount").textContent=groups.length+" เบอร์";
+  syncTopicPick();
   $("excelAll").checked=true;$("excelAll").indeterminate=false;
   $("excelList").innerHTML=groups.map(g=>
     `<label class="checkRow"><input type="checkbox" class="excelPick" value="${esc(g.key)}" checked><span>${esc(g.label)}</span><span class="cnt">${g.rows.length} งาน</span></label>`
   ).join("");
   $("excelDlg").showModal();
 }
+function syncTopicPick(){$("machinePickBox").style.display=$("topicWork").checked?"":"none"}
+$("topicWork").onchange=syncTopicPick;
 $("excel").onclick=()=>openExportPicker("excel");
 $("csv").onclick=()=>openExportPicker("csv");
 $("excelAll").onchange=()=>{
@@ -837,9 +848,12 @@ $("excelList").onchange=()=>{
 $("excelCancel").onclick=()=>$("excelDlg").close();
 $("excelF").onsubmit=e=>{
   e.preventDefault();
-  const selected=new Set([...document.querySelectorAll(".excelPick")].filter(c=>c.checked).map(c=>c.value));
-  if(!selected.size&&!contracts.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
-  if(exportMode==="csv")exportCsv(selected);else exportExcel(selected);
+  const wantWork=$("topicWork").checked,wantContract=$("topicContract").checked;
+  if(!wantWork&&!wantContract){toast("ติ๊กเลือกหัวข้ออย่างน้อย 1 หัวข้อ");return}
+  const selected=new Set(wantWork?[...document.querySelectorAll(".excelPick")].filter(c=>c.checked).map(c=>c.value):[]);
+  if(wantWork&&!selected.size&&!wantContract){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  if(wantContract&&!contracts.length&&!selected.size){toast("ยังไม่มีสัญญารายปีให้ส่งออก");return}
+  if(exportMode==="csv")exportCsv(selected,wantContract);else exportExcel(selected,wantContract);
   $("excelDlg").close();
 };
 function renderHidden(){
