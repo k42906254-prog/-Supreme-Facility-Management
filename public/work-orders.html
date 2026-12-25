@@ -108,11 +108,11 @@ button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
 .row{grid-template-columns:1fr}
 .chartGrid{grid-template-columns:1fr}.donutWrap{flex-direction:column;align-items:stretch}.donut{margin:0 auto}
 }
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
 .stat{background:var(--surface);border:1px solid var(--line);border-left-width:5px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
 .stat b{display:block;font-size:1.5rem;line-height:1.1}
 .stat span{font-size:.85rem;color:var(--muted)}
-.s-contract{border-left-color:#6d28d9}.s-open{border-left-color:var(--open)}.s-prog{border-left-color:var(--prog)}.s-done{border-left-color:var(--done)}
+.s-contract{border-left-color:#6d28d9}.s-annual{border-left-color:#b3261e}.b-contract{color:#6d28d9}.b-annual{color:#b3261e}.s-open{border-left-color:var(--open)}.s-prog{border-left-color:var(--prog)}.s-done{border-left-color:var(--done)}
 .stat.on{outline:2px solid var(--ink)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .bar input[type=search]{flex:1 1 180px}
@@ -228,11 +228,11 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <h2>ค้นหา / แก้ไขข้อมูล</h2>
 <div class="searchWrap">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-<input type="search" id="q" placeholder="ค้นหารหัส เบอร์ ชื่อเครื่อง เช่น CT, 1, CT1" aria-label="ค้นหา">
+<input type="search" id="q" placeholder="ค้นหารหัส ชื่อเครื่อง รายละเอียดงานสัญญา/ซ่อมบำรุงประจำปี" aria-label="ค้นหา">
 </div>
 <div class="searchBtns"><button class="primary" id="searchBtn" type="button">🔍 ค้นหา</button><button id="searchClear" type="button">ล้าง</button></div>
 <div class="editRows" id="editList"></div>
-<p class="note" id="searchHint">พิมพ์คำค้นแล้วกดค้นหา ข้อมูลค่อยขึ้นมาโชว์ตรงนี้</p>
+<p class="note" id="searchHint">พิมพ์คำค้นแล้วกดค้นหา งานซ่อม สัญญารายปี ซ่อมบำรุงประจำปี ค้นจากรายละเอียดงานได้</p>
 </section>
 </aside>
 <main id="mainArea">
@@ -329,6 +329,8 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>แยกแท็บเด็ดขาด แท็บ Maintenance ใน Google Sheets มีเฉพาะงานจากปุ่มเพิ่มงานซ่อมเท่านั้น สัญญารายปีอยู่เฉพาะแท็บสัญญารายปี ซ่อมบำรุงประจำปีอยู่เฉพาะแท็บซ่อมบำรุงประจำปี แถวเก่าที่ค้างใน Maintenance ย้ายออกให้เองตอนเปิดแอพหลังอัพหลังบ้านรุ่นใหม่ ข้อมูลอื่นเหมือนเดิม</li>
+<li>ช่องค้นหาค้นสัญญารายปีและซ่อมบำรุงประจำปีจากรายละเอียดงานได้ รายการใต้ฟอร์มบันทึกสัญญา/ซ่อมบำรุงประจำปีไม่โชว์แล้ว ไปโชว์เป็นการ์ดที่ผลค้นหาหน้าหลักแทน เพิ่มกล่องซ่อมบำรุงประจำปีต่อจากกล่องสัญญารายปี กดบันทึกว่าทำแล้วตัวเลขลดลงอัตโนมัติ ข้อมูลลงชีทหมด ข้อมูลอื่นเหมือนเดิม</li>
 <li>ลบแถวใน Google Sheets โดยตรงแล้วข้อมูลไม่กลับมาเหมือนเดิม: แอพจำข้อมูลที่เคยอยู่ในชีท ถ้าหายไปจากชีทถือว่าถูกลบ ลบในเครื่องตามและไม่ส่งกลับขึ้นไป ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้ข้อมูลที่ลงแล้วเด้งกลับเป็นเหมือนเดิม: เทียบเวลาอัพเดตล่าสุดทุกครั้งที่ซิงก์ ข้อมูลใหม่กว่าในเครื่องจะไม่ถูกข้อมูลเก่าจากชีททับ และส่งขึ้นชีทให้เอง ลบแล้วไม่ฟื้นกลับจากเครื่องอื่น วันที่ในชีทโชว์ dd/mm/yyyy ข้อมูลอื่นเหมือนเดิม</li>
 <li>สถานะการเชื่อมโชว์จำนวนงานแบบเดียวกันทุกเครื่อง และรีเฟรชข้อมูลเองทุก 10 วินาทีแม้เปิดหน้าตั้งค่าค้างไว้ ตัวเลขสองเครื่องจะตรงกันเอง ข้อมูลอื่นเหมือนเดิม</li>
@@ -381,7 +383,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 9"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 11"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -409,6 +411,8 @@ async function apiPost(payload){
   const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error"); return j;
 }
 async function pushItem(item){
+  if(isContractItem(item))return pushContract(itemToContract(item));
+  if(isAnnualItem(item))return pushAnnual(itemToAnnual(item));
   saveLocal();
   if(!API_URL){setSync("","ยังไม่เชื่อม Google Sheets (เก็บในเครื่องนี้)");return}
   try{setSync("wait","กำลังบันทึกลง Google Sheets...");await apiPost({action:"upsert",item});markSeen(item.id);setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกแล้ว")}
@@ -421,12 +425,10 @@ async function pushDelete(id){
   catch(e){setSync("","ลบใน Sheets ไม่สำเร็จ");toast("ลบใน Sheets ไม่สำเร็จ")}
 }
 
-/* สัญญารายปีฝากเก็บในช่องงานซ่อมที่ชีทมีอยู่แล้ว เครื่องอื่นจึงเห็นตรงกัน */
+/* สัญญารายปีเก็บเฉพาะแท็บสัญญารายปี ไม่เข้าแท็บ Maintenance */
 const CONTRACT_MARK="__สัญญารายปี__";
 function contractToItem(c){
-  return {id:c.id,kind:"contract",asset:CONTRACT_MARK,reporter:c.cCompany||"",desc:JSON.stringify(c),
-    loc:"",tech:c.cContact||"",pri:"",status:"done",date:c.cStart||"",inst:c.cEnd||"",
-    cost:c.cPrice||"",note:c.cDetail||"",inspector:c.cPo||"",hidden:"",updatedAt:c.updatedAt||new Date().toISOString()};
+  return {...c,id:c.id,kind:"contract",updatedAt:c.updatedAt||new Date().toISOString()};
 }
 function itemToContract(i){
   let c=null;
@@ -435,18 +437,17 @@ function itemToContract(i){
   return {...i,kind:"contract"};
 }
 const isContractItem=i=>i&&(i.kind==="contract"||String(i.id||"").indexOf("contract-")===0||i.asset===CONTRACT_MARK);
-/* ซ่อมบำรุงประจำปีฝากเก็บในช่องงานซ่อมที่ชีทมีอยู่แล้วเหมือนสัญญารายปี */
+/* ซ่อมบำรุงประจำปีเก็บเฉพาะแท็บซ่อมบำรุงประจำปี ไม่เข้าแท็บ Maintenance */
 const ANNUAL_MARK="__ซ่อมบำรุงประจำปี__";
 function annualToItem(a){
-  return {id:a.id,kind:"annual",asset:ANNUAL_MARK,reporter:a.aCompany||"",desc:JSON.stringify(a),
-    loc:"",tech:a.aContact||"",pri:"",status:"done",date:a.aStart||"",inst:"",
-    cost:a.aPrice||"",note:a.aDetail||"",inspector:a.aPhone||"",hidden:"",updatedAt:a.updatedAt||new Date().toISOString()};
+  return {...a,id:a.id,kind:"annual",aDone:a.aDone||"",updatedAt:a.updatedAt||new Date().toISOString()};
 }
 function itemToAnnual(i){
   let a=null;
   try{a=JSON.parse(i.desc||"")}catch(e){}
   if(a&&typeof a==="object"&&("aDetail" in a||"aStart" in a))return {...a,id:i.id,kind:"annual"};
-  return {id:i.id,kind:"annual",aDetail:i.note||"",aPrice:i.cost||"",aCompany:i.reporter||"",aStart:i.date||"",aContact:i.tech||"",aPhone:i.inspector||""};
+  if("aDetail" in i||"aStart" in i)return {...i,id:i.id,kind:"annual",aDone:i.aDone||""};
+  return {id:i.id,kind:"annual",aDetail:i.note||"",aPrice:i.cost||"",aCompany:i.reporter||"",aStart:i.date||"",aContact:i.tech||"",aPhone:i.inspector||"",aDone:""};
 }
 const isAnnualItem=i=>i&&(i.kind==="annual"||String(i.id||"").indexOf("annual-")===0||i.asset===ANNUAL_MARK);
 async function loadFromSheets(showMsg){
@@ -479,7 +480,7 @@ async function loadFromSheets(showMsg){
     const newerAIds=new Set();
     remoteAnnuals.forEach(a=>{a.aStart=normDate(a.aStart);const l=localAById.get(String(a.id));if(!l)return;
       if(isNewer(l,a)&&(l.aDetail||l.aStart)){Object.assign(a,l);newerAIds.add(String(a.id))}
-      else["aDetail","aPrice","aCompany","aStart","aContact","aPhone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
+      else["aDetail","aPrice","aCompany","aStart","aContact","aPhone","aDone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
     const remoteAIds=new Set(remoteAnnuals.map(a=>String(a.id)));
     annuals.forEach(a=>{if(a.id&&!remoteAIds.has(String(a.id))&&seenRemote.has(String(a.id)))manualDeletedIds.push(String(a.id))});
     const localOnlyAnnuals=annuals.filter(a=>a.id&&!remoteAIds.has(String(a.id))&&!deletedIds.has(String(a.id))&&!seenRemote.has(String(a.id)));
@@ -554,6 +555,31 @@ function matchesSearch(i){
   const num=(String(i.asset||"").match(/(\d+)\s*$/)||[])[1]||"";
   return [g.code,num,i.asset,i.reporter,i.desc,i.tech,i.loc,i.note,i.inspector].join(" ").toLowerCase().replace(/[\s\-_\/]+/g,"").includes(eq);
 }
+const normQ=v=>String(v||"").toLowerCase().replace(/[\s\-_\/]+/g,"");
+function contractMatchesSearch(c){const eq=normQ(searchApplied);if(!eq)return false;
+  return normQ(["สัญญารายปี",c.cDetail,c.cCompany,c.cPo,c.cContact,c.cPhone].join(" ")).includes(eq)}
+function annualMatchesSearch(a){const eq=normQ(searchApplied);if(!eq)return false;
+  return normQ(["ซ่อมบำรุงประจำปี","ซ่อมบำรุงรายปี",a.aDetail,a.aCompany,a.aContact,a.aPhone].join(" ")).includes(eq)}
+function contractCardHTML(c){
+  const d=contractDaysLeft(c);
+  return `<article class="card"><div class="top"><div><h3>${esc(c.cDetail||"สัญญารายปี")}</h3>
+  <div class="meta">${c.cCompany?"บริษัท "+esc(c.cCompany)+" · ":""}${c.cPrice?"ราคา "+Number(c.cPrice).toLocaleString("th-TH")+" บาท":""}</div>
+  <div class="meta">เริ่ม ${esc(fmtDate(c.cStart)||"-")} · สิ้นสุด ${esc(fmtDate(c.cEnd)||"-")}${d!==null?' · <span class="'+(d<=30?"soon":"")+'">'+contractWarnText({d})+"</span>":""}</div>
+  <div class="meta">${c.cPo?"หมายเลขสั่งซื้อ "+esc(c.cPo)+" · ":""}${c.cContact?"ผู้ติดต่อ "+esc(c.cContact)+" · ":""}${c.cPhone?"โทร "+esc(c.cPhone):""}</div></div>
+  <span class="badge b-contract">สัญญารายปี</span></div>
+  <div class="actions"><button type="button" data-c-renew="${c.id}">ต่อสัญญา</button><button type="button" data-c-edit="${c.id}">แก้ไข</button><button type="button" class="danger" data-c-del="${c.id}">ลบ</button></div></article>`;
+}
+function annualCardHTML(a){
+  const d=annualDaysToStart(a);
+  const status=a.aDone?("ทำซ่อมบำรุงแล้ว "+esc(fmtDate(a.aDone))):(d!==null&&d<=0?"ครบรอบแล้ว ยังไม่ได้บันทึกว่าทำ":"ยังไม่ได้ทำ");
+  return `<article class="card"><div class="top"><div><h3>${esc(a.aDetail||"ซ่อมบำรุงประจำปี")}</h3>
+  <div class="meta">${a.aCompany?"บริษัท "+esc(a.aCompany)+" · ":""}${a.aPrice?"ราคา "+Number(a.aPrice).toLocaleString("th-TH")+" บาท":""}</div>
+  <div class="meta">เริ่มสัญญา ${esc(fmtDate(a.aStart)||"-")}${d!==null?' · <span class="'+(d<=30&&!a.aDone?"soon":"")+'">'+annualWarnText({d})+"</span>":""}</div>
+  <div class="meta">${a.aContact?"ผู้ติดต่อ "+esc(a.aContact)+" · ":""}${a.aPhone?"โทร "+esc(a.aPhone)+" · ":""}สถานะ ${status}</div></div>
+  <span class="badge b-annual">ซ่อมบำรุงประจำปี</span></div>
+  <div class="actions">${a.aDone?`<button type="button" data-a-undone="${a.id}">ยกเลิกทำแล้ว</button>`:`<button type="button" class="primary" data-a-done="${a.id}">บันทึกว่าทำแล้ว</button>`}<button type="button" data-a-edit="${a.id}">แก้ไข</button><button type="button" class="danger" data-a-del="${a.id}">ลบ</button></div></article>`;
+}
+const todayDmy=()=>new Date().toLocaleDateString("en-GB",{timeZone:"Asia/Bangkok"});
 function groupByCode(source){
   const map=new Map();
   (source||items).forEach(i=>{ /* กราฟนับข้อมูลทั้งหมด กดลบออกจากหน้านี้แล้วกราฟไม่ลด */
@@ -610,15 +636,21 @@ function render(){
 $("mainArea").classList.toggle("searching",!!searchApplied.trim());
 const c={open:0,prog:0,done:0};visibleItems().forEach(i=>c[i.status]++);
 $("stats").innerHTML=["open","prog","done"].map(k=>`<button class="stat s-${k} ${filter===k?"on":""}" data-f="${k}"><b>${c[k]}</b><span>${ST[k]}</span></button>`).join("")
-+`<button class="stat s-contract" data-contract="1" type="button"><b>${contracts.length}</b><span>สัญญารายปี</span></button>`;
++`<button class="stat s-contract" data-contract="1" type="button"><b>${contracts.length}</b><span>สัญญารายปี</span></button>`
++`<button class="stat s-annual" data-annual="1" type="button"><b>${annuals.filter(a=>!a.aDone).length}</b><span>ซ่อมบำรุงประจำปี</span></button>`;
 renderCharts();
 const rows=visibleItems().filter(i=>(filter==="all"||i.status===filter)&&matchesSearch(i));
-$("list").innerHTML=rows.length?rows.map(i=>`<article class="card"><div class="top"><div><h3>${esc(i.asset)}</h3><div class="meta">วันที่แจ้ง ${esc(fmtDate(i.date))}${i.loc?" · "+esc(i.loc):""}${i.tech?" · "+esc(i.tech):""}${i.reporter?" · ผู้แจ้งซ่อม "+esc(i.reporter):""}</div></div><div style="display:flex;gap:6px"><span class="badge pri-${esc(i.pri)}">${esc(i.pri)}</span><span class="badge b-${i.status}">${ST[i.status]}</span></div></div><p>${esc(i.desc)}</p>${i.note?`<p class="meta">บันทึก: ${esc(i.note)}</p>`:""}${i.inspector?`<div class="meta">ผู้ตรวจรับงาน ${esc(i.inspector)}</div>`:""}${i.cost?`<div class="meta">ค่าใช้จ่าย ${Number(i.cost).toLocaleString("th-TH")} บาท</div>`:""}${i.inst?`<div class="meta">วันที่ติดตั้ง ${esc(fmtDate(i.inst))} · ระยะเวลาซ่อม ${durTxt(i.date,i.inst)}</div>`:""}${photoThumbs(i)}<div class="actions"><button data-e="${i.id}">แก้ไข</button>${i.status!=="done"?`<button data-n="${i.id}">${i.status==="open"?"เริ่มซ่อม":"ปิดงาน"}</button>`:""}<button class="danger" data-d="${i.id}">ลบ</button></div></article>`).join(""):`<div class="empty">${visibleItems().length?"ไม่พบงานที่ตรงกับเงื่อนไข":items.length?"ข้อมูล "+items.length+" งานถูกซ่อนจากหน้านี้ กด ตั้งค่า แล้วกู้คืนให้กลับมาโชว์":"ยังไม่มีงานซ่อม กด “เพิ่มงานซ่อม” เพื่อเริ่มบันทึก"}</div>`;
+const contractRows=searchApplied.trim()?contracts.filter(contractMatchesSearch).sort((x,y)=>(contractDaysLeft(x)??99999)-(contractDaysLeft(y)??99999)):[];
+const annualRows=searchApplied.trim()?annuals.filter(annualMatchesSearch).sort((x,y)=>((x.aDone?1:0)-(y.aDone?1:0))||((annualDaysToStart(x)??99999)-(annualDaysToStart(y)??99999))):[];
+$("list").innerHTML=(rows.length||contractRows.length||annualRows.length)?(rows.map(i=>`<article class="card"><div class="top"><div><h3>${esc(i.asset)}</h3><div class="meta">วันที่แจ้ง ${esc(fmtDate(i.date))}${i.loc?" · "+esc(i.loc):""}${i.tech?" · "+esc(i.tech):""}${i.reporter?" · ผู้แจ้งซ่อม "+esc(i.reporter):""}</div></div><div style="display:flex;gap:6px"><span class="badge pri-${esc(i.pri)}">${esc(i.pri)}</span><span class="badge b-${i.status}">${ST[i.status]}</span></div></div><p>${esc(i.desc)}</p>${i.note?`<p class="meta">บันทึก: ${esc(i.note)}</p>`:""}${i.inspector?`<div class="meta">ผู้ตรวจรับงาน ${esc(i.inspector)}</div>`:""}${i.cost?`<div class="meta">ค่าใช้จ่าย ${Number(i.cost).toLocaleString("th-TH")} บาท</div>`:""}${i.inst?`<div class="meta">วันที่ติดตั้ง ${esc(fmtDate(i.inst))} · ระยะเวลาซ่อม ${durTxt(i.date,i.inst)}</div>`:""}${photoThumbs(i)}<div class="actions"><button data-e="${i.id}">แก้ไข</button>${i.status!=="done"?`<button data-n="${i.id}">${i.status==="open"?"เริ่มซ่อม":"ปิดงาน"}</button>`:""}<button class="danger" data-d="${i.id}">ลบ</button></div></article>`).join("")+contractRows.map(contractCardHTML).join("")+annualRows.map(annualCardHTML).join("")):`<div class="empty">${searchApplied.trim()?"ไม่พบข้อมูลที่ค้นหา ลองพิมพ์รายละเอียดงานของสัญญารายปีหรือซ่อมบำรุงประจำปี":visibleItems().length?"ไม่พบงานที่ตรงกับเงื่อนไข":items.length?"ข้อมูล "+items.length+" งานถูกซ่อนจากหน้านี้ กด ตั้งค่า แล้วกู้คืนให้กลับมาโชว์":"ยังไม่มีงานซ่อม กด “เพิ่มงานซ่อม” เพื่อเริ่มบันทึก"}</div>`;
 
 const eq=searchApplied.toLowerCase().replace(/[\s\-_\/]+/g,"");
 const editRows=!eq?[]:visibleItems().filter(matchesSearch);
 $("searchHint").style.display=eq?"none":"";
-$("editList").innerHTML=!eq?"":editRows.length?editRows.map(i=>{const g=assetGroup(i.asset);const num=(String(i.asset||"").match(/(\d+)\s*$/)||[])[1]||"-";return `<div class="editRow"><span class="code">รหัส ${esc(g.code)}</span><span class="num">เบอร์ ${esc(num)}</span><span><b>${esc(i.asset)}</b> <span class="meta">${esc(fmtDate(i.date))} · ${esc(ST[i.status]||i.status)}</span></span><span class="meta">${esc(i.desc||"")}</span><button type="button" data-edit-row="${i.id}">แก้ไข</button></div>`}).join(""):'<div class="empty">ไม่พบรหัส เบอร์ หรือชื่อเครื่องที่ค้นหา</div>';
+$("editList").innerHTML=!eq?"":(editRows.length||contractRows.length||annualRows.length)?(editRows.map(i=>{const g=assetGroup(i.asset);const num=(String(i.asset||"").match(/(\d+)\s*$/)||[])[1]||"-";return `<div class="editRow"><span class="code">รหัส ${esc(g.code)}</span><span class="num">เบอร์ ${esc(num)}</span><span><b>${esc(i.asset)}</b> <span class="meta">${esc(fmtDate(i.date))} · ${esc(ST[i.status]||i.status)}</span></span><span class="meta">${esc(i.desc||"")}</span><button type="button" data-edit-row="${i.id}">แก้ไข</button></div>`}).join("")
++contractRows.map(c=>`<div class="editRow"><span class="code">สัญญารายปี</span><span><b>${esc(c.cDetail||"")}</b> <span class="meta">${esc(c.cCompany||"")} · สิ้นสุด ${esc(fmtDate(c.cEnd)||"-")}</span></span><button type="button" data-c-edit-row="${c.id}">แก้ไข</button></div>`).join("")
++annualRows.map(a=>`<div class="editRow"><span class="code">ซ่อมบำรุงประจำปี</span><span><b>${esc(a.aDetail||"")}</b> <span class="meta">${esc(a.aCompany||"")} · เริ่มสัญญา ${esc(fmtDate(a.aStart)||"-")}${a.aDone?" · ทำแล้ว "+esc(fmtDate(a.aDone)):""}</span></span><button type="button" data-a-edit-row="${a.id}">แก้ไข</button></div>`).join(""))
+:'<div class="empty">ไม่พบข้อมูลที่ค้นหา</div>';
 renderHidden();
 }
 
@@ -698,9 +730,30 @@ function doSearch(){const v=$("q").value.trim();if(!v){toast("พิมพ์ค
 $("searchBtn").onclick=doSearch;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doSearch()}});
 $("searchClear").onclick=()=>{$("q").value="";searchApplied="";render();$("q").focus()};
-$("editList").onclick=e=>{const b=e.target.closest("[data-edit-row]");if(b)openForm(items.find(i=>i.id===b.dataset.editRow))};
-$("stats").onclick=e=>{const cb=e.target.closest("[data-contract]");if(cb){openContracts();return}const b=e.target.closest("[data-f]");if(b){filter=filter===b.dataset.f?"all":b.dataset.f;render()}};
-$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+$("editList").onclick=async e=>{
+  const cb=e.target.closest("[data-c-edit-row]");
+  if(cb){await openContracts();const c=contracts.find(x=>x.id===cb.dataset.cEditRow);if(c){fillContractForm(c);$("contractDlg").scrollTop=0}return}
+  const ab=e.target.closest("[data-a-edit-row]");
+  if(ab){await openAnnuals();const a=annuals.find(x=>x.id===ab.dataset.aEditRow);if(a){fillAnnualForm(a);$("annualDlg").scrollTop=0}return}
+  const b=e.target.closest("[data-edit-row]");if(b)openForm(items.find(i=>i.id===b.dataset.editRow))};
+$("stats").onclick=e=>{const ab=e.target.closest("[data-annual]");if(ab){openAnnuals();return}const cb=e.target.closest("[data-contract]");if(cb){openContracts();return}const b=e.target.closest("[data-f]");if(b){filter=filter===b.dataset.f?"all":b.dataset.f;render()}};
+$("list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+if(D.cEdit||D.cRenew){await openContracts();const c=contracts.find(x=>x.id===(D.cEdit||D.cRenew));if(c){fillContractForm(c,!!D.cRenew);$("contractDlg").scrollTop=0}return}
+if(D.cDel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบสัญญา";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
+  contracts=contracts.filter(x=>x.id!==D.cDel);saveContractsLocal();renderContractAlert();render();
+  if(API_URL){try{await apiPost({action:"delete",id:D.cDel})}catch(err){}}toast("ลบสัญญาแล้ว");return}
+if(D.aEdit){await openAnnuals();const a=annuals.find(x=>x.id===D.aEdit);if(a){fillAnnualForm(a);$("annualDlg").scrollTop=0}return}
+if(D.aDel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบ";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
+  annuals=annuals.filter(x=>x.id!==D.aDel);saveAnnualsLocal();renderAnnualAlert();render();
+  if(API_URL){try{await apiPost({action:"delete",id:D.aDel})}catch(err){}}toast("ลบซ่อมบำรุงประจำปีแล้ว");return}
+if(D.aDone){annuals=annuals.map(a=>String(a.id)===String(D.aDone)?{...a,aDone:todayDmy(),updatedAt:new Date().toISOString()}:a);
+  saveAnnualsLocal();renderAnnualAlert();render();
+  await pushAnnual(annuals.find(a=>String(a.id)===String(D.aDone)));
+  toast("บันทึกว่าทำซ่อมบำรุงแล้ว ตัวเลขซ่อมบำรุงประจำปีลดลงแล้ว");return}
+if(D.aUndone){annuals=annuals.map(a=>String(a.id)===String(D.aUndone)?{...a,aDone:"",updatedAt:new Date().toISOString()}:a);
+  saveAnnualsLocal();renderAnnualAlert();render();
+  await pushAnnual(annuals.find(a=>String(a.id)===String(D.aUndone)));
+  toast("ยกเลิกทำแล้ว ตัวเลขซ่อมบำรุงประจำปีกลับขึ้นมา");return}
 if(D.e)openForm(items.find(i=>i.id===D.e));
 if(D.n){items=items.map(i=>i.id===D.n?{...i,status:i.status==="open"?"prog":"done",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.n))}
 if(D.d){if(b.dataset.sure){items=items.filter(i=>String(i.id)!==String(D.d));render();pushDelete(D.d);toast("ลบข้อมูลแล้ว ไฟล์ส่งออก Excel/CSV จะไม่มีแถวนี้")}else{b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบจริง";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000)}}};
@@ -1059,16 +1112,7 @@ function maybeWarnContracts(){
   if(!$("contractDlg").open&&!$("dlg").open&&!$("setDlg").open)$("contractWarnDlg").showModal();else contractWarnShown=false;
 }
 function renderContractList(){
-  const box=$("contractList");
-  const sorted=[...contracts].sort((a,b)=>(contractDaysLeft(a)??99999)-(contractDaysLeft(b)??99999));
-  box.innerHTML=sorted.length?sorted.map(c=>{
-    const d=contractDaysLeft(c);
-    return `<div class="contractRow"><b>${esc(c.cDetail||"")}</b>
-    <div class="meta">${c.cCompany?"บริษัท "+esc(c.cCompany)+" · ":""}${c.cPrice?"ราคา "+Number(c.cPrice).toLocaleString("th-TH")+" บาท":""}</div>
-    <div class="meta">เริ่ม ${esc(fmtDate(c.cStart)||"-")} · สิ้นสุด ${esc(fmtDate(c.cEnd)||"-")}${d!==null?' · <span class="'+(d<=30?"soon":"")+'">'+contractWarnText({d})+"</span>":""}</div>
-    <div class="meta">${c.cPo?"หมายเลขสั่งซื้อ "+esc(c.cPo)+" · ":""}${c.cContact?"ผู้ติดต่อ "+esc(c.cContact)+" · ":""}${c.cPhone?"โทร "+esc(c.cPhone):""}</div>
-    <div class="actions"><button type="button" data-c-renew="${c.id}">ต่อสัญญา</button><button type="button" data-c-edit="${c.id}">แก้ไข</button><button type="button" class="danger" data-c-del="${c.id}">ลบ</button></div></div>`;
-  }).join(""):'<p class="note">ยังไม่มีสัญญารายปี กรอกฟอร์มด้านบนแล้วกดบันทึกสัญญา</p>';
+  $("contractList").innerHTML='<p class="note">รายการสัญญารายปีไม่โชว์ใต้ฟอร์มนี้แล้ว ค้นหาจากช่องค้นหาหน้าหลักด้วยรายละเอียดงาน การ์ดจะขึ้นที่หน้าหลักให้ต่อสัญญา แก้ไข ลบ</p>';
 }
 function fillContractForm(c,focusEnd){
   editingContract=c?c.id:null;
@@ -1128,7 +1172,7 @@ function annualDaysToStart(a){
   const today=new Date();today.setHours(0,0,0,0);
   return Math.round((new Date(iso+"T00:00:00")-today)/864e5);
 }
-const upcomingAnnuals=()=>annuals.map(a=>({a,d:annualDaysToStart(a)})).filter(x=>x.d!==null&&x.d<=30).sort((x,y)=>x.d-y.d);
+const upcomingAnnuals=()=>annuals.filter(a=>!a.aDone).map(a=>({a,d:annualDaysToStart(a)})).filter(x=>x.d!==null&&x.d<=30).sort((x,y)=>x.d-y.d);
 const annualWarnText=x=>x.d<0?("เลยวันเริ่มสัญญาแล้ว "+Math.abs(x.d)+" วัน"):x.d===0?"เริ่มสัญญาวันนี้":("เหลืออีก "+x.d+" วันจะเริ่มสัญญา");
 function renderAnnualAlert(){
   const box=$("annualAlert");if(!box)return;
@@ -1136,9 +1180,15 @@ function renderAnnualAlert(){
   if(!list.length){box.className="contractAlert";box.innerHTML="";return}
   box.className="contractAlert show";
   box.innerHTML="<b>⚠️ ซ่อมบำรุงประจำปีใกล้ถึงวันเริ่มสัญญา "+list.length+" รายการ</b><ul>"
-    +list.map(x=>"<li>"+esc(x.a.aDetail||"ซ่อมบำรุงประจำปี")+(x.a.aCompany?" · "+esc(x.a.aCompany):"")+" · เริ่มสัญญา "+esc(fmtDate(x.a.aStart))+" · <b>"+annualWarnText(x)+"</b></li>").join("")
+    +list.map(x=>"<li>"+esc(x.a.aDetail||"ซ่อมบำรุงประจำปี")+(x.a.aCompany?" · "+esc(x.a.aCompany):"")+" · เริ่มสัญญา "+esc(fmtDate(x.a.aStart))+" · <b>"+annualWarnText(x)+'</b> <button type="button" data-alert-a-done="'+x.a.id+'">บันทึกว่าทำแล้ว</button></li>').join("")
     +'</ul><button type="button" id="annualAlertBtn">ดูซ่อมบำรุงประจำปี</button>';
   $("annualAlertBtn").onclick=openAnnuals;
+  box.querySelectorAll("[data-alert-a-done]").forEach(btn=>btn.onclick=async()=>{
+    annuals=annuals.map(a=>String(a.id)===String(btn.dataset.alertADone)?{...a,aDone:todayDmy(),updatedAt:new Date().toISOString()}:a);
+    saveAnnualsLocal();renderAnnualAlert();render();
+    await pushAnnual(annuals.find(a=>String(a.id)===String(btn.dataset.alertADone)));
+    toast("บันทึกว่าทำซ่อมบำรุงแล้ว ตัวเลขซ่อมบำรุงประจำปีลดลงแล้ว");
+  });
 }
 function maybeWarnAnnuals(){
   if(annualWarnShown)return;
@@ -1149,16 +1199,7 @@ function maybeWarnAnnuals(){
   if(!$("annualDlg").open&&!$("dlg").open&&!$("contractWarnDlg").open&&!$("setDlg").open)$("annualWarnDlg").showModal();else annualWarnShown=false;
 }
 function renderAnnualList(){
-  const box=$("annualList");
-  const sorted=[...annuals].sort((a,b)=>(annualDaysToStart(a)??99999)-(annualDaysToStart(b)??99999));
-  box.innerHTML=sorted.length?sorted.map(a=>{
-    const d=annualDaysToStart(a);
-    return `<div class="contractRow"><b>${esc(a.aDetail||"")}</b>
-    <div class="meta">${a.aCompany?"บริษัท "+esc(a.aCompany)+" · ":""}${a.aPrice?"ราคา "+Number(a.aPrice).toLocaleString("th-TH")+" บาท":""}</div>
-    <div class="meta">เริ่มสัญญา ${esc(fmtDate(a.aStart)||"-")}${d!==null?' · <span class="'+(d<=30?"soon":"")+'">'+annualWarnText({d})+"</span>":""}</div>
-    <div class="meta">${a.aContact?"ผู้ติดต่อ "+esc(a.aContact)+" · ":""}${a.aPhone?"โทร "+esc(a.aPhone):""}</div>
-    <div class="actions"><button type="button" data-a-edit="${a.id}">แก้ไข</button><button type="button" class="danger" data-a-del="${a.id}">ลบ</button></div></div>`;
-  }).join(""):'<p class="note">ยังไม่มีซ่อมบำรุงประจำปี กรอกฟอร์มด้านบนแล้วกดบันทึก</p>';
+  $("annualList").innerHTML='<p class="note">รายการซ่อมบำรุงประจำปีไม่โชว์ใต้ฟอร์มนี้แล้ว ค้นหาจากช่องค้นหาหน้าหลักด้วยรายละเอียดงาน การ์ดจะขึ้นที่หน้าหลักให้กดบันทึกว่าทำแล้ว แก้ไข ลบ</p>';
 }
 function fillAnnualForm(a){
   editingAnnual=a?a.id:null;
@@ -1187,7 +1228,7 @@ $("annualList").onclick=async e=>{
   if(b.dataset.aDel){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบ";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
     annuals=annuals.filter(x=>x.id!==b.dataset.aDel);
-    saveAnnualsLocal();renderAnnualList();renderAnnualAlert();
+    saveAnnualsLocal();renderAnnualList();renderAnnualAlert();render();
     if(API_URL){try{await apiPost({action:"delete",id:b.dataset.aDel})}catch(err){}}
     toast("ลบซ่อมบำรุงประจำปีแล้ว");
   }
@@ -1200,9 +1241,9 @@ $("annualF").onsubmit=async e=>{
   if(!isoStart){toast("แตะช่องวันที่เริ่มสัญญา แล้วเลือกวันจากปฏิทิน");return}
   o.aStart=isoToDmy(isoStart);
   let saved;const wasEditing=!!editingAnnual;
-  if(editingAnnual){let kept=false;annuals=annuals.filter(a=>{if(String(a.id)!==String(editingAnnual))return true;if(kept)return false;kept=true;return true}).map(a=>String(a.id)===String(editingAnnual)?{...a,...o,id:editingAnnual,kind:"annual",updatedAt:new Date().toISOString()}:a);saved=annuals.find(a=>String(a.id)===String(editingAnnual))}
-  else{saved={id:"annual-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};annuals.unshift(saved)}
-  fillAnnualForm(null);renderAnnualList();renderAnnualAlert();
+  if(editingAnnual){let kept=false;annuals=annuals.filter(a=>{if(String(a.id)!==String(editingAnnual))return true;if(kept)return false;kept=true;return true}).map(a=>{if(String(a.id)!==String(editingAnnual))return a;const na={...a,...o,id:editingAnnual,kind:"annual",updatedAt:new Date().toISOString()};if(na.aStart!==a.aStart)na.aDone="";return na});saved=annuals.find(a=>String(a.id)===String(editingAnnual))}
+  else{saved={id:"annual-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),aDone:"",...o,updatedAt:new Date().toISOString()};annuals.unshift(saved)}
+  fillAnnualForm(null);renderAnnualList();renderAnnualAlert();render();
   await pushAnnual(saved);
   toast(wasEditing?"บันทึกซ่อมบำรุงประจำปีแล้ว":"เพิ่มซ่อมบำรุงประจำปีแล้ว");
 };
