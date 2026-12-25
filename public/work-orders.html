@@ -55,20 +55,29 @@ main{min-width:0}
 .detailStatus{display:flex;gap:10px;flex-wrap:wrap;font-size:.88rem}
 .emptyChart{color:var(--muted);text-align:center;padding:28px 8px;border:1px dashed var(--line)}
 /* ฟอร์มเพิ่ม/แก้ไขงานซ่อม เต็มหน้าจอ */
-#dlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none}
+#dlg,#contractDlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none}
 #dlg form{min-height:100dvh;max-width:980px;margin:0 auto;padding:22px;align-content:start;gap:14px}
-#dlg h2{font-size:1.45rem}
-#dlg input,#dlg select,#dlg textarea{padding:12px}
-#dlg input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
+#contractDlg form{max-width:980px;margin:0 auto;padding:22px 22px 6px;align-content:start;gap:14px}
+#contractDlg #contractList,#contractDlg>.fa{max-width:980px;margin:0 auto;padding:6px 22px 22px}
+#dlg h2,#contractDlg h2{font-size:1.45rem}
+#dlg input,#dlg select,#dlg textarea,#contractDlg input,#contractDlg select,#contractDlg textarea{padding:12px}
+#dlg input[type=date],#contractDlg input[type=date]{min-height:50px;-webkit-appearance:none;appearance:none}
 #dlg textarea[name=desc]{min-height:140px}
 #dlg textarea[name=note]{min-height:90px}
 #dlg .fa{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 0 6px;margin-top:6px}
-#dlg .fa button{padding:14px 18px;font-size:1.05rem}
-#dlg .fa button.primary{flex:1}
+#dlg .fa button,#contractDlg .fa button{padding:14px 18px;font-size:1.05rem}
+#dlg .fa button.primary,#contractDlg .fa button.primary{flex:1}
 /* ปุ่มส่งออกมีสี */
 button.excelBtn{background:#217346;border-color:#217346;color:#fff;font-weight:700}
 button.csvBtn{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:700}
 button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
+.contractBtn{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:700}
+.contractBtn:hover{filter:brightness(1.12)}
+.settingsBtn{background:#334155;border-color:#334155;color:#fff;font-weight:700}
+.settingsBtn:hover{filter:brightness(1.15)}
+.dateWrap{position:relative;display:block}
+.dateWrap .dateTxt{width:100%}
+.dateWrap input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 /* เลือกเบอร์เครื่องตอนส่งออก Excel */
 #excelDlg{max-width:560px}
 .checkList{display:grid;gap:8px;max-height:50dvh;overflow:auto}
@@ -78,7 +87,7 @@ button.excelBtn:hover,button.csvBtn:hover{filter:brightness(1.12)}
 /* กล่องในหน้าตั้งค่า */
 .setBox{border:1px solid var(--line);padding:12px;display:grid;gap:8px;background:var(--bg)}
 .setBox .sync{margin:0}
-@media(max-width:760px){#dlg form{padding:14px}}
+@media(max-width:760px){#dlg form,#contractDlg form{padding:14px}#contractDlg #contractList,#contractDlg>.fa{padding:6px 14px 14px}}
 @media(max-width:760px){
 .layout{grid-template-columns:148px minmax(0,1fr);gap:10px;padding:10px}
 .side{top:10px;gap:8px}
@@ -197,12 +206,12 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <section class="box">
 <h2>เมนูงานซ่อม</h2>
 <button class="primary" id="add" type="button"><svg class="toolIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>เพิ่มงานซ่อม</span></button>
-<button id="contractsBtn" type="button">📄 สัญญารายปี</button>
+<button id="contractsBtn" class="contractBtn" type="button">📄 สัญญารายปี</button>
 <div class="exportHead">ส่งออกข้อมูล</div>
 <button id="excel" class="excelBtn" type="button">ส่งออก Excel</button>
 <button id="csv" class="csvBtn" type="button">ส่งออก CSV</button>
 <div class="exportHead">ตั้งค่า</div>
-<button id="settings" type="button">⚙ ตั้งค่า</button>
+<button id="settings" class="settingsBtn" type="button">⚙ ตั้งค่า</button>
 </section>
 <section class="box">
 <h2>ค้นหา / แก้ไขข้อมูล</h2>
@@ -291,6 +300,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>ปุ่มสัญญารายปีและตั้งค่าใส่สี ฟอร์มสัญญารายปีขยายเต็มหน้าจอเหมือนเพิ่มงานซ่อม ช่องวันที่ทุกช่องโชว์ dd/mm/yyyy แตะแล้วยังเด้งปฏิทินเหมือนเดิม ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มสัญญารายปีใต้ปุ่มเพิ่มงานซ่อม มีรายละเอียดงาน ราคา บริษัท วันที่เริ่ม/สิ้นสุดสัญญา หมายเลขสั่งซื้อ ผู้ติดต่อ เบอร์โทรศัพท์ แจ้งเตือนก่อนหมดสัญญา 30 วันตอนเข้าแอพและโชว์ที่หน้าหลัก ต่อสัญญาแก้วันที่สิ้นสุดแล้วข้อความหายเอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มช่องแนบรูปก่อนซ่อมแถวเดียวกับอาการ และรูปหลังซ่อมแถวเดียวกับบันทึกการซ่อม รูปเก็บใน Google Drive ที่เดียวกับงานซ่อมบำรุง ส่งออก Excel ฝังรูปลงช่องให้เห็นรูปเลย ส่งออก CSV แนบไฟล์รูปไปใน ZIP ข้อมูลอื่นเหมือนเดิม</li>
 <li>ช่องวันที่แจ้งและวันที่ติดตั้ง แตะแล้วปฏิทินขึ้นให้เลือกวัน ไม่ต้องพิมพ์เอง ข้อมูลที่เก็บและส่งออกยังเป็น dd/mm/yyyy เหมือนเดิม</li>
@@ -329,7 +339,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="23 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -895,6 +905,27 @@ $("contractF").onsubmit=async e=>{
   await pushContract(saved);
   toast(wasEditing?"บันทึกสัญญาแล้ว":"เพิ่มสัญญารายปีแล้ว");
 };
+
+/* ช่องวันที่โชว์ dd/mm/yyyy เสมอ ไม่ตาม locale เครื่อง แตะแล้วยังเด้งปฏิทินเดิม */
+function syncDateDisplays(){
+  document.querySelectorAll(".dateWrap").forEach(w=>{
+    const d=w.querySelector("input[type=date]"),t=w.querySelector(".dateTxt");
+    if(!d||!t)return;
+    const v=d.value; /* yyyy-mm-dd */
+    t.value=v?(v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(0,4)):"";
+  });
+}
+document.querySelectorAll("input[type=date]").forEach(d=>{
+  const w=document.createElement("span");w.className="dateWrap";
+  d.parentNode.insertBefore(w,d);
+  const t=document.createElement("input");t.type="text";t.className="dateTxt";t.readOnly=true;t.placeholder="dd/mm/yyyy";t.tabIndex=-1;
+  w.appendChild(t);w.appendChild(d);
+  d.addEventListener("change",syncDateDisplays);
+  d.addEventListener("input",syncDateDisplays);
+  w.addEventListener("click",()=>{try{d.showPicker&&d.showPicker()}catch(e){}});
+});
+syncDateDisplays();
+setInterval(syncDateDisplays,400);
 render();renderContractAlert();
 if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(()=>$("q").focus(),300);
 loadFromSheets(false);
