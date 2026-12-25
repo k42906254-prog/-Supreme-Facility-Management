@@ -329,6 +329,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>สถานะการเชื่อมโชว์จำนวนงานแบบเดียวกันทุกเครื่อง และรีเฟรชข้อมูลเองทุก 10 วินาทีแม้เปิดหน้าตั้งค่าค้างไว้ ตัวเลขสองเครื่องจะตรงกันเอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้สัญญารายปีและซ่อมบำรุงประจำปีไม่ขึ้นใน Google Sheets แถวที่ว่างในชีทแอพส่งข้อมูลที่ค้างในเครื่องขึ้นไปซ่อมให้เองตอนเปิดหน้า ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มหัวข้อซ่อมบำรุงประจำปีใต้สัญญารายปี เก็บลง Google Sheets แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน และเพิ่มกล่องจำนวนสัญญารายปีแถวเดียวกับเสร็จแล้ว ข้อมูลอื่นเหมือนเดิม</li>
 <li>สัญญารายปีเก็บลง Google Sheets จริงทุกเครื่องเห็นตรงกัน เครื่องที่เคยมีสัญญาในเครื่องจะส่งขึ้นชีทให้เองตอนเปิดหน้า กดส่งออกจะโหลดข้อมูลล่าสุดจากชีทก่อน ข้อมูลอื่นเหมือนเดิม</li>
@@ -378,7 +379,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 6"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 7"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -484,7 +485,8 @@ async function loadFromSheets(showMsg){
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
       items=[...remote,...localOnly]; saveLocal(); render();
-      setSync("ok","เชื่อม Google Sheets แล้ว · ส่งข้อมูลเก่า "+localOnly.length+" งานขึ้น Sheets แล้ว");
+      setSync("ok","เชื่อม Google Sheets แล้ว · "+(remote.length+localOnly.length)+" งาน");
+      toast("ส่งข้อมูลเก่า "+localOnly.length+" งานที่ค้างในเครื่องนี้ขึ้น Sheets แล้ว");
     }
     if(showMsg)toast("เชื่อม Google Sheets สำเร็จ");
   }catch(e){
@@ -1021,7 +1023,7 @@ function maybeWarnContracts(){
   contractWarnShown=true;
   $("contractWarnList").innerHTML="<ul style='line-height:1.8;padding-left:20px'>"
     +list.map(x=>"<li>"+esc(x.c.cDetail||"สัญญา")+(x.c.cCompany?" · "+esc(x.c.cCompany):"")+"<br>สิ้นสุด "+esc(fmtDate(x.c.cEnd))+" · <b style='color:#b3261e'>"+contractWarnText(x)+"</b></li>").join("")+"</ul>";
-  if(!$("contractDlg").open&&!$("dlg").open)$("contractWarnDlg").showModal();
+  if(!$("contractDlg").open&&!$("dlg").open&&!$("setDlg").open)$("contractWarnDlg").showModal();else contractWarnShown=false;
 }
 function renderContractList(){
   const box=$("contractList");
@@ -1111,7 +1113,7 @@ function maybeWarnAnnuals(){
   annualWarnShown=true;
   $("annualWarnList").innerHTML="<ul style='line-height:1.8;padding-left:20px'>"
     +list.map(x=>"<li>"+esc(x.a.aDetail||"ซ่อมบำรุงประจำปี")+(x.a.aCompany?" · "+esc(x.a.aCompany):"")+"<br>เริ่มสัญญา "+esc(fmtDate(x.a.aStart))+" · <b style='color:#b3261e'>"+annualWarnText(x)+"</b></li>").join("")+"</ul>";
-  if(!$("annualDlg").open&&!$("dlg").open&&!$("contractWarnDlg").open)$("annualWarnDlg").showModal();
+  if(!$("annualDlg").open&&!$("dlg").open&&!$("contractWarnDlg").open&&!$("setDlg").open)$("annualWarnDlg").showModal();else annualWarnShown=false;
 }
 function renderAnnualList(){
   const box=$("annualList");
@@ -1195,7 +1197,7 @@ setInterval(syncDateDisplays,400);
 render();renderContractAlert();renderAnnualAlert();
 if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(()=>$("q").focus(),300);
 loadFromSheets(false);
-setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("setDlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open&&!$("annualDlg").open&&!$("annualWarnDlg").open)loadFromSheets(false)},10000);
+setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open&&!$("annualDlg").open&&!$("annualWarnDlg").open)loadFromSheets(false)},10000);
 </script>
 </body>
 </html>
