@@ -300,6 +300,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>แก้ไขข้อมูลแก้ทับแถวเดิม ไม่เพิ่มแถวใหม่ กันแถวซ้ำรหัสเดียวกัน กดลบแล้วหายจริงทั้งหน้านี้และไฟล์ส่งออก Excel/CSV ส่งออกเพิ่มแผ่นสัญญารายปี และแยกแผ่นงานตามปี เริ่มปีใหม่ขึ้นแผ่นงานใหม่เอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>ปุ่มสัญญารายปีและตั้งค่าใส่สี ฟอร์มสัญญารายปีขยายเต็มหน้าจอเหมือนเพิ่มงานซ่อม ช่องวันที่ทุกช่องโชว์ dd/mm/yyyy แตะแล้วยังเด้งปฏิทินเหมือนเดิม ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มสัญญารายปีใต้ปุ่มเพิ่มงานซ่อม มีรายละเอียดงาน ราคา บริษัท วันที่เริ่ม/สิ้นสุดสัญญา หมายเลขสั่งซื้อ ผู้ติดต่อ เบอร์โทรศัพท์ แจ้งเตือนก่อนหมดสัญญา 30 วันตอนเข้าแอพและโชว์ที่หน้าหลัก ต่อสัญญาแก้วันที่สิ้นสุดแล้วข้อความหายเอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มช่องแนบรูปก่อนซ่อมแถวเดียวกับอาการ และรูปหลังซ่อมแถวเดียวกับบันทึกการซ่อม รูปเก็บใน Google Drive ที่เดียวกับงานซ่อมบำรุง ส่งออก Excel ฝังรูปลงช่องให้เห็นรูปเลย ส่งออก CSV แนบไฟล์รูปไปใน ZIP ข้อมูลอื่นเหมือนเดิม</li>
@@ -327,7 +328,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <dialog id="excelDlg">
 <form id="excelF" method="dialog">
 <h2 id="exportDlgTitle">ส่งออก Excel เลือกเบอร์เครื่อง</h2>
-<p class="note" id="exportDlgNote" style="margin:0">ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์จะแยกเป็นแผ่นงานในไฟล์ Excel</p>
+<p class="note" id="exportDlgNote" style="margin:0">ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง และมีแผ่นสัญญารายปีแยกตามปีให้ด้วย</p>
 <label class="checkRow"><input type="checkbox" id="excelAll" checked><b>เลือกทุกเบอร์</b><span class="cnt" id="excelAllCount"></span></label>
 <div id="excelList" class="checkList"></div>
 <div class="fa"><button type="button" id="excelCancel">ยกเลิก</button><button class="excelBtn" id="exportGo" type="submit">ส่งออก Excel</button></div>
@@ -339,7 +340,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 2"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -376,20 +377,21 @@ async function loadFromSheets(showMsg){
     setSync("wait","กำลังโหลดจาก Google Sheets...");
     const r=await fetch(API_URL+"?action=list&key="+encodeURIComponent(API_KEY)+"&t="+Date.now());
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
-    const remoteAll=Array.isArray(j.items)?j.items:[];
+    const dedupeById=list=>{const m=new Map();list.forEach(i=>{if(!i||!i.id)return;const old=m.get(String(i.id));if(!old||String(i.updatedAt||"")>=String(old.updatedAt||""))m.set(String(i.id),i)});return[...m.values()]};
+    const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]);
     const remoteContracts=remoteAll.filter(i=>i.kind==="contract");
     const remote=remoteAll.filter(i=>i.kind!=="contract");
     /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
-    const localCById=new Map(contracts.map(c=>[c.id,c]));
-    remoteContracts.forEach(c=>{const l=localCById.get(c.id);if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
-    const remoteCIds=new Set(remoteContracts.map(c=>c.id));
-    const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(c.id));
+    const localCById=new Map(contracts.map(c=>[String(c.id),c]));
+    remoteContracts.forEach(c=>{const l=localCById.get(String(c.id));if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
+    const remoteCIds=new Set(remoteContracts.map(c=>String(c.id)));
+    const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(String(c.id)));
     contracts=[...remoteContracts,...localOnlyContracts];saveContractsLocal();
     /* กันรูปหายถ้าชีทยังไม่มีคอลัมน์รูป: เก็บลิงก์รูปจากเครื่องนี้ไว้ก่อน */
-    const localById=new Map(items.map(i=>[i.id,i]));
-    remote.forEach(i=>{const l=localById.get(i.id);if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
-    const remoteIds=new Set(remote.map(i=>i.id));
-    const localOnly=items.filter(i=>i.id&&!remoteIds.has(i.id));
+    const localById=new Map(items.map(i=>[String(i.id),i]));
+    remote.forEach(i=>{const l=localById.get(String(i.id));if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
+    const remoteIds=new Set(remote.map(i=>String(i.id)));
+    const localOnly=items.filter(i=>i.id&&!remoteIds.has(String(i.id)));
     items=remote; saveLocal(); render();
     renderContractAlert();maybeWarnContracts();
     if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(c=>({...c,kind:"contract"}))})}catch(e){}}
@@ -568,7 +570,7 @@ o.date=isoToDmy(isoDate);o.inst=isoToDmy(isoInst);
 try{await ensurePhotosUploaded()}catch(err){toast("อัพรูปขึ้น Drive ไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง");saving=false;return}
 o.photoBefore=formPhotos.before||"";o.photoAfter=formPhotos.after||"";
 let saved;
-if(editing){items=items.map(i=>i.id===editing?{...i,...o,updatedAt:new Date().toISOString()}:i);saved=items.find(i=>i.id===editing)}
+if(editing){const seen=new Set();items=items.filter(i=>{if(String(i.id)!==String(editing))return true;if(seen.has("x"))return false;seen.add("x");return true}).map(i=>String(i.id)===String(editing)?{...i,...o,id:editing,updatedAt:new Date().toISOString()}:i);saved=items.find(i=>String(i.id)===String(editing))}
 else{saved={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};items.unshift(saved)}
 render();$("dlg").close();pushItem(saved).then(()=>{if(API_URL)toast(editing?"แก้ไขทับแถวเดิมแล้ว":"บันทึกข้อมูลใหม่แล้ว")})};
 function doSearch(){const v=$("q").value.trim();if(!v){toast("พิมพ์คำค้นก่อน แล้วกดค้นหา");$("q").focus();return}searchApplied=v;render()}
@@ -580,7 +582,7 @@ $("stats").onclick=e=>{const b=e.target.closest("[data-f]");if(b){filter=filter=
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
 if(D.e)openForm(items.find(i=>i.id===D.e));
 if(D.n){items=items.map(i=>i.id===D.n?{...i,status:i.status==="open"?"prog":"done",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.n))}
-if(D.d){if(b.dataset.sure){items=items.map(i=>i.id===D.d?{...i,hidden:"1",updatedAt:new Date().toISOString()}:i);render();pushItem(items.find(i=>i.id===D.d));toast("ลบออกจากหน้านี้แล้ว ข้อมูลส่งออกยังอยู่")}else{b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบจากหน้านี้";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000)}}};
+if(D.d){if(b.dataset.sure){items=items.filter(i=>String(i.id)!==String(D.d));render();pushDelete(D.d);toast("ลบข้อมูลแล้ว ไฟล์ส่งออก Excel/CSV จะไม่มีแถวนี้")}else{b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบจริง";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000)}}};
 const EXPORT_H=["วันที่แจ้ง","เครื่อง","ผู้แจ้งซ่อม","รายละเอียด","สถานที่","ผู้รับผิดชอบ","ความเร่งด่วน","สถานะ","ค่าใช้จ่าย","วันที่ติดตั้ง","ระยะเวลาซ่อม (วัน)","บันทึก","ผู้ตรวจรับงาน","รูปก่อนซ่อม","รูปหลังซ่อม"];
 const exportRows=(list=items,photoVal)=>list.map(i=>[fmtDate(i.date),i.asset,i.reporter||"",i.desc,i.loc,i.tech,i.pri,ST[i.status]||i.status,i.cost,fmtDate(i.inst),days(i.date,i.inst),i.note,i.inspector||"",photoVal?photoVal(i,"before"):(i.photoBefore||""),photoVal?photoVal(i,"after"):(i.photoAfter||"")]);
 function downloadFile(name,content,type){
@@ -631,8 +633,9 @@ async function photoBytes(url){
   return null;
 }
 async function exportCsv(selectedKeys){
-  const groups=machineGroups().filter(g=>!selectedKeys||selectedKeys.has(g.key));
-  if(!groups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  const groups=expandYearGroups(machineGroups().filter(g=>!selectedKeys||selectedKeys.has(g.key)));
+  const cGroups=contractYearGroups();
+  if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   toast("กำลังส่งออก CSV พร้อมรูป...");
   const files=[];let photoCount=0;
   for(const g of groups){
@@ -652,16 +655,40 @@ async function exportCsv(selectedKeys){
     const photoVal=(i,key)=>names.get(i.id+"|"+key)||"";
     files.push({name:safeName(g.label)+".csv",content:csvText(g.rows,photoVal)});
   }
+  cGroups.forEach(g=>files.push({name:safeName(g.label)+".csv",content:contractCsvText(g.rows)}));
   if(files.length===1&&!photoCount){
     downloadFile(files[0].name,files[0].content,"text/csv;charset=utf-8");
   }else{
     downloadFile(exportName("zip").replace("งานซ่อมบำรุง-","งานซ่อมบำรุง-CSVแยกเบอร์-"),makeZip(files),"application/zip");
   }
-  toast("ส่งออก CSV แยกเบอร์แล้ว "+groups.length+" ไฟล์"+(photoCount?" แนบรูป "+photoCount+" รูปใน ZIP":""));
+  toast("ส่งออก CSV แยกเบอร์แยกปีแล้ว "+(groups.length+cGroups.length)+" ไฟล์"+(photoCount?" แนบรูป "+photoCount+" รูปใน ZIP":""));
+}
+
+/* ===== ส่งออกแยกตามปี + สัญญารายปี ===== */
+const yearOf=v=>{const iso=dmyToIso(v);return iso?iso.slice(0,4):"ไม่ระบุปี"};
+function expandYearGroups(groups){
+  const out=[];
+  groups.forEach(g=>{
+    const byYear=new Map();
+    g.rows.forEach(i=>{const y=yearOf(i.date);if(!byYear.has(y))byYear.set(y,[]);byYear.get(y).push(i)});
+    [...byYear.keys()].sort().forEach(y=>out.push({key:g.key+"|"+y,label:g.label+" "+y,rows:byYear.get(y)}));
+  });
+  return out;
+}
+const CONTRACT_H=["รายละเอียดงาน","ราคา (บาท)","บริษัท","วันที่เริ่มสัญญา","วันที่สิ้นสุดสัญญา","หมายเลขสั่งซื้อ","ผู้ติดต่อ","เบอร์โทรศัพท์"];
+const contractExportRows=list=>list.map(c=>[c.cDetail||"",c.cPrice||"",c.cCompany||"",fmtDate(c.cStart),fmtDate(c.cEnd),c.cPo||"",c.cContact||"",c.cPhone||""]);
+function contractYearGroups(){
+  const byYear=new Map();
+  contracts.forEach(c=>{const y=yearOf(c.cStart||c.cEnd);if(!byYear.has(y))byYear.set(y,[]);byYear.get(y).push(c)});
+  return[...byYear.keys()].sort().map(y=>({year:y,label:"สัญญารายปี "+y,rows:byYear.get(y)}));
+}
+function contractCsvText(rows){
+  const r=contractExportRows(rows).map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
+  return "\ufeff"+[CONTRACT_H.join(","),...r].join("\n");
 }
 function machineGroups(){
   const groups=new Map();
-  items.forEach(i=>{
+  visibleItems().forEach(i=>{
     const label=String(i.asset||"").trim().replace(/\s+/g," ")||"ไม่ระบุเครื่อง";
     const key=label.toUpperCase();
     if(!groups.has(key))groups.set(key,{key:key,label:label,rows:[]});
@@ -670,7 +697,7 @@ function machineGroups(){
   return[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,"th",{numeric:true}));
 }
 function exportExcelXml(selectedKeys){
-  if(!items.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const xesc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const cell=(v,isNum,style)=>`<Cell${style?` ss:StyleID="${style}"`:""}><Data ss:Type="${isNum&&v!==""&&v!==null&&!isNaN(Number(v))?"Number":"String"}">${xesc(v??"")}</Data></Cell>`;
   const head="<Row>"+EXPORT_H.map(h=>cell(h,false,"header")).join("")+"</Row>";
@@ -678,8 +705,9 @@ function exportExcelXml(selectedKeys){
   const cols=widths.map(w=>`<Column ss:Width="${w}"/>`).join("");
   /* แยกตามเบอร์เครื่อง: CT1 หนึ่งแผ่น CT2 อีกหนึ่งแผ่น (CT1 กับ ct1 ถือเป็นเบอร์เดียวกัน) */
   const sortedGroups=machineGroups();
-  const chosenGroups=selectedKeys?sortedGroups.filter(g=>selectedKeys.has(g.key)):sortedGroups;
-  if(!chosenGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  const chosenGroups=expandYearGroups(selectedKeys?sortedGroups.filter(g=>selectedKeys.has(g.key)):sortedGroups);
+  const cGroups=contractYearGroups();
+  if(!chosenGroups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   const usedNames=new Set();
   const sheetName=raw=>{
     let name=String(raw).replace(/[\\\/\?\*\[\]:]/g,"_").replace(/^'+|'+$/g,"").trim()||"ไม่ระบุเครื่อง";
@@ -693,6 +721,13 @@ function exportExcelXml(selectedKeys){
     usedNames.add(name.toLowerCase());
     return name;
   };
+  const cHead="<Row>"+CONTRACT_H.map(h=>cell(h,false,"header")).join("")+"</Row>";
+  const cCols=[260,110,160,130,130,140,140,140].map(w=>`<Column ss:Width="${w}"/>`).join("");
+  const contractSheets=cGroups.map(g=>{
+    const body=contractExportRows(g.rows).map(row=>"<Row>"+row.map((v,idx)=>cell(v,idx===1)).join("")+"</Row>").join("");
+    const freeze='<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions>';
+    return`<Worksheet ss:Name="${xesc(sheetName(g.label))}"><Table>${cCols}${cHead}${body}</Table>${freeze}</Worksheet>`;
+  }).join("");
   const sheets=chosenGroups.map(g=>{
     const rows=[...g.rows];
     const body=exportRows(rows).map(row=>"<Row>"+row.map((v,idx)=>cell(v,idx===7||idx===9)).join("")+"</Row>").join("");
@@ -702,17 +737,18 @@ function exportExcelXml(selectedKeys){
   const styles='<Styles><Style ss:ID="header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#14304F" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style></Styles>';
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
     +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-    +styles+sheets+"</Workbook>";
+    +styles+sheets+contractSheets+"</Workbook>";
   downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xls","\ufeff"+xml,"application/vnd.ms-excel;charset=utf-8");
-  toast("ส่งออก Excel แล้ว "+chosenGroups.length+" แผ่นงาน");
+  toast("ส่งออก Excel แล้ว "+(chosenGroups.length+cGroups.length)+" แผ่นงาน");
 };
 
 
 /* ส่งออก Excel ฝังรูปลงช่อง รูปก่อนซ่อม/รูปหลังซ่อม เหมือนงานซ่อมบำรุง (ExcelJS) โหลดไม่ได้ใช้แบบเดิม */
 async function exportExcel(selectedKeys){
-  if(!items.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
-  const groups=selectedKeys?machineGroups().filter(g=>selectedKeys.has(g.key)):machineGroups();
-  if(!groups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  const groups=expandYearGroups(selectedKeys?machineGroups().filter(g=>selectedKeys.has(g.key)):machineGroups());
+  const cGroups=contractYearGroups();
+  if(!groups.length&&!cGroups.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   try{
     toast("กำลังส่งออก Excel พร้อมรูป...");
     if(!window.ExcelJS){
@@ -750,9 +786,21 @@ async function exportExcel(selectedKeys){
         }
       }
     }
+    for(const g of cGroups){
+      let name=g.label.slice(0,31);const base=name;let n=2;
+      while(used.has(name.toLowerCase())){const suf=" ("+n+")";name=base.slice(0,31-suf.length)+suf;n++}
+      used.add(name.toLowerCase());
+      const ws=wb.addWorksheet(name);
+      ws.addRow(CONTRACT_H);
+      ws.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+      ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF6D28D9"}};
+      ws.columns=[38,16,24,18,18,18,18,18].map(w=>({width:w}));
+      ws.views=[{state:"frozen",ySplit:1}];
+      contractExportRows(g.rows).forEach(r=>ws.addRow(r));
+    }
     const buf=await wb.xlsx.writeBuffer();
     downloadFile("งานซ่อมบำรุงแยกเบอร์เครื่อง-"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-    toast("ส่งออก Excel พร้อมรูปแล้ว "+groups.length+" แผ่นงาน");
+    toast("ส่งออก Excel พร้อมรูปแล้ว "+(groups.length+cGroups.length)+" แผ่นงาน");
   }catch(e){
     exportExcelXml(selectedKeys);
   }
@@ -763,12 +811,12 @@ let exportMode="excel";
 function openExportPicker(mode){
   exportMode=mode;
   $("exportDlgTitle").textContent=mode==="csv"?"ส่งออก CSV เลือกเบอร์เครื่อง":"ส่งออก Excel เลือกเบอร์เครื่อง";
-  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์จะแยกเป็นไฟล์ CSV เหมือน Excel แยกแผ่น หลายเบอร์รวมเป็นไฟล์ ZIP":"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์จะแยกเป็นแผ่นงานในไฟล์ Excel";
+  $("exportDlgNote").textContent=mode==="csv"?"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกไฟล์ CSV ตามปี เช่น CT1 2026 และมีไฟล์สัญญารายปีแยกตามปี หลายไฟล์รวมเป็น ZIP":"ติ๊กเบอร์เครื่องที่ต้องการส่งออก แต่ละเบอร์แยกแผ่นงานตามปี เช่น CT1 2026 เริ่มปีใหม่ขึ้นแผ่นใหม่เอง และมีแผ่นสัญญารายปีแยกตามปีให้ด้วย";
   $("exportGo").textContent=mode==="csv"?"ส่งออก CSV":"ส่งออก Excel";
   $("exportGo").className=mode==="csv"?"csvBtn":"excelBtn";
-  if(!items.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  if(!visibleItems().length&&!contracts.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
   const groups=machineGroups();
-  $("excelAllCount").textContent=groups.length+" เบอร์ · "+items.length+" งาน";
+  $("excelAllCount").textContent=groups.length+" เบอร์ · "+visibleItems().length+" งาน · สัญญารายปี "+contracts.length+" สัญญา (แยกแผ่นตามปีให้อัตโนมัติ)";
   $("excelAll").checked=true;$("excelAll").indeterminate=false;
   $("excelList").innerHTML=groups.map(g=>
     `<label class="checkRow"><input type="checkbox" class="excelPick" value="${esc(g.key)}" checked><span>${esc(g.label)}</span><span class="cnt">${g.rows.length} งาน</span></label>`
@@ -790,13 +838,13 @@ $("excelCancel").onclick=()=>$("excelDlg").close();
 $("excelF").onsubmit=e=>{
   e.preventDefault();
   const selected=new Set([...document.querySelectorAll(".excelPick")].filter(c=>c.checked).map(c=>c.value));
-  if(!selected.size){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
+  if(!selected.size&&!contracts.length){toast("เลือกเบอร์เครื่องอย่างน้อย 1 เบอร์");return}
   if(exportMode==="csv")exportCsv(selected);else exportExcel(selected);
   $("excelDlg").close();
 };
 function renderHidden(){
   const hid=items.filter(i=>String(i.hidden||"")==="1");
-  $("hiddenCount").textContent=hid.length?("ซ่อนอยู่ "+hid.length+" งาน ข้อมูลยังอยู่ใน Google Sheets และไฟล์ส่งออก กดกู้คืนเพื่อเอากลับมาโชว์หน้านี้"):"ไม่มีข้อมูลที่ซ่อนอยู่";
+  $("hiddenCount").textContent=hid.length?("ซ่อนอยู่ "+hid.length+" งาน ข้อมูลเก่าที่เคยซ่อนไว้ ไม่โชว์ในไฟล์ส่งออกแล้ว กดกู้คืนเพื่อเอากลับมาโชว์หน้านี้และไฟล์ส่งออก"):"ไม่มีข้อมูลที่ซ่อนอยู่";
   $("hiddenList").innerHTML=hid.map(i=>`<div class="hiddenRow"><span><b>${esc(i.asset)}</b> <span class="meta">${esc(fmtDate(i.date))} · ${esc(i.desc||"")}</span></span><button type="button" data-restore="${i.id}">กู้คืน</button></div>`).join("");
   $("restoreAll").style.display=hid.length?"":"none";
 }
@@ -899,7 +947,7 @@ $("contractF").onsubmit=async e=>{
   if(isoStart&&isoEnd<isoStart){toast("วันที่สิ้นสุดสัญญาต้องไม่ก่อนวันที่เริ่มสัญญา");return}
   o.cStart=isoToDmy(isoStart);o.cEnd=isoToDmy(isoEnd);
   let saved;const wasEditing=!!editingContract;
-  if(editingContract){contracts=contracts.map(c=>c.id===editingContract?{...c,...o,updatedAt:new Date().toISOString()}:c);saved=contracts.find(c=>c.id===editingContract)}
+  if(editingContract){let kept=false;contracts=contracts.filter(c=>{if(String(c.id)!==String(editingContract))return true;if(kept)return false;kept=true;return true}).map(c=>String(c.id)===String(editingContract)?{...c,...o,id:editingContract,kind:"contract",updatedAt:new Date().toISOString()}:c);saved=contracts.find(c=>String(c.id)===String(editingContract))}
   else{saved={id:"contract-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};contracts.unshift(saved)}
   fillContractForm(null);renderContractList();renderContractAlert();
   await pushContract(saved);
