@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 
@@ -20,6 +20,21 @@ const sections = [
 ]
 
 function Hub(){
+  const [contractWarn,setContractWarn]=useState([])
+  useEffect(()=>{
+    fetch('https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec?action=list&key=SUPREME2026&t='+Date.now())
+      .then(r=>r.json()).then(j=>{
+        const today=new Date();today.setHours(0,0,0,0)
+        const list=(j.items||[]).filter(i=>i.kind==='contract').map(c=>{
+          const mm=String(c.cEnd||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+          if(!mm)return null
+          const end=new Date(+mm[3],+mm[2]-1,+mm[1])
+          const d=Math.round((end-today)/864e5)
+          return d<=30?{...c,d}:null
+        }).filter(Boolean).sort((a,b)=>a.d-b.d)
+        setContractWarn(list)
+      }).catch(()=>{})
+  },[])
   return (
     <div style={{minHeight:'100vh',background:'#e9eef7',fontFamily:'system-ui,Tahoma,sans-serif',color:'#16283f'}}>
       <header style={{background:'#0a2140',color:'#fff',padding:'34px 16px'}}>
@@ -32,6 +47,15 @@ function Hub(){
         </div>
       </header>
       <div style={{maxWidth:1100,margin:'auto',padding:'26px 16px 40px'}}>
+        {contractWarn.length>0 && (
+          <a href="/work-orders.html" style={{display:'block',background:'#fff4e5',border:'1.5px solid #e09f00',borderRadius:14,padding:'16px 20px',marginBottom:8,color:'#7a4d00',textDecoration:'none',lineHeight:1.7}}>
+            <b style={{color:'#b3261e'}}>⚠️ สัญญารายปีใกล้หมดอายุ {contractWarn.length} สัญญา</b>
+            {contractWarn.map((c,i)=>(
+              <div key={i}>{c.cDetail||'สัญญา'}{c.cCompany?' · '+c.cCompany:''} · สิ้นสุด {c.cEnd} · <b>{c.d<0?('หมดสัญญาแล้ว '+Math.abs(c.d)+' วัน'):c.d===0?'หมดสัญญาวันนี้':('เหลืออีก '+c.d+' วัน')}</b></div>
+            ))}
+            <span style={{textDecoration:'underline'}}>แตะเพื่อดู / ต่อสัญญาในจัดเก็บข้อมูลงานซ่อมบำรุง</span>
+          </a>
+        )}
         {sections.map(s=>(
           <div key={s.heading}>
             <h2 style={{fontSize:22,margin:'18px 0 14px'}}>{s.heading}</h2>
