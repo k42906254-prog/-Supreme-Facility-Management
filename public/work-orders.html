@@ -130,6 +130,14 @@ label{display:grid;gap:3px;font-size:.9rem;color:var(--muted)}
 .cardPhotos figure{margin:0}
 .cardPhotos img{width:150px;height:100px;object-fit:cover;border:1px solid var(--line);border-radius:3px;display:block}
 .cardPhotos figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:2px}
+.contractAlert{display:none;background:#fff4e5;border:1.5px solid #e09f00;border-radius:6px;padding:14px 16px;margin-bottom:14px;color:#7a4d00}
+.contractAlert.show{display:block}
+.contractAlert b{color:#b3261e}
+.contractAlert ul{margin:6px 0 0;padding-left:20px;line-height:1.7}
+.contractAlert button{margin-top:10px}
+.contractRow{border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:10px;background:var(--surface)}
+.contractRow .meta{line-height:1.7}
+.contractRow .soon{color:#b3261e;font-weight:700}
 @media(max-width:760px){.rowNote{grid-template-columns:1fr 1fr}.rowNote>label:first-child{grid-column:1/-1}}
 .fa{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 .note{font-size:.8rem;color:var(--muted);margin-top:14px}
@@ -189,6 +197,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <section class="box">
 <h2>เมนูงานซ่อม</h2>
 <button class="primary" id="add" type="button"><svg class="toolIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>เพิ่มงานซ่อม</span></button>
+<button id="contractsBtn" type="button">📄 สัญญารายปี</button>
 <div class="exportHead">ส่งออกข้อมูล</div>
 <button id="excel" class="excelBtn" type="button">ส่งออก Excel</button>
 <button id="csv" class="csvBtn" type="button">ส่งออก CSV</button>
@@ -207,6 +216,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 </section>
 </aside>
 <main id="mainArea">
+<div class="contractAlert" id="contractAlert"></div>
 <div class="stats" id="stats"></div>
 <section class="chartCard" id="chartCard">
 <h2>กราฟแสดงการซ่อมบำรุง</h2>
@@ -243,6 +253,24 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <div class="fa"><button type="button" id="cancel">ยกเลิก</button><button class="primary" type="submit">บันทึก</button></div>
 </form>
 </dialog>
+<dialog id="contractDlg">
+<form id="contractF" method="dialog">
+<h2 id="contractFt">สัญญารายปี</h2>
+<label>รายละเอียดงาน<textarea name="cDetail" rows="2" required></textarea></label>
+<div class="row"><label>ราคา (บาท)<input type="number" name="cPrice" min="0" step="any"></label><label>บริษัท<input name="cCompany"></label></div>
+<div class="row"><label>วันที่เริ่มสัญญา<input type="date" name="cStart"></label><label>วันที่สิ้นสุดสัญญา<input type="date" name="cEnd" required></label></div>
+<div class="row"><label>หมายเลขสั่งซื้อ<input name="cPo"></label><label>ผู้ติดต่อ<input name="cContact"></label></div>
+<label>เบอร์โทรศัพท์<input type="tel" name="cPhone"></label>
+<div class="fa"><button type="button" id="contractCancelEdit" style="display:none">ยกเลิกการแก้ไข</button><button class="primary" type="submit" id="contractSaveBtn">บันทึกสัญญา</button></div>
+</form>
+<div id="contractList"></div>
+<div class="fa"><button type="button" id="contractClose">ปิด</button></div>
+</dialog>
+<dialog id="contractWarnDlg">
+<h2>⚠️ สัญญาใกล้หมดอายุ</h2>
+<div id="contractWarnList"></div>
+<div class="fa"><button type="button" id="contractWarnClose">ปิด</button><button type="button" class="primary" id="contractWarnOpen">ดูสัญญารายปี</button></div>
+</dialog>
 <dialog id="setDlg">
 <form id="setF" method="dialog">
 <h2>ตั้งค่า</h2>
@@ -263,6 +291,7 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>เพิ่มสัญญารายปีใต้ปุ่มเพิ่มงานซ่อม มีรายละเอียดงาน ราคา บริษัท วันที่เริ่ม/สิ้นสุดสัญญา หมายเลขสั่งซื้อ ผู้ติดต่อ เบอร์โทรศัพท์ แจ้งเตือนก่อนหมดสัญญา 30 วันตอนเข้าแอพและโชว์ที่หน้าหลัก ต่อสัญญาแก้วันที่สิ้นสุดแล้วข้อความหายเอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มช่องแนบรูปก่อนซ่อมแถวเดียวกับอาการ และรูปหลังซ่อมแถวเดียวกับบันทึกการซ่อม รูปเก็บใน Google Drive ที่เดียวกับงานซ่อมบำรุง ส่งออก Excel ฝังรูปลงช่องให้เห็นรูปเลย ส่งออก CSV แนบไฟล์รูปไปใน ZIP ข้อมูลอื่นเหมือนเดิม</li>
 <li>ช่องวันที่แจ้งและวันที่ติดตั้ง แตะแล้วปฏิทินขึ้นให้เลือกวัน ไม่ต้องพิมพ์เอง ข้อมูลที่เก็บและส่งออกยังเป็น dd/mm/yyyy เหมือนเดิม</li>
 <li>เพิ่มช่องผู้แจ้งซ่อม และผู้ตรวจรับงาน บันทึกลง Google Sheets และส่งออกด้วย</li>
@@ -303,6 +332,10 @@ const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Co
 const APP_VERSION="23 ธ.ค. 2026"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
+const CONTRACT_KEY="maint-contracts-v1";
+let contracts=[],editingContract=null,contractWarnShown=false;
+try{contracts=JSON.parse(localStorage.getItem(CONTRACT_KEY)||"[]")}catch(e){contracts=[]}
+const saveContractsLocal=()=>{try{localStorage.setItem(CONTRACT_KEY,JSON.stringify(contracts))}catch(e){}};
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
 const visibleItems=()=>items.filter(i=>String(i.hidden||"")!=="1");
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
@@ -333,13 +366,23 @@ async function loadFromSheets(showMsg){
     setSync("wait","กำลังโหลดจาก Google Sheets...");
     const r=await fetch(API_URL+"?action=list&key="+encodeURIComponent(API_KEY)+"&t="+Date.now());
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
-    const remote=Array.isArray(j.items)?j.items:[];
+    const remoteAll=Array.isArray(j.items)?j.items:[];
+    const remoteContracts=remoteAll.filter(i=>i.kind==="contract");
+    const remote=remoteAll.filter(i=>i.kind!=="contract");
+    /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
+    const localCById=new Map(contracts.map(c=>[c.id,c]));
+    remoteContracts.forEach(c=>{const l=localCById.get(c.id);if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
+    const remoteCIds=new Set(remoteContracts.map(c=>c.id));
+    const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(c.id));
+    contracts=[...remoteContracts,...localOnlyContracts];saveContractsLocal();
     /* กันรูปหายถ้าชีทยังไม่มีคอลัมน์รูป: เก็บลิงก์รูปจากเครื่องนี้ไว้ก่อน */
     const localById=new Map(items.map(i=>[i.id,i]));
     remote.forEach(i=>{const l=localById.get(i.id);if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
     const remoteIds=new Set(remote.map(i=>i.id));
     const localOnly=items.filter(i=>i.id&&!remoteIds.has(i.id));
     items=remote; saveLocal(); render();
+    renderContractAlert();maybeWarnContracts();
+    if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(c=>({...c,kind:"contract"}))})}catch(e){}}
     const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
@@ -763,10 +806,99 @@ $("setF").onsubmit=()=>{const v=$("apiUrl").value.trim();
   if(v&&!(v.startsWith("https://script.google.com/")&&v.includes("/exec"))){toast("ลิงก์ต้องเป็น script.google.com และลงท้าย /exec");return}
   API_URL=v; if(v)localStorage.setItem("maint-api-url",v); else localStorage.removeItem("maint-api-url");
   loadFromSheets(true)};
-render();
+
+/* ===== สัญญารายปี + แจ้งเตือนก่อนหมด 30 วัน ===== */
+function contractDaysLeft(c){
+  const iso=dmyToIso(c.cEnd);if(!iso)return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  return Math.round((new Date(iso+"T00:00:00")-today)/864e5);
+}
+const expiringContracts=()=>contracts.map(c=>({c,d:contractDaysLeft(c)})).filter(x=>x.d!==null&&x.d<=30).sort((a,b)=>a.d-b.d);
+const contractWarnText=x=>x.d<0?("หมดสัญญาแล้ว "+Math.abs(x.d)+" วัน"):x.d===0?"หมดสัญญาวันนี้":("เหลืออีก "+x.d+" วัน");
+function renderContractAlert(){
+  const box=$("contractAlert");if(!box)return;
+  const list=expiringContracts();
+  if(!list.length){box.className="contractAlert";box.innerHTML="";return}
+  box.className="contractAlert show";
+  box.innerHTML="<b>⚠️ สัญญารายปีใกล้หมดอายุ "+list.length+" สัญญา</b><ul>"
+    +list.map(x=>"<li>"+esc(x.c.cDetail||"สัญญา")+(x.c.cCompany?" · "+esc(x.c.cCompany):"")+" · สิ้นสุด "+esc(fmtDate(x.c.cEnd))+" · <b>"+contractWarnText(x)+"</b></li>").join("")
+    +'</ul><button type="button" id="contractAlertBtn">ดู / ต่อสัญญา</button>';
+  $("contractAlertBtn").onclick=openContracts;
+}
+function maybeWarnContracts(){
+  if(contractWarnShown)return;
+  const list=expiringContracts();if(!list.length)return;
+  contractWarnShown=true;
+  $("contractWarnList").innerHTML="<ul style='line-height:1.8;padding-left:20px'>"
+    +list.map(x=>"<li>"+esc(x.c.cDetail||"สัญญา")+(x.c.cCompany?" · "+esc(x.c.cCompany):"")+"<br>สิ้นสุด "+esc(fmtDate(x.c.cEnd))+" · <b style='color:#b3261e'>"+contractWarnText(x)+"</b></li>").join("")+"</ul>";
+  if(!$("contractDlg").open&&!$("dlg").open)$("contractWarnDlg").showModal();
+}
+function renderContractList(){
+  const box=$("contractList");
+  const sorted=[...contracts].sort((a,b)=>(contractDaysLeft(a)??99999)-(contractDaysLeft(b)??99999));
+  box.innerHTML=sorted.length?sorted.map(c=>{
+    const d=contractDaysLeft(c);
+    return `<div class="contractRow"><b>${esc(c.cDetail||"")}</b>
+    <div class="meta">${c.cCompany?"บริษัท "+esc(c.cCompany)+" · ":""}${c.cPrice?"ราคา "+Number(c.cPrice).toLocaleString("th-TH")+" บาท":""}</div>
+    <div class="meta">เริ่ม ${esc(fmtDate(c.cStart)||"-")} · สิ้นสุด ${esc(fmtDate(c.cEnd)||"-")}${d!==null?' · <span class="'+(d<=30?"soon":"")+'">'+contractWarnText({d})+"</span>":""}</div>
+    <div class="meta">${c.cPo?"หมายเลขสั่งซื้อ "+esc(c.cPo)+" · ":""}${c.cContact?"ผู้ติดต่อ "+esc(c.cContact)+" · ":""}${c.cPhone?"โทร "+esc(c.cPhone):""}</div>
+    <div class="actions"><button type="button" data-c-renew="${c.id}">ต่อสัญญา</button><button type="button" data-c-edit="${c.id}">แก้ไข</button><button type="button" class="danger" data-c-del="${c.id}">ลบ</button></div></div>`;
+  }).join(""):'<p class="note">ยังไม่มีสัญญารายปี กรอกฟอร์มด้านบนแล้วกดบันทึกสัญญา</p>';
+}
+function fillContractForm(c,focusEnd){
+  editingContract=c?c.id:null;
+  const f=$("contractF");f.reset();
+  ["cDetail","cPrice","cCompany","cPo","cContact","cPhone"].forEach(k=>f.elements[k].value=c?(c[k]??""):"");
+  f.elements.cStart.value=c?(dmyToIso(c.cStart)||""):"";
+  f.elements.cEnd.value=c?(dmyToIso(c.cEnd)||""):"";
+  $("contractFt").textContent=c?"แก้ไขสัญญารายปี":"สัญญารายปี";
+  $("contractSaveBtn").textContent=c?"บันทึกการแก้ไข / ต่อสัญญา":"บันทึกสัญญา";
+  $("contractCancelEdit").style.display=c?"":"none";
+  if(focusEnd)setTimeout(()=>f.elements.cEnd.focus(),50);
+}
+function openContracts(){fillContractForm(null);renderContractList();$("contractDlg").showModal()}
+async function pushContract(c){
+  saveContractsLocal();
+  if(!API_URL)return;
+  try{await apiPost({action:"upsert",item:{...c,kind:"contract"}});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกสัญญาแล้ว")}
+  catch(e){toast("บันทึกสัญญาลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน")}
+}
+$("contractsBtn").onclick=openContracts;
+$("contractClose").onclick=()=>$("contractDlg").close();
+$("contractCancelEdit").onclick=()=>fillContractForm(null);
+$("contractWarnClose").onclick=()=>$("contractWarnDlg").close();
+$("contractWarnOpen").onclick=()=>{$("contractWarnDlg").close();openContracts()};
+$("contractList").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const editId=b.dataset.cEdit||b.dataset.cRenew;
+  if(editId){const c=contracts.find(x=>x.id===editId);if(c){fillContractForm(c,!!b.dataset.cRenew);$("contractDlg").scrollTop=0}return}
+  if(b.dataset.cDel){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อลบสัญญา";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},3000);return}
+    contracts=contracts.filter(x=>x.id!==b.dataset.cDel);
+    saveContractsLocal();renderContractList();renderContractAlert();
+    if(API_URL){try{await apiPost({action:"delete",id:b.dataset.cDel})}catch(err){}}
+    toast("ลบสัญญาแล้ว");
+  }
+};
+$("contractF").onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target.elements,o={};
+  ["cDetail","cPrice","cCompany","cPo","cContact","cPhone"].forEach(k=>o[k]=f[k].value.trim());
+  const isoStart=dmyToIso(o.cStart=f.cStart.value),isoEnd=dmyToIso(o.cEnd=f.cEnd.value);
+  if(!isoEnd){toast("แตะช่องวันที่สิ้นสุดสัญญา แล้วเลือกวันจากปฏิทิน");return}
+  if(isoStart&&isoEnd<isoStart){toast("วันที่สิ้นสุดสัญญาต้องไม่ก่อนวันที่เริ่มสัญญา");return}
+  o.cStart=isoToDmy(isoStart);o.cEnd=isoToDmy(isoEnd);
+  let saved;const wasEditing=!!editingContract;
+  if(editingContract){contracts=contracts.map(c=>c.id===editingContract?{...c,...o,updatedAt:new Date().toISOString()}:c);saved=contracts.find(c=>c.id===editingContract)}
+  else{saved={id:"contract-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o,updatedAt:new Date().toISOString()};contracts.unshift(saved)}
+  fillContractForm(null);renderContractList();renderContractAlert();
+  await pushContract(saved);
+  toast(wasEditing?"บันทึกสัญญาแล้ว":"เพิ่มสัญญารายปีแล้ว");
+};
+render();renderContractAlert();
 if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(()=>$("q").focus(),300);
 loadFromSheets(false);
-setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("setDlg").open)loadFromSheets(false)},10000);
+setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("setDlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open)loadFromSheets(false)},10000);
 </script>
 </body>
 </html>
