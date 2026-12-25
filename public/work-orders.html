@@ -328,38 +328,6 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <div class="verBox">
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
-<ul class="verList">
-<li>เชื่อม Google Sheets ไม่สำเร็จจะโชว์สาเหตุจริงในตั้งค่า หลังบ้าน error โชว์ข้อความ error นั้นเลย Deploy ไม่ใช่ Anyone จะบอกตรง ๆ วางลิงก์ /exec ใหม่ในตั้งค่าแล้วกดบันทึกและเชื่อม เครื่องจะจำลิงก์นั้นไว้ไม่เด้งกลับลิงก์เก่า ล้างช่องลิงก์แล้วบันทึกเพื่อกลับไปใช้ลิงก์ที่ฝังในไฟล์ ข้อมูลอื่นเหมือนเดิม</li>
-<li>แยกแท็บเด็ดขาด แท็บ Maintenance ใน Google Sheets มีเฉพาะงานจากปุ่มเพิ่มงานซ่อมเท่านั้น สัญญารายปีอยู่เฉพาะแท็บสัญญารายปี ซ่อมบำรุงประจำปีอยู่เฉพาะแท็บซ่อมบำรุงประจำปี แถวเก่าที่ค้างใน Maintenance ย้ายออกให้เองตอนเปิดแอพหลังอัพหลังบ้านรุ่นใหม่ ข้อมูลอื่นเหมือนเดิม</li>
-<li>ช่องค้นหาค้นสัญญารายปีและซ่อมบำรุงประจำปีจากรายละเอียดงานได้ รายการใต้ฟอร์มบันทึกสัญญา/ซ่อมบำรุงประจำปีไม่โชว์แล้ว ไปโชว์เป็นการ์ดที่ผลค้นหาหน้าหลักแทน เพิ่มกล่องซ่อมบำรุงประจำปีต่อจากกล่องสัญญารายปี กดบันทึกว่าทำแล้วตัวเลขลดลงอัตโนมัติ ข้อมูลลงชีทหมด ข้อมูลอื่นเหมือนเดิม</li>
-<li>ลบแถวใน Google Sheets โดยตรงแล้วข้อมูลไม่กลับมาเหมือนเดิม: แอพจำข้อมูลที่เคยอยู่ในชีท ถ้าหายไปจากชีทถือว่าถูกลบ ลบในเครื่องตามและไม่ส่งกลับขึ้นไป ข้อมูลอื่นเหมือนเดิม</li>
-<li>แก้ข้อมูลที่ลงแล้วเด้งกลับเป็นเหมือนเดิม: เทียบเวลาอัพเดตล่าสุดทุกครั้งที่ซิงก์ ข้อมูลใหม่กว่าในเครื่องจะไม่ถูกข้อมูลเก่าจากชีททับ และส่งขึ้นชีทให้เอง ลบแล้วไม่ฟื้นกลับจากเครื่องอื่น วันที่ในชีทโชว์ dd/mm/yyyy ข้อมูลอื่นเหมือนเดิม</li>
-<li>สถานะการเชื่อมโชว์จำนวนงานแบบเดียวกันทุกเครื่อง และรีเฟรชข้อมูลเองทุก 10 วินาทีแม้เปิดหน้าตั้งค่าค้างไว้ ตัวเลขสองเครื่องจะตรงกันเอง ข้อมูลอื่นเหมือนเดิม</li>
-<li>แก้สัญญารายปีและซ่อมบำรุงประจำปีไม่ขึ้นใน Google Sheets แถวที่ว่างในชีทแอพส่งข้อมูลที่ค้างในเครื่องขึ้นไปซ่อมให้เองตอนเปิดหน้า ข้อมูลอื่นเหมือนเดิม</li>
-<li>เพิ่มหัวข้อซ่อมบำรุงประจำปีใต้สัญญารายปี เก็บลง Google Sheets แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน และเพิ่มกล่องจำนวนสัญญารายปีแถวเดียวกับเสร็จแล้ว ข้อมูลอื่นเหมือนเดิม</li>
-<li>สัญญารายปีเก็บลง Google Sheets จริงทุกเครื่องเห็นตรงกัน เครื่องที่เคยมีสัญญาในเครื่องจะส่งขึ้นชีทให้เองตอนเปิดหน้า กดส่งออกจะโหลดข้อมูลล่าสุดจากชีทก่อน ข้อมูลอื่นเหมือนเดิม</li>
-<li>ส่งออก Excel/CSV แยกหัวข้อให้ติ๊กเลือก เพิ่มงานซ่อม กับ สัญญารายปี ติ๊กเพิ่มงานซ่อมแล้วเบอร์เครื่องขึ้นให้เลือก ติ๊กสัญญารายปีส่งออกได้เลย ข้อมูลอื่นเหมือนเดิม</li>
-<li>แก้ไขข้อมูลแก้ทับแถวเดิม ไม่เพิ่มแถวใหม่ กันแถวซ้ำรหัสเดียวกัน กดลบแล้วหายจริงทั้งหน้านี้และไฟล์ส่งออก Excel/CSV ส่งออกเพิ่มแผ่นสัญญารายปี และแยกแผ่นงานตามปี เริ่มปีใหม่ขึ้นแผ่นงานใหม่เอง ข้อมูลอื่นเหมือนเดิม</li>
-<li>ปุ่มสัญญารายปีและตั้งค่าใส่สี ฟอร์มสัญญารายปีขยายเต็มหน้าจอเหมือนเพิ่มงานซ่อม ช่องวันที่ทุกช่องโชว์ dd/mm/yyyy แตะแล้วยังเด้งปฏิทินเหมือนเดิม ข้อมูลอื่นเหมือนเดิม</li>
-<li>เพิ่มสัญญารายปีใต้ปุ่มเพิ่มงานซ่อม มีรายละเอียดงาน ราคา บริษัท วันที่เริ่ม/สิ้นสุดสัญญา หมายเลขสั่งซื้อ ผู้ติดต่อ เบอร์โทรศัพท์ แจ้งเตือนก่อนหมดสัญญา 30 วันตอนเข้าแอพและโชว์ที่หน้าหลัก ต่อสัญญาแก้วันที่สิ้นสุดแล้วข้อความหายเอง ข้อมูลอื่นเหมือนเดิม</li>
-<li>เพิ่มช่องแนบรูปก่อนซ่อมแถวเดียวกับอาการ และรูปหลังซ่อมแถวเดียวกับบันทึกการซ่อม รูปเก็บใน Google Drive ที่เดียวกับงานซ่อมบำรุง ส่งออก Excel ฝังรูปลงช่องให้เห็นรูปเลย ส่งออก CSV แนบไฟล์รูปไปใน ZIP ข้อมูลอื่นเหมือนเดิม</li>
-<li>ช่องวันที่แจ้งและวันที่ติดตั้ง แตะแล้วปฏิทินขึ้นให้เลือกวัน ไม่ต้องพิมพ์เอง ข้อมูลที่เก็บและส่งออกยังเป็น dd/mm/yyyy เหมือนเดิม</li>
-<li>เพิ่มช่องผู้แจ้งซ่อม และผู้ตรวจรับงาน บันทึกลง Google Sheets และส่งออกด้วย</li>
-<li>ข้อมูลในกรอบไม่โชว์ก่อนค้นหา กดค้นหาแล้วโชว์เฉพาะข้อมูลที่ค้นหา</li>
-<li>ลบงานแล้วข้อมูลในกราฟแสดงการซ่อมบำรุงไม่ถูกลบไปด้วย</li>
-<li>กู้คืนข้อมูลที่ลบออกจากหน้านี้ได้ในตั้งค่า</li>
-<li>จัดเก็บข้อมูลงานซ่อมบำรุง ส่งออก CSV แยกเบอร์เหมือน Excel ลบเฉพาะหน้านี้ข้อมูลส่งออกยังอยู่ ค้นหามีรูปแว่นขยาย</li>
-<li>ค้นหา / แก้ไขข้อมูลอยู่คอลัมน์ซ้าย กดค้นหาข้อมูลค่อยโชว์ ไม่กดชื่อเพื่อกรอง</li>
-<li>แถวแก้ไขข้อมูล ค้นหารหัส เบอร์ ชื่อเครื่อง แก้ไขทับแถวเดิม ข้อมูลใหม่เลื่อนแถวลง</li>
-<li>วันที่แจ้งและวันที่ติดตั้งเป็น dd/mm/yyyy</li>
-<li>ฟอร์มเพิ่มงานซ่อมขยายเต็มหน้าจอ</li>
-<li>ส่งออก Excel เลือกเบอร์เครื่องตอนส่งออก แต่ละเบอร์แยกแผ่นงาน</li>
-<li>ปุ่มส่งออก Excel และ CSV มีสี</li>
-<li>สถานะการเชื่อมต่อและเวอร์ชั่นอยู่ในตั้งค่า</li>
-<li>เชื่อม Google Sheets อัตโนมัติทุกเครื่อง</li>
-<li>กราฟสถานะการซ่อมและรหัสเครื่อง รวมคนละเบอร์</li>
-<li>เมนูอยู่คอลัมน์ฝั่งซ้าย ซิงก์ข้ามเครื่องทุก 10 วินาที</li>
-</ul>
 </div>
 <div class="fa"><button type="button" id="setCancel">ยกเลิก</button><button class="primary" type="submit">บันทึกและเชื่อม</button></div>
 </form>
@@ -384,7 +352,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 12"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 14"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=((localStorage.getItem("maint-api-url-override")==="1"&&localStorage.getItem("maint-api-url"))||DEFAULT_API_URL||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -473,6 +441,21 @@ async function loadFromSheets(showMsg){
     const deletedIds=new Set((Array.isArray(j.deletedIds)?j.deletedIds:[]).map(String));
     const seenRemote=loadSeen();const manualDeletedIds=[];
     const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]).filter(i=>!deletedIds.has(String(i.id)));
+    /* กันข้อมูลหาย: ชีทส่งกลับมา 0 รายการแต่เครื่องนี้ยังมีข้อมูล ไม่ถือว่าถูกลบ ไม่ล้างในเครื่อง ส่งกลับขึ้นไปกู้แทน */
+    const localTotal=(items?items.length:0)+(contracts?contracts.length:0)+(annuals?annuals.length:0);
+    if(remoteAll.length===0&&localTotal>0){
+      if(!window.__woRestoreTried){
+        window.__woRestoreTried=true;
+        try{
+          await apiPost({action:"restore",items:[...items,...contracts.map(contractToItem),...annuals.map(annualToItem)]});
+          return loadFromSheets(showMsg);
+        }catch(e){}
+      }
+      render();renderContractAlert();renderAnnualAlert();
+      setSync("ok","เชื่อม Google Sheets แล้ว · ชีทว่าง ใช้ข้อมูลในเครื่องนี้ "+localTotal+" รายการ");
+      if(showMsg)toast("ชีทส่งกลับมา 0 รายการ เก็บข้อมูลในเครื่องไว้ ไม่ล้างทิ้ง");
+      return;
+    }
     const isNewer=(a,b)=>String((a&&a.updatedAt)||"")>String((b&&b.updatedAt)||"");
     const remoteContracts=remoteAll.filter(isContractItem).map(itemToContract);
     const remoteAnnuals=remoteAll.filter(isAnnualItem).map(itemToAnnual);
@@ -522,12 +505,12 @@ async function loadFromSheets(showMsg){
     if(repairContracts.length){try{await apiPost({action:"bulk",items:repairContracts.map(contractToItem)})}catch(e){}}
     const repairAnnuals=annuals.filter(a=>(blankAIds.has(String(a.id))||newerAIds.has(String(a.id)))&&(a.aDetail||a.aStart));
     if(repairAnnuals.length){try{await apiPost({action:"bulk",items:repairAnnuals.map(annualToItem)})}catch(e){}}
-    const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
+    const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · งานซ่อม "+remote.length+" · สัญญารายปี "+contracts.length+" · ซ่อมบำรุงประจำปี "+annuals.length+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
     if(newerLocal.length){try{await apiPost({action:"bulk",items:newerLocal})}catch(e){}}
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
       items=[...remote,...localOnly]; saveLocal(); render();
-      setSync("ok","เชื่อม Google Sheets แล้ว · "+(remote.length+localOnly.length)+" งาน");
+      setSync("ok","เชื่อม Google Sheets แล้ว · งานซ่อม "+(remote.length+localOnly.length)+" · สัญญารายปี "+contracts.length+" · ซ่อมบำรุงประจำปี "+annuals.length);
       toast("ส่งข้อมูลเก่า "+localOnly.length+" งานที่ค้างในเครื่องนี้ขึ้น Sheets แล้ว");
     }
     if(manualDeletedIds.length){
