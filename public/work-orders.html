@@ -329,6 +329,8 @@ if(sessionStorage.getItem('workorders_admin_name'))document.getElementById('woLo
 <b>เวอร์ชั่นอัพเดต</b>
 <div>เวอร์ชั่นปัจจุบัน: <b class="appVer"></b></div>
 <ul class="verList">
+<li>ลบแถวใน Google Sheets โดยตรงแล้วข้อมูลไม่กลับมาเหมือนเดิม: แอพจำข้อมูลที่เคยอยู่ในชีท ถ้าหายไปจากชีทถือว่าถูกลบ ลบในเครื่องตามและไม่ส่งกลับขึ้นไป ข้อมูลอื่นเหมือนเดิม</li>
+<li>แก้ข้อมูลที่ลงแล้วเด้งกลับเป็นเหมือนเดิม: เทียบเวลาอัพเดตล่าสุดทุกครั้งที่ซิงก์ ข้อมูลใหม่กว่าในเครื่องจะไม่ถูกข้อมูลเก่าจากชีททับ และส่งขึ้นชีทให้เอง ลบแล้วไม่ฟื้นกลับจากเครื่องอื่น วันที่ในชีทโชว์ dd/mm/yyyy ข้อมูลอื่นเหมือนเดิม</li>
 <li>สถานะการเชื่อมโชว์จำนวนงานแบบเดียวกันทุกเครื่อง และรีเฟรชข้อมูลเองทุก 10 วินาทีแม้เปิดหน้าตั้งค่าค้างไว้ ตัวเลขสองเครื่องจะตรงกันเอง ข้อมูลอื่นเหมือนเดิม</li>
 <li>แก้สัญญารายปีและซ่อมบำรุงประจำปีไม่ขึ้นใน Google Sheets แถวที่ว่างในชีทแอพส่งข้อมูลที่ค้างในเครื่องขึ้นไปซ่อมให้เองตอนเปิดหน้า ข้อมูลอื่นเหมือนเดิม</li>
 <li>เพิ่มหัวข้อซ่อมบำรุงประจำปีใต้สัญญารายปี เก็บลง Google Sheets แจ้งเตือนก่อนวันที่เริ่มสัญญา 30 วัน และเพิ่มกล่องจำนวนสัญญารายปีแถวเดียวกับเสร็จแล้ว ข้อมูลอื่นเหมือนเดิม</li>
@@ -379,7 +381,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="25 ธ.ค. 2026 · รอบ 7"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="25 ธ.ค. 2026 · รอบ 9"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=(DEFAULT_API_URL||localStorage.getItem("maint-api-url")||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -393,6 +395,10 @@ const saveContractsLocal=()=>{try{localStorage.setItem(CONTRACT_KEY,JSON.stringi
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
 const visibleItems=()=>items.filter(i=>String(i.hidden||"")!=="1");
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const SEEN_KEY="maint-seen-remote-v1";
+const loadSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||"[]").map(String))}catch(e){return new Set()}};
+const saveSeen=set=>{try{localStorage.setItem(SEEN_KEY,JSON.stringify([...set]))}catch(e){}};
+const markSeen=id=>{if(!id)return;const set=loadSeen();set.add(String(id));saveSeen(set)};
 const $=id=>document.getElementById(id);
 document.querySelectorAll(".appVer").forEach(el=>el.textContent=APP_VERSION);
 let toastTimer=null;
@@ -405,7 +411,7 @@ async function apiPost(payload){
 async function pushItem(item){
   saveLocal();
   if(!API_URL){setSync("","ยังไม่เชื่อม Google Sheets (เก็บในเครื่องนี้)");return}
-  try{setSync("wait","กำลังบันทึกลง Google Sheets...");await apiPost({action:"upsert",item});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกแล้ว")}
+  try{setSync("wait","กำลังบันทึกลง Google Sheets...");await apiPost({action:"upsert",item});markSeen(item.id);setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกแล้ว")}
   catch(e){setSync("","บันทึกลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน");toast("บันทึกลง Sheets ไม่สำเร็จ")}
 }
 async function pushDelete(id){
@@ -450,43 +456,69 @@ async function loadFromSheets(showMsg){
     const r=await fetch(API_URL+"?action=list&key="+encodeURIComponent(API_KEY)+"&t="+Date.now());
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sheets error");
     const dedupeById=list=>{const m=new Map();list.forEach(i=>{if(!i||!i.id)return;const old=m.get(String(i.id));if(!old||String(i.updatedAt||"")>=String(old.updatedAt||""))m.set(String(i.id),i)});return[...m.values()]};
-    const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]);
+    const deletedIds=new Set((Array.isArray(j.deletedIds)?j.deletedIds:[]).map(String));
+    const seenRemote=loadSeen();const manualDeletedIds=[];
+    const remoteAll=dedupeById(Array.isArray(j.items)?j.items:[]).filter(i=>!deletedIds.has(String(i.id)));
+    const isNewer=(a,b)=>String((a&&a.updatedAt)||"")>String((b&&b.updatedAt)||"");
     const remoteContracts=remoteAll.filter(isContractItem).map(itemToContract);
     const remoteAnnuals=remoteAll.filter(isAnnualItem).map(itemToAnnual);
     const remote=remoteAll.filter(i=>!isContractItem(i)&&!isAnnualItem(i));
     /* สัญญา: รวมกับในเครื่อง กันช่องสัญญาหายถ้าชีทยังไม่มีคอลัมน์สัญญา */
     const blankCIds=new Set(remoteContracts.filter(c=>!c.cDetail&&!c.cEnd).map(c=>String(c.id)));
     const localCById=new Map(contracts.map(c=>[String(c.id),c]));
-    remoteContracts.forEach(c=>{const l=localCById.get(String(c.id));if(l)["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
+    const newerCIds=new Set();
+    remoteContracts.forEach(c=>{c.cStart=normDate(c.cStart);c.cEnd=normDate(c.cEnd);const l=localCById.get(String(c.id));if(!l)return;
+      if(isNewer(l,c)&&(l.cDetail||l.cEnd)){Object.assign(c,l);newerCIds.add(String(c.id))}
+      else["cDetail","cPrice","cCompany","cStart","cEnd","cPo","cContact","cPhone"].forEach(k=>{if(!c[k]&&l[k])c[k]=l[k]})});
     const remoteCIds=new Set(remoteContracts.map(c=>String(c.id)));
-    const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(String(c.id)));
+    contracts.forEach(c=>{if(c.id&&!remoteCIds.has(String(c.id))&&seenRemote.has(String(c.id)))manualDeletedIds.push(String(c.id))});
+    const localOnlyContracts=contracts.filter(c=>c.id&&!remoteCIds.has(String(c.id))&&!deletedIds.has(String(c.id))&&!seenRemote.has(String(c.id)));
     contracts=[...remoteContracts,...localOnlyContracts];saveContractsLocal();
     const blankAIds=new Set(remoteAnnuals.filter(a=>!a.aDetail&&!a.aStart).map(a=>String(a.id)));
     const localAById=new Map(annuals.map(a=>[String(a.id),a]));
-    remoteAnnuals.forEach(a=>{const l=localAById.get(String(a.id));if(l)["aDetail","aPrice","aCompany","aStart","aContact","aPhone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
+    const newerAIds=new Set();
+    remoteAnnuals.forEach(a=>{a.aStart=normDate(a.aStart);const l=localAById.get(String(a.id));if(!l)return;
+      if(isNewer(l,a)&&(l.aDetail||l.aStart)){Object.assign(a,l);newerAIds.add(String(a.id))}
+      else["aDetail","aPrice","aCompany","aStart","aContact","aPhone"].forEach(k=>{if(!a[k]&&l[k])a[k]=l[k]})});
     const remoteAIds=new Set(remoteAnnuals.map(a=>String(a.id)));
-    const localOnlyAnnuals=annuals.filter(a=>a.id&&!remoteAIds.has(String(a.id)));
+    annuals.forEach(a=>{if(a.id&&!remoteAIds.has(String(a.id))&&seenRemote.has(String(a.id)))manualDeletedIds.push(String(a.id))});
+    const localOnlyAnnuals=annuals.filter(a=>a.id&&!remoteAIds.has(String(a.id))&&!deletedIds.has(String(a.id))&&!seenRemote.has(String(a.id)));
     annuals=[...remoteAnnuals,...localOnlyAnnuals];saveAnnualsLocal();
     /* กันรูปหายถ้าชีทยังไม่มีคอลัมน์รูป: เก็บลิงก์รูปจากเครื่องนี้ไว้ก่อน */
     const localById=new Map(items.map(i=>[String(i.id),i]));
-    remote.forEach(i=>{const l=localById.get(String(i.id));if(l){if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
+    const newerLocal=[];
+    remote.forEach(i=>{i.date=normDate(i.date);i.inst=normDate(i.inst);const l=localById.get(String(i.id));if(!l)return;
+      if(isNewer(l,i)){Object.assign(i,l);i.date=normDate(i.date);i.inst=normDate(i.inst);newerLocal.push(i)}
+      else{if(!i.photoBefore&&l.photoBefore)i.photoBefore=l.photoBefore;if(!i.photoAfter&&l.photoAfter)i.photoAfter=l.photoAfter}});
     const remoteIds=new Set(remote.map(i=>String(i.id)));
-    const localOnly=items.filter(i=>i.id&&!remoteIds.has(String(i.id)));
+    items.forEach(i=>{if(i.id&&!remoteIds.has(String(i.id))&&seenRemote.has(String(i.id)))manualDeletedIds.push(String(i.id))});
+    const localOnly=items.filter(i=>i.id&&!remoteIds.has(String(i.id))&&!deletedIds.has(String(i.id))&&!seenRemote.has(String(i.id)));
+    /* จำ id ที่อยู่ในชีทตอนนี้ไว้ รอบหน้าถ้าหายไปแปลว่าถูกลบในชีท */
+    const newSeen=new Set(remoteAll.map(i=>String(i.id)));
+    localOnlyContracts.forEach(c=>newSeen.add(String(c.id)));
+    localOnlyAnnuals.forEach(a=>newSeen.add(String(a.id)));
+    localOnly.forEach(i=>newSeen.add(String(i.id)));
+    saveSeen(newSeen);
     items=remote; saveLocal(); render();
     renderContractAlert();maybeWarnContracts();renderAnnualAlert();maybeWarnAnnuals();
     if(localOnlyContracts.length){try{await apiPost({action:"bulk",items:localOnlyContracts.map(contractToItem)})}catch(e){}}
     if(localOnlyAnnuals.length){try{await apiPost({action:"bulk",items:localOnlyAnnuals.map(annualToItem)})}catch(e){}}
     /* แถวสัญญา/ซ่อมบำรุงประจำปีในชีทที่ว่าง แต่เครื่องนี้มีข้อมูล ส่งขึ้นไปซ่อมแถวเดิมให้เอง */
-    const repairContracts=contracts.filter(c=>blankCIds.has(String(c.id))&&(c.cDetail||c.cEnd));
+    const repairContracts=contracts.filter(c=>(blankCIds.has(String(c.id))||newerCIds.has(String(c.id)))&&(c.cDetail||c.cEnd));
     if(repairContracts.length){try{await apiPost({action:"bulk",items:repairContracts.map(contractToItem)})}catch(e){}}
-    const repairAnnuals=annuals.filter(a=>blankAIds.has(String(a.id))&&(a.aDetail||a.aStart));
+    const repairAnnuals=annuals.filter(a=>(blankAIds.has(String(a.id))||newerAIds.has(String(a.id)))&&(a.aDetail||a.aStart));
     if(repairAnnuals.length){try{await apiPost({action:"bulk",items:repairAnnuals.map(annualToItem)})}catch(e){}}
     const hiddenN=remote.filter(i=>String(i.hidden||"")==="1").length;setSync("ok","เชื่อม Google Sheets แล้ว · "+remote.length+" งาน"+(hiddenN?" (ซ่อนจากหน้านี้ "+hiddenN+" งาน กู้คืนได้ในตั้งค่า)":""));
+    if(newerLocal.length){try{await apiPost({action:"bulk",items:newerLocal})}catch(e){}}
     if(localOnly.length){ /* ข้อมูลเก่าในเครื่องที่ยังไม่อยู่ใน Sheets ส่งขึ้นไป ไม่ให้หาย */
       await apiPost({action:"bulk",items:localOnly});
       items=[...remote,...localOnly]; saveLocal(); render();
       setSync("ok","เชื่อม Google Sheets แล้ว · "+(remote.length+localOnly.length)+" งาน");
       toast("ส่งข้อมูลเก่า "+localOnly.length+" งานที่ค้างในเครื่องนี้ขึ้น Sheets แล้ว");
+    }
+    if(manualDeletedIds.length){
+      for(const id of [...new Set(manualDeletedIds)]){try{await apiPost({action:"delete",id})}catch(e){}}
+      toast("ลบข้อมูลที่ถูกลบใน Google Sheets ออกจากเครื่องนี้แล้ว "+new Set(manualDeletedIds).size+" รายการ ไม่ส่งกลับขึ้นไป");
     }
     if(showMsg)toast("เชื่อม Google Sheets สำเร็จ");
   }catch(e){
@@ -496,6 +528,7 @@ async function loadFromSheets(showMsg){
   }
 }
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function normDate(v){v=String(v||"").trim();if(/^\d{4}-\d{2}-\d{2}T/.test(v)){const d=new Date(v);if(!isNaN(d))return d.toLocaleDateString("en-GB",{timeZone:"Asia/Bangkok"})}return isoToDmy(v)}
 function isoToDmy(v){const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(v||"")}
 function dmyToIso(v){v=String(v||"").trim();if(!v)return"";let m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return v;m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
 const fmtDate=v=>isoToDmy(v);
@@ -1052,7 +1085,7 @@ async function openContracts(){await loadFromSheets(false);fillContractForm(null
 async function pushContract(c){
   saveContractsLocal();
   if(!API_URL)return;
-  try{await apiPost({action:"upsert",item:contractToItem(c)});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกสัญญาแล้ว")}
+  try{await apiPost({action:"upsert",item:contractToItem(c)});markSeen(c.id);setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกสัญญาแล้ว")}
   catch(e){toast("บันทึกสัญญาลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน")}
 }
 $("contractsBtn").onclick=openContracts;
@@ -1140,7 +1173,7 @@ async function openAnnuals(){await loadFromSheets(false);fillAnnualForm(null);re
 async function pushAnnual(a){
   saveAnnualsLocal();
   if(!API_URL)return;
-  try{await apiPost({action:"upsert",item:annualToItem(a)});setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกซ่อมบำรุงประจำปีแล้ว")}
+  try{await apiPost({action:"upsert",item:annualToItem(a)});markSeen(a.id);setSync("ok","เชื่อม Google Sheets แล้ว · บันทึกซ่อมบำรุงประจำปีแล้ว")}
   catch(e){toast("บันทึกซ่อมบำรุงประจำปีลง Sheets ไม่สำเร็จ เก็บในเครื่องไว้ก่อน")}
 }
 $("annualBtn").onclick=openAnnuals;
