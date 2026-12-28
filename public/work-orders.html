@@ -360,7 +360,7 @@ const KEY="maint-log-v1",ST={open:"รอดำเนินการ",prog:"ก�
 /* ===== วางลิงก์ /exec ตรงนี้ก่อนอัพ GitHub ทุกเครื่องจะเชื่อมอัตโนมัติ ===== */
 const DEFAULT_API_URL="https://script.google.com/macros/s/AKfycbwhdovVjHTHkE6kzNjrySEtapNOHMTW1mxJW1PfW8BBY45nDsXcnLCfEKXOTouuwcu0Vg/exec";
 const API_KEY="SUPREME2026"; /* ต้องตรงกับ API_KEY ใน Code.gs */
-const APP_VERSION="28 ธ.ค. 2026 · รอบ 16"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
+const APP_VERSION="28 ธ.ค. 2026 · รอบ 17"; /* แก้วันที่ตรงนี้ทุกครั้งที่อัพเดท เวอร์ชั่นในคอลัมน์ซ้ายและในตั้งค่าจะเปลี่ยนตาม */
 let API_URL=((localStorage.getItem("maint-api-url-override")==="1"&&localStorage.getItem("maint-api-url"))||DEFAULT_API_URL||"").trim();
 let items=[],filter="all",editing=null,saving=false,searchApplied="";
 const CONTRACT_KEY="maint-contracts-v1";
@@ -1279,12 +1279,12 @@ if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(()=>$("q")
 loadFromSheets(false);
 setInterval(()=>{if(API_URL&&document.visibilityState==="visible"&&!$("dlg").open&&!$("contractDlg").open&&!$("contractWarnDlg").open&&!$("annualDlg").open&&!$("annualWarnDlg").open)loadFromSheets(false)},10000);
 </script>
-<dialog id="woUsersDlg" style="width:min(920px,96vw);border:0;border-radius:16px;padding:20px"><div style="display:flex;justify-content:flex-end"><button type="button" onclick="document.getElementById('woUsersDlg').close()" style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:8px 14px;cursor:pointer">ปิด</button></div><div id="woUsersBody"></div></dialog>
+<dialog id="woUsersDlg" style="width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:24px;overflow:auto;box-sizing:border-box"><div style="display:flex;justify-content:flex-end"><button type="button" onclick="document.getElementById('woUsersDlg').close()" style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:8px 14px;cursor:pointer">ปิด</button></div><div id="woUsersBody"></div></dialog>
 <script>
 /* จัดการผู้ใช้งาน */
 const woUsers_BUILTIN=[{username:'kawin',display:'กวิน (วิน)',pass:'123456',role:'admin'}];
 function woUsersLoad(){try{return JSON.parse(localStorage.getItem('wo_users_v1')||'{"custom":[],"deleted":[]}')}catch(e){return{custom:[],deleted:[]}}}
-function woUsersUsers(){const m=woUsersLoad(),del=new Set(m.deleted||[]),map=new Map();woUsers_BUILTIN.forEach(u=>{if(!del.has(u.username))map.set(u.username,{...u})});(m.custom||[]).forEach(u=>{if(u.username&&!del.has(u.username))map.set(u.username,u)});return[...map.values()]}
+function woUsersUsers(){const m=woUsersLoad(),del=new Set(m.deleted||[]),map=new Map();woUsers_BUILTIN.forEach(u=>{map.set(u.username,{...u})});(m.custom||[]).forEach(u=>{if(u.username&&!del.has(u.username))map.set(u.username,u)});return[...map.values()]}
 async function woUsersSave(m){localStorage.setItem('wo_users_v1',JSON.stringify(m));try{const j=await apiPost({action:'usersSave',managed:m});if(!j||!j.ok)alert('บันทึกในเครื่องนี้แล้ว แต่ยังซิงก์ไป Google Sheets ไม่ได้ ต้องอัปเดต Apps Script เป็น v9 ก่อน')}catch(e){alert('บันทึกในเครื่องนี้แล้ว แต่ยังซิงก์ไป Google Sheets ไม่ได้ ต้องอัปเดต Apps Script เป็น v9 ก่อน')}}
 function woUsersEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function woUsersHTML(){const us=woUsersUsers();return `<h2 style="margin:0 0 14px">จัดการผู้ใช้งาน</h2>
@@ -1310,13 +1310,13 @@ ${us.map(u=>`<tr style="border-top:1px solid #eef2f7"><td style="padding:10px">$
 <tr style="text-align:left;color:#475569"><th style="padding:10px">วันเวลา</th><th style="padding:10px">ชื่อผู้ใช้</th><th style="padding:10px">ชื่อที่แสดง</th><th style="padding:10px">สิทธิ์</th></tr>
 ${((woUsersLoad().logs||[]).slice().reverse().map(l=>{const d=new Date(l.time);const dt=isNaN(d)?l.time:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return `<tr style="border-top:1px solid #eef2f7"><td style="padding:10px;white-space:nowrap">${dt}</td><td style="padding:10px">${woUsersEsc(l.username)}</td><td style="padding:10px">${woUsersEsc(l.display||l.username)}</td><td style="padding:10px">${l.role==='admin'?'ผู้ดูแลระบบ':'ผู้ใช้'}</td></tr>`}).join(''))||'<tr><td colspan="4" style="padding:10px;color:#64748b">ยังไม่มีข้อมูลการลงชื่อเข้าใช้งาน</td></tr>'}
 </table></div>`}
-async function woUsersAdd(){if(sessionStorage.getItem('workorders_role')&&sessionStorage.getItem('workorders_role')!=='admin'){alert('เฉพาะผู้ดูแลระบบเท่านั้น');return}const un=document.getElementById('woUsers_un').value.trim().toLowerCase(),dn=document.getElementById('woUsers_dn').value.trim(),pw=document.getElementById('woUsers_pw').value,role=document.getElementById('woUsers_role').value;
-if(!/^[a-z0-9._-]+$/.test(un)){alert('ชื่อผู้ใช้ใช้ a-z 0-9 เท่านั้น');return} if(pw.length<6){alert('รหัสผ่านอย่างน้อย 6 ตัว');return}
+async function woUsersAdd(){if(sessionStorage.getItem('workorders_role')&&sessionStorage.getItem('workorders_role')!=='admin'){alert('เฉพาะผู้ดูแลระบบเท่านั้น');return}const un=document.getElementById('woUsers_un').value.toLowerCase().replace(/[^a-z0-9._-]/g,''),dn=document.getElementById('woUsers_dn').value.trim(),pw=document.getElementById('woUsers_pw').value,role=document.getElementById('woUsers_role').value;
+if(!un){alert('กรอกชื่อผู้ใช้ a-z 0-9');return} if(pw.length<6){alert('รหัสผ่านอย่างน้อย 6 ตัว');return}
 if(woUsersUsers().some(u=>u.username===un)){alert('มีชื่อผู้ใช้นี้อยู่แล้ว');return}
 const m=woUsersLoad();m.custom=[...(m.custom||[]).filter(u=>u.username!==un),{username:un,display:dn||un,pass:pw,role}];m.deleted=(m.deleted||[]).filter(x=>x!==un);await woUsersSave(m);woUsersRefresh();alert('เพิ่มผู้ใช้ '+un+' แล้ว')}
 async function woUsersReset(){if(sessionStorage.getItem('workorders_role')&&sessionStorage.getItem('workorders_role')!=='admin'){alert('เฉพาะผู้ดูแลระบบเท่านั้น');return}const un=document.getElementById('woUsers_rsel').value,pw=document.getElementById('woUsers_rpw').value;if(pw.length<6){alert('รหัสผ่านอย่างน้อย 6 ตัว');return}
 const cur=woUsersUsers().find(u=>u.username===un);if(!cur)return;const m=woUsersLoad();m.custom=[...(m.custom||[]).filter(u=>u.username!==un),{...cur,pass:pw}];await woUsersSave(m);woUsersRefresh();alert('ตั้งรหัสผ่านใหม่ให้ '+un+' แล้ว')}
-async function woUsersDel(un){if(sessionStorage.getItem('workorders_role')&&sessionStorage.getItem('workorders_role')!=='admin'){alert('เฉพาะผู้ดูแลระบบเท่านั้น');return}if(!confirm('ลบผู้ใช้ '+un+' ? ชื่อนี้จะล็อกอินไม่ได้อีก'))return;const m=woUsersLoad();m.custom=(m.custom||[]).filter(u=>u.username!==un);m.deleted=[...new Set([...(m.deleted||[]),un])];await woUsersSave(m);woUsersRefresh()}
+async function woUsersDel(un){if(un==='kawin'){alert('ลบผู้ดูแลระบบหลักไม่ได้');return}if(sessionStorage.getItem('workorders_role')&&sessionStorage.getItem('workorders_role')!=='admin'){alert('เฉพาะผู้ดูแลระบบเท่านั้น');return}if(!confirm('ลบผู้ใช้ '+un+' ? ชื่อนี้จะล็อกอินไม่ได้อีก'))return;const m=woUsersLoad();m.custom=(m.custom||[]).filter(u=>u.username!==un);m.deleted=[...new Set([...(m.deleted||[]),un])];await woUsersSave(m);woUsersRefresh()}
 
 
 function woLogLogin(username,display,role){try{const m=woUsersLoad();m.logs=[...(m.logs||[]),{username,display,role,time:new Date().toISOString()}].slice(-300);localStorage.setItem('wo_users_v1',JSON.stringify(m));if(typeof apiPost==='function')apiPost({action:'usersSave',managed:m}).catch(()=>{})}catch(e){}}
