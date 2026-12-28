@@ -2,10 +2,10 @@
 //  อาคารสุพรีม — ตรวจเช็คซ่อมบำรุง  (App.jsx ไฟล์เดียวจบ)
 //  Deploy: GitHub (suprem-psi) -> Vercel auto-deploy
 //  เก็บข้อมูล: Google Sheets (Apps Script) + รูปใน Google Drive
-//  โค้ดหน้าจอ / ระบบ 1-9 / QR / อนุมัติ / Excel เหมือนเดิมทุกอย่าง
+//  โค้ดหน้าจอ / ระบบ 1-8 / QR / อนุมัติ / Excel เหมือนเดิมทุกอย่าง
 // ------------------------------------------------------------
 //  โครงไฟล์ (อ่านจากบนลงล่าง)
-//  1. ค่าคงที่: บัญชีช่าง / ระบบ 1-9 / เบอร์เครื่องทุกจุด / FHC+FE 98 จุด
+//  1. ค่าคงที่: บัญชีช่าง / ระบบ 1-8 / เบอร์เครื่องทุกจุด / FHC+FE 98 จุด
 //  2. QR helpers: สร้างลิงก์ ?system=&machine= / สร้างรูป QR
 //  3. PhotoBox + SigPad (คอมโพเนนต์ย่อย)
 //  4. App(): state + สแกน QR (สด Android / ถ่ายรูป iPhone / เลือกเครื่องเอง)
@@ -32,8 +32,8 @@ async function sheetList() {
   try {
     const res = await fetch(SHEET_URL + '?action=list&t=' + Date.now())
     const j = await res.json()
-    return j?.ok ? (j.records || []) : null
-  } catch { return null }
+    return j?.records || []
+  } catch { return [] }
 }
 function fileToBase64(file){
   return new Promise((resolve,reject)=>{
@@ -71,8 +71,8 @@ const toTechEmail = (v) => { const s = (v||'').trim(); if(s.includes('@')) retur
 const uid = () => Math.random().toString(36).slice(2,10)
 const OK = ['ปกติ','ไม่มี','อัดจาระบีเพิ่ม']
 
-// ---------- 1. ระบบ 1-9 ----------
-const APP_VERSION = 'v16-12-D6-2'
+// ---------- 1. ระบบ 1-8 ----------
+const APP_VERSION = 'v16-12-D5-9'
 const SYSTEMS = [
   {key:'air', no:'1', name:'Cooling Tower', kind:'cooling', desc:'แบบฟอร์ม Liang Chi'},
   {key:'cold', no:'2', name:'COLD WATER PUMP', kind:'pump', desc:'ปั๊มน้ำเย็น'},
@@ -83,7 +83,6 @@ const SYSTEMS = [
   {key:'fan', no:'6', name:'พัดลมดูดอากาศ / อัดอากาศ', kind:'fan', desc:'พัดลม KEF / MAF'},
   {key:'cdp', no:'7', name:'PUMP CDP, PCHP, SCHP', kind:'pump', desc:'ปั๊มระบบทำความเย็น'},
   {key:'fire', no:'8', name:'ตู้ FHC และ ถังดับเพลิง', kind:'fire', desc:'ตาราง 98 จุด เกจแรงดัน/น้ำหนัก + สายฉีด + สิ่งกีดขวาง'},
-  {key:'ahu', no:'9', name:'AHU (Air Handling Unit)', kind:'ahu', desc:'เครื่องส่งลมเย็น AHU'},
 ]
 
 // ---------- เบอร์เครื่องปั๊ม / พัดลม ----------
@@ -140,40 +139,6 @@ const PUMP_PRESETS = {
     {machineNo:'PCHP-03', model:'411,8x10x12', location:'ชั้น 5'}, {machineNo:'PCHP-04', model:'3344,4x5x9.5', location:'ชั้น 5'},
     {machineNo:'CDP-01', model:'4118x 10x15', location:'ชั้น 5'}, {machineNo:'CDP-02', model:'4118x 10x15', location:'ชั้น 5'},
     {machineNo:'CDP-03', model:'4118x 10x15', location:'ชั้น 5'}, {machineNo:'CDP-04', model:'3344,4x5x11', location:'ชั้น 5'},
-  ],
-  ahu: [
-    {machineNo:'AH-G01', model:'', location:'ชั้น G'},
-    {machineNo:'AH-G02', model:'', location:'ชั้น G'},
-    {machineNo:'AH-101', model:'', location:'ชั้น 1'},
-    {machineNo:'AH-102', model:'', location:'ชั้น 1'},
-    {machineNo:'AH-102/1', model:'', location:'ชั้น 1'},
-    {machineNo:'AH-201', model:'', location:'ชั้น 2'},
-    {machineNo:'AH-202', model:'', location:'ชั้น 2'},
-    {machineNo:'AH-301', model:'', location:'ชั้น 3'},
-    {machineNo:'AH-302', model:'', location:'ชั้น 3'},
-    {machineNo:'AH-401', model:'', location:'ชั้น 4'},
-    {machineNo:'AH-601', model:'', location:'ชั้น 6'},
-    {machineNo:'AH-602', model:'', location:'ชั้น 6'},
-    {machineNo:'AH-603', model:'', location:'ชั้น 6'},
-    {machineNo:'AH-701', model:'', location:'ชั้น 7'},
-    {machineNo:'AH-702', model:'', location:'ชั้น 7'},
-    {machineNo:'AH-703', model:'', location:'ชั้น 7'},
-    {machineNo:'AH-704', model:'', location:'ชั้น 7'},
-    {machineNo:'AH-801', model:'', location:'ชั้น 8'},
-    {machineNo:'AH-802', model:'', location:'ชั้น 8'},
-    {machineNo:'AH-803', model:'', location:'ชั้น 8'},
-    {machineNo:'AH-804', model:'', location:'ชั้น 8'},
-    {machineNo:'AH-901', model:'', location:'ชั้น 9'},
-    {machineNo:'AH-902', model:'', location:'ชั้น 9'},
-    {machineNo:'AH-903', model:'', location:'ชั้น 9'},
-    {machineNo:'AH-904', model:'', location:'ชั้น 9'},
-    {machineNo:'AH-1001', model:'', location:'ชั้น 10'},
-    {machineNo:'AH-1002', model:'', location:'ชั้น 10'},
-    {machineNo:'AH-1003', model:'', location:'ชั้น 10'},
-    {machineNo:'AH-1004', model:'', location:'ชั้น 10'},
-    {machineNo:'AH-1101', model:'', location:'ชั้น 11'},
-    {machineNo:'AH-1102', model:'', location:'ชั้น 11'},
-    {machineNo:'AH-1201', model:'', location:'ชั้น 12'},
   ],
 }
 
@@ -333,7 +298,7 @@ const buildMachineLink = (base, systemKey, machineNo) => {
   return `${b}?system=${encodeURIComponent(systemKey)}&machine=${encodeURIComponent(machineNo)}`
 }
 const qrImageUrl = (link) => `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=${encodeURIComponent(link)}`
-// รวมทุกเบอร์เครื่อง 1-9 ไว้สร้าง QR
+// รวมทุกเบอร์เครื่อง 1-8 ไว้สร้าง QR
 const ALL_QR_ITEMS = [
   ...COOLING_PRESETS.map(p => ({systemKey:'air', systemNo:'1', systemName:'Cooling Tower', machineNo:p.machineNo, model:p.model, location:p.location})),
   ...(PUMP_PRESETS.cold||[]).map(p => ({systemKey:'cold', systemNo:'2', systemName:'COLD WATER PUMP', machineNo:p.machineNo, model:p.model, location:p.location})),
@@ -344,7 +309,6 @@ const ALL_QR_ITEMS = [
   ...(PUMP_PRESETS.fan||[]).map(p => ({systemKey:'fan', systemNo:'6', systemName:'พัดลมดูดอากาศ / อัดอากาศ', machineNo:p.machineNo, model:p.model||'', location:p.location})),
   ...(PUMP_PRESETS.cdp||[]).map(p => ({systemKey:'cdp', systemNo:'7', systemName:'PUMP CDP, PCHP, SCHP', machineNo:p.machineNo, model:p.model, location:p.location})),
   ...FIRE_PRESETS.map(p => ({systemKey:'fire', systemNo:'8', systemName:'ตู้ FHC และ ถังดับเพลิง', machineNo:p.code, model:p.description, location:`${p.location} - ${p.room}`})),
-  ...(PUMP_PRESETS.ahu||[]).map(p => ({systemKey:'ahu', systemNo:'9', systemName:'AHU (Air Handling Unit)', machineNo:p.machineNo, model:p.model||'', location:p.location})),
 ]
 
 function compressImage(file){
@@ -430,9 +394,11 @@ function SigPad({value, onChange, label}){
   return <div className="field"><label>{label}</label><canvas ref={ref} width={720} height={260} style={{width:'100%',height:110,border:'1px solid #e2e8f0',borderRadius:10,background:'#fff',touchAction:'none'}} onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerLeave={end} /><button type="button" className="btn btn-ghost" style={{marginTop:6}} onClick={()=>{ const c=ref.current; c.getContext('2d').clearRect(0,0,720,260); onChange('') }}>ล้างลายเซ็น</button></div>
 }
 
-function SettingsModal({version, user, hasSheets, onClose, accounts, onAddUser, onDeleteUser}){
-  const [newName,setNewName] = useState(''); const [newPass,setNewPass] = useState('123456'); const [newRole,setNewRole] = useState('tech')
-  return <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.5)',zIndex:50,overflow:'auto',padding:12}} onClick={onClose}><div className="card" style={{maxWidth:420,margin:'60px auto'}} onClick={e=>e.stopPropagation()}>
+function SettingsModal({version, user, hasSheets, onClose, accounts, onAddUser, onDeleteUser, onResetUser}){
+  const [newName,setNewName] = useState(''); const [newDisplay,setNewDisplay] = useState(''); const [newPass,setNewPass] = useState(''); const [newRole,setNewRole] = useState('tech')
+  const [resetName,setResetName] = useState(''); const [resetPass,setResetPass] = useState('')
+  const inp={padding:11,border:'1px solid #cbd5e1',borderRadius:9,fontSize:15,width:'100%',boxSizing:'border-box'}
+  return <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.5)',zIndex:50,overflow:'auto',padding:12}} onClick={onClose}><div className="card" style={{maxWidth:920,margin:'40px auto'}} onClick={e=>e.stopPropagation()}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h3>⚙️ ตั้งค่า</h3><button className="btn btn-ghost" onClick={onClose}>ปิด</button></div>
     <div style={{marginTop:12,lineHeight:2.1}}>
       <div><b>เวอร์ชันล่าสุด:</b> {version}</div>
@@ -440,12 +406,29 @@ function SettingsModal({version, user, hasSheets, onClose, accounts, onAddUser, 
       <div><b>การเชื่อมต่อ:</b> {hasSheets?'เชื่อม Cloud แล้ว':'โหมดทดลอง'}</div>
     </div>
     {user?.role==='admin' && <div style={{marginTop:14,borderTop:'1px dashed #cbd5e1',paddingTop:12}}>
-      <h4 style={{margin:'0 0 8px'}}>👥 ผู้ใช้งาน (แอดมินเท่านั้น)</h4>
-      {(accounts||[]).map(u=><div key={u.name} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,padding:'7px 0',borderBottom:'1px solid #eef2f7'}}><span><b>{u.name}</b> <span className="small">{u.role==='admin'?'แอดมิน':'ช่าง'}</span></span><button type="button" className="btn btn-ghost" style={{color:'#c8102e',fontSize:12}} disabled={u.name===user?.name} onClick={()=>onDeleteUser(u.name)}>ลบผู้ใช้</button></div>)}
-      <div className="field" style={{marginTop:12}}><label>ชื่อผู้ใช้ใหม่</label><input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="เช่น สมชาย" /></div>
-      <div className="field"><label>รหัสผ่าน</label><input value={newPass} onChange={e=>setNewPass(e.target.value)} /></div>
-      <div className="field"><label>สิทธิ์</label><select value={newRole} onChange={e=>setNewRole(e.target.value)}><option value="tech">ช่าง</option><option value="admin">แอดมิน</option></select></div>
-      <button type="button" className="btn btn-red" style={{width:'100%',padding:12}} onClick={async()=>{ if(await onAddUser(newName,newPass,newRole)){ setNewName(''); setNewPass('123456'); setNewRole('tech') } }}>➕ เพิ่มผู้ใช้งาน</button>
+      <h3 style={{margin:'0 0 14px'}}>จัดการผู้ใช้งาน</h3>
+      <div style={{border:'1px solid #dbe3ee',borderRadius:14,padding:16,background:'#fff'}}>
+        <div style={{fontWeight:800,marginBottom:10}}>เพิ่มผู้ใช้งาน</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10}}>
+          <input style={inp} value={newName} onChange={e=>setNewName(e.target.value)} placeholder="ชื่อผู้ใช้ (a-z 0-9)" />
+          <input style={inp} value={newDisplay} onChange={e=>setNewDisplay(e.target.value)} placeholder="ชื่อที่แสดง" />
+          <input style={inp} type="password" value={newPass} onChange={e=>setNewPass(e.target.value)} placeholder="รหัสผ่านอย่างน้อย 6 ตัว" />
+        </div>
+        <div style={{display:'flex',gap:10,marginTop:10}}>
+          <select style={{...inp,width:'auto'}} value={newRole} onChange={e=>setNewRole(e.target.value)}><option value="tech">ผู้ใช้</option><option value="admin">ผู้ดูแลระบบ</option></select>
+          <button type="button" style={{background:'#0b6aa8',color:'#fff',border:0,borderRadius:9,padding:'11px 22px',fontWeight:800,cursor:'pointer'}} onClick={async()=>{ if(await onAddUser(newName,newPass,newRole,newDisplay)){ setNewName(''); setNewDisplay(''); setNewPass(''); setNewRole('tech') } }}>เพิ่ม</button>
+        </div>
+        <div style={{fontWeight:800,margin:'20px 0 10px'}}>รีเซ็ตรหัสผ่าน</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10}}>
+          <select style={inp} value={resetName} onChange={e=>setResetName(e.target.value)}><option value="">เลือกผู้ใช้</option>{(accounts||[]).map(u=><option key={u.name} value={u.name}>{u.name}</option>)}</select>
+          <input style={inp} type="password" value={resetPass} onChange={e=>setResetPass(e.target.value)} placeholder="รหัสผ่านใหม่" />
+          <button type="button" style={{background:'#fff',border:'1px solid #cbd5e1',borderRadius:9,padding:11,fontWeight:700,cursor:'pointer'}} onClick={async()=>{ if(await onResetUser(resetName,resetPass)) setResetPass('') }}>ตั้งรหัสผ่านใหม่</button>
+        </div>
+      </div>
+      <div style={{overflowX:'auto',marginTop:14}}><table style={{width:'100%',borderCollapse:'collapse',background:'#fff'}}>
+        <thead><tr style={{textAlign:'left',color:'#475569'}}><th style={{padding:10}}>ชื่อผู้ใช้</th><th style={{padding:10}}>ชื่อที่แสดง</th><th style={{padding:10}}>สิทธิ์</th><th></th></tr></thead>
+        <tbody>{(accounts||[]).map(u=><tr key={u.name} style={{borderTop:'1px solid #eef2f7'}}><td style={{padding:10}}>{u.name}</td><td style={{padding:10}}>{u.display||u.name}</td><td style={{padding:10}}>{u.role==='admin'?'ผู้ดูแลระบบ':'ผู้ใช้'}</td><td style={{padding:10,textAlign:'right'}}><button type="button" style={{background:'none',border:0,color:'#c8102e',cursor:'pointer'}} disabled={u.name===user?.name} onClick={()=>onDeleteUser(u.name)}>ลบ</button></td></tr>)}</tbody>
+      </table></div>
     </div>}
   </div></div>
 }
@@ -500,7 +483,6 @@ const MACHINE_ART = {
   air: <g><path d="M12 24h40l6 34H6z" fill="#94a3b8"/><path d="M14 36h36M12 43h40M10 50h44" stroke="#fff" strokeWidth="3"/><path d="M20 12h24l3 12H17z" fill="#64748b"/><path d="M18 9h28v4H18z" fill="#334155"/></g>,
   cold: hPump('#2563eb'), wastewater: subPump('#92602a'), booster: vPump('#0f766e'), sump: subPump('#475569'), sanitary: vPump('#2563eb'), cdp: hPump('#15803d'),
   fan: <g><rect x="6" y="8" width="52" height="48" rx="6" fill="#64748b"/><circle cx="32" cy="32" r="20" fill="#e2e8f0"/><path d="M32 32q-4-18 8-17t-8 17q18-4 17 8t-17-8q4 18-8 17t8-17q-18 4-17-8t17 8z" fill="#1e3a5f"/><circle cx="32" cy="32" r="4" fill="#f59e0b"/></g>,
-  ahu: <g><rect x="4" y="14" width="56" height="34" rx="4" fill="#0e7490"/><path d="M12 14v34M20 14v34M28 14v34" stroke="#fff" strokeOpacity=".55" strokeWidth="2"/><circle cx="45" cy="31" r="11" fill="#e0f2fe"/><path d="M45 31q-2-9 5-8t-5 8q9-2 8 5t-8-5q2 9-5 8t5-8q-9 2-8-5t8 5z" fill="#155e75"/><path d="M8 52h48" stroke="#334155" strokeWidth="4"/></g>,
   fire: <g><rect x="4" y="8" width="30" height="50" rx="3" fill="#b91c1c"/><circle cx="19" cy="30" r="10" fill="none" stroke="#fff" strokeWidth="4"/><rect x="40" y="22" width="18" height="36" rx="7" fill="#dc2626"/><path d="M45 14h8v8h-8z" fill="#334155"/><path d="M45 16q-8 0-7 16" fill="none" stroke="#111827" strokeWidth="3"/><path d="M43 34h12v8H43z" fill="#fff"/></g>,
 }
 function MachinePic({k, name}){
@@ -560,6 +542,7 @@ export default function App(){
     const newData = {...(rec.data||{}), checker:checkerName, sig2:leadSig2, status:'อนุมัติแล้ว'}
     const newRec = {...rec, checker:checkerName, status:'อนุมัติแล้ว', data:newData}
     if(hasSheets){ const r2 = await sheetApi('save', {record:newRec}); if(!r2?.ok){ alert('อนุมัติไม่สำเร็จ — บันทึกลง Sheets ไม่ได้ งานนี้ยังเป็นรออนุมัติอยู่ ลองใหม่อีกครั้ง'); return } }
+    try{ const all = JSON.parse(localStorage.getItem('supreme_records')||'[]'); const found = all.some(x=>x.id===rec.id); const next = found ? all.map(x=> x.id===rec.id ? newRec : x) : [...all, newRec]; localStorage.setItem('supreme_records', JSON.stringify(next)) }catch{}
     setRecords(prev=>prev.map(x=> x.id===rec.id ? newRec : x))
     setLeadSig2(''); setMsg('อนุมัติเรียบร้อย — สถานะเป็น อนุมัติแล้ว'); setApproveDone(true)
   }
@@ -570,6 +553,7 @@ export default function App(){
     const targets = records.filter(r=>selectedIds.includes(r.id))
     const nextRecs = targets.map(rec=>{ const newData = {...(rec.data||{}), checker:checkerName, sig2:leadSig2, status:'อนุมัติแล้ว'}; return {...rec, checker:checkerName, status:'อนุมัติแล้ว', data:newData} })
     if(hasSheets){ for(const nr of nextRecs){ let ok2=false; try{ const rr = await sheetApi('save', {record:nr}); ok2 = !!rr?.ok }catch{ ok2=false } if(!ok2){ alert('อนุมัติไม่สำเร็จ — บันทึกลง Sheets ไม่ได้ งานที่เหลือยังเป็นรออนุมัติอยู่ ลองใหม่อีกครั้ง'); return } } }
+    try{ const all = JSON.parse(localStorage.getItem('supreme_records')||'[]'); const byId = new Map(all.map(x=>[x.id,x])); nextRecs.forEach(nr=>byId.set(nr.id, nr)); localStorage.setItem('supreme_records', JSON.stringify([...byId.values()])) }catch{}
     setRecords(prev=>prev.map(x=>{ const f = nextRecs.find(n=>n.id===x.id); return f||x }))
     setSelectedIds([]); setLeadSig2(''); setMsg(`อนุมัติเรียบร้อย ${nextRecs.length} งาน — สถานะเป็น อนุมัติแล้วทั้งหมด`); setApproveDone(true)
   }
@@ -657,13 +641,13 @@ export default function App(){
   const [qrFilter,setQrFilter] = useState('all')
   const [qrPrintSel,setQrPrintSel] = useState({})
   const [qrPerPage,setQrPerPage] = useState(12)
-  const [managedUsers,setManagedUsers] = useState({custom:[],deleted:[]})
-  const pendingMachineRef = useRef(null)
-  useEffect(()=>{ (async()=>{ const j=await sheetApi('listUsers'); if(j?.ok && j.managed) setManagedUsers({custom:j.managed.custom||[],deleted:j.managed.deleted||[]}) })() },[])
+  const [managedUsers,setManagedUsers] = useState(()=>{ try{ const m=JSON.parse(localStorage.getItem('supreme_managed_users')||'null'); if(m) return {custom:m.custom||[],deleted:m.deleted||[]}; const old=JSON.parse(localStorage.getItem('supreme_users')||'[]'); return {custom:old.map(u=>({name:u.name,pass:u.pass,role:(u.name==='กวิน'||u.name==='พงพันธ์')?'admin':'tech'})),deleted:[]} }catch{ return {custom:[],deleted:[]} } })
+  useEffect(()=>{ (async()=>{ const j=await sheetApi('listUsers'); if(j?.ok && j.managed){ setManagedUsers({custom:j.managed.custom||[],deleted:j.managed.deleted||[]}); try{ localStorage.setItem('supreme_managed_users',JSON.stringify(j.managed)) }catch{} } })() },[])
   const effectiveAccounts = () => { const del=new Set(managedUsers.deleted||[]); const map=new Map(); TECH_ACCOUNTS.forEach(u=>{ if(!del.has(u.name)) map.set(u.name,u) }); (managedUsers.custom||[]).forEach(u=>{ if(u.name && !del.has(u.name)) map.set(u.name,u) }); return [...map.values()] }
-  async function saveManagedUsers(next){ const j=await sheetApi('saveUsers',{managed:next}); if(!j?.ok){ alert('บันทึกผู้ใช้ลง Google Sheets ไม่ได้ — ยังไม่ได้บันทึก ลองใหม่อีกครั้ง'); return false } setManagedUsers(next); return true }
-  async function adminAddUser(name,pass,role){ name=(name||'').trim(); if(!name||!pass){ alert('ใส่ชื่อผู้ใช้และรหัสผ่านก่อน'); return false } if(effectiveAccounts().some(u=>u.name===name)){ alert('มีชื่อผู้ใช้นี้อยู่แล้ว'); return false } const next={custom:[...(managedUsers.custom||[]).filter(u=>u.name!==name),{name,pass,role:role==='admin'?'admin':'tech'}],deleted:(managedUsers.deleted||[]).filter(n=>n!==name)}; if(!await saveManagedUsers(next)) return false; alert('เพิ่มผู้ใช้ '+name+' แล้ว'); return true }
-  async function adminDeleteUser(name){ if(name===user?.name){ alert('ลบผู้ใช้ที่กำลังล็อกอินอยู่ไม่ได้'); return } if(!confirm('ลบผู้ใช้ '+name+' ? ชื่อนี้จะล็อกอินไม่ได้อีก')) return; const next={custom:(managedUsers.custom||[]).filter(u=>u.name!==name),deleted:[...new Set([...(managedUsers.deleted||[]),name])]}; if(await saveManagedUsers(next)) alert('ลบผู้ใช้ '+name+' แล้ว') }
+  async function saveManagedUsers(next){ setManagedUsers(next); try{ localStorage.setItem('supreme_managed_users',JSON.stringify(next)) }catch{}; const j=await sheetApi('saveUsers',{managed:next}); if(!j?.ok) alert('บันทึกในเครื่องนี้แล้ว แต่ยังซิงก์ไป Google Sheets ไม่ได้ — ต้องอัปเดต Apps Script เป็นไฟล์ใหม่ก่อน ช่างเครื่องอื่นถึงจะเห็นผู้ใช้ที่เพิ่ม/ลบ'); return j?.ok }
+  async function adminAddUser(name,pass,role,display){ name=(name||'').trim(); if(!name||!pass){ alert('ใส่ชื่อผู้ใช้และรหัสผ่านก่อน'); return false } if(pass.length<6){ alert('รหัสผ่านอย่างน้อย 6 ตัว'); return false } if(effectiveAccounts().some(u=>u.name===name)){ alert('มีชื่อผู้ใช้นี้อยู่แล้ว'); return false } const next={custom:[...(managedUsers.custom||[]).filter(u=>u.name!==name),{name,display:(display||'').trim()||name,pass,role:role==='admin'?'admin':'tech'}],deleted:(managedUsers.deleted||[]).filter(n=>n!==name)}; await saveManagedUsers(next); alert('เพิ่มผู้ใช้ '+name+' แล้ว'); return true }
+  async function adminResetUserPass(name,pass){ if(!name||!pass||pass.length<6){ alert('รหัสผ่านอย่างน้อย 6 ตัว'); return false } const cur=effectiveAccounts().find(u=>u.name===name); if(!cur) return false; const next={custom:[...(managedUsers.custom||[]).filter(u=>u.name!==name),{...cur,pass}],deleted:(managedUsers.deleted||[]).filter(n=>n!==name)}; await saveManagedUsers(next); alert('ตั้งรหัสผ่านใหม่ให้ '+name+' แล้ว'); return true }
+  async function adminDeleteUser(name){ if(name===user?.name){ alert('ลบผู้ใช้ที่กำลังล็อกอินอยู่ไม่ได้'); return } if(!confirm('ลบผู้ใช้ '+name+' ? ชื่อนี้จะล็อกอินไม่ได้อีก')) return; const next={custom:(managedUsers.custom||[]).filter(u=>u.name!==name),deleted:[...new Set([...(managedUsers.deleted||[]),name])]}; await saveManagedUsers(next); alert('ลบผู้ใช้ '+name+' แล้ว') }
   const [highlightMachine,setHighlightMachine] = useState('')
   const [date,setDate] = useState(nowDateTimeLocal())
   const [inspector,setInspector] = useState('')
@@ -704,39 +688,47 @@ export default function App(){
     if(q && SYSTEMS.some(s=>s.key===q)){
       setSystemKey(q)
       if(m){
-        pendingMachineRef.current = {system:q, machine:m}
+        try{ sessionStorage.setItem('pending_machine', JSON.stringify({system:q, machine:m})) }catch{}
         setHighlightMachine(m)
       }
     }
-    // ข้อมูลทั้งหมดอยู่ใน Google Sheets — ล้างข้อมูลเก่าที่เคยค้างใน Chrome ทิ้ง
-    try{ ['supreme_records','supreme_managed_users','supreme_users'].forEach(k=>localStorage.removeItem(k)); ['pending_machine','supreme_face_login'].forEach(k=>sessionStorage.removeItem(k)) }catch{}
+    // ล็อกอินแบบชื่อช่างในเครื่อง (ไม่ใช้ Google Sheets Auth)
     loadRecords()
   },[])
   useEffect(()=>{
     if(!user) return
-    const pending = pendingMachineRef.current
-    if(pending){
-      pendingMachineRef.current = null
-      setTimeout(()=>startSystem(pending.system, pending.machine), 350)
-    }
+    try{
+      const pending = JSON.parse(sessionStorage.getItem('pending_machine')||'null')
+      if(pending){
+        sessionStorage.removeItem('pending_machine')
+        setTimeout(()=>startSystem(pending.system, pending.machine), 350)
+      }
+    }catch{}
   },[user])
   async function loadRecords(){
-    // อ่านจาก Google Sheets อย่างเดียว ไม่เก็บ/ไม่อ่านข้อมูลใน Chrome
-    const cloudRaw = await sheetList()
-    if(!cloudRaw) return false
-    const cloud = cloudRaw.map(r=>({id:r.id, ...r.data, data:r.data, photo_urls:r.photo_urls||r.data?.photo_urls||[], created_at:r.created_at, system_key:r.system_key, system_name:r.system_name, inspector:r.inspector||r.data?.inspector, checker:r.checker||r.data?.checker, date:r.date||r.data?.date, ok_count:r.ok_count??r.data?.ok_count, bad_count:r.bad_count??r.data?.bad_count}))
-    const seen = new Set(); const deduped = []
-    for(const r of cloud){ const dd = r.data||r; const key = [r.system_key, r.date, r.inspector, JSON.stringify(dd.rows||dd.coolingRows||[])].join('|'); if(seen.has(key)) continue; seen.add(key); deduped.push(r) }
-    setRecords(deduped)
-    return true
+    let local=[]
+    try{ local = JSON.parse(localStorage.getItem('supreme_records')||'[]') }catch{ local=[] }
+    try{
+      const cloudRaw = await sheetList()
+      if(cloudRaw && cloudRaw.length){
+        const cloud = cloudRaw.map(r=>({id:r.id, ...r.data, data:r.data, photo_urls:r.photo_urls||r.data?.photo_urls||[], created_at:r.created_at, system_key:r.system_key, system_name:r.system_name, inspector:r.inspector||r.data?.inspector, checker:r.checker||r.data?.checker, date:r.date||r.data?.date, ok_count:r.ok_count??r.data?.ok_count, bad_count:r.bad_count??r.data?.bad_count}))
+        const ids = new Set(cloud.map(x=>x.id))
+        const localById = new Map(local.map(x=>[x.id, x]))
+        const mergedCloud = cloud // Sheets เป็นหลัก — ข้อมูลเก่าในเครื่องห้ามทับสถานะใน Sheets
+        const allMerged = [...mergedCloud, ...local.filter(x=>!ids.has(x.id))]
+        const seen = new Set(); const deduped = []
+        for(const r of allMerged){ const dd = r.data||r; const key = [r.system_key, r.date, r.inspector, JSON.stringify(dd.rows||dd.coolingRows||[])].join('|'); if(seen.has(key)) continue; seen.add(key); deduped.push(r) }
+        setRecords(deduped)
+      } else setRecords(local)
+    }catch{ setRecords(local) }
   }
-  async function refreshData(){ if(refreshing) return; setRefreshing(true); const okLoad = await loadRecords(); setRefreshing(false); setMsg(okLoad ? 'อัปเดตข้อมูลล่าสุดจาก Google Sheets แล้ว — ยังอยู่หน้าเดิม' : 'เชื่อม Google Sheets ไม่ได้ — ลองรีเฟรชอีกครั้ง') }
+  async function refreshData(){ if(refreshing) return; setRefreshing(true); try{ await loadRecords() }catch{} setRefreshing(false); setMsg('อัปเดตข้อมูลล่าสุดแล้ว — ยังอยู่หน้าเดิม') }
   function startSystem(key, preselectMachine){
     if(user?.role!=='admin' && !preselectMachine){ alert('ต้องสแกน QR Code ของงานนั้นก่อน ถึงจะเข้าตรวจงานนั้นได้\n\nให้เปิดแอปกล้องโทรศัพท์ ส่อง QR ที่ติดหน้าเครื่องนั้น แตะแถบเหลืองที่เด้งขึ้นมา แล้วจะเข้าหน้าตรวจงานนั้นเลย'); return }
     const s = SYSTEMS.find(x=>x.key===key); setSystemKey(key); setDate(nowDateTimeLocal()); setInspector(user?.name||''); setChecker(''); setProject('อาคารสุพรีม'); setLocation(''); setModel(''); setCtCount(''); setDesign({flow:'',hot:'',cold:'',wet:''}); setReducer(''); setBelt({type:'',model:'',ratio:'',check:'',pulley:'',grease:'',noise:''}); setGear({model:'',ratio:'',level:'',oil:'',noise:''}); setFanInfo({model:'',blades:'',angle:''}); setCoolingRes({}); setNote(''); setPhotos([]); setSig1(''); setSig2(''); setSaveErr(''); setMsg('')
     setHighlightMachine(preselectMachine || '')
     setCoolingRows([{id:uid()}]); setPumpRows([{id:uid()}]); setFireRows([{id:uid()}])
-    if(s.kind==='pump'||s.kind==='fan'||s.kind==='ahu'){
+    if(s.kind==='pump'||s.kind==='fan'){
       if(preselectMachine){
         const pre=(PUMP_PRESETS[key]||[]).find(p=>p.machineNo===preselectMachine)
         setPumpRows([{id:uid(), machineNo:preselectMachine, model:pre?.model||'', location:pre?.location||'', kw:pre?.kw||'', note:pre?.note||''}])
@@ -765,12 +757,14 @@ export default function App(){
     setView('form'); window.scrollTo({top:0})
   }
   function openPendingAfterLogin(){
-    const pending = pendingMachineRef.current
-    if(pending){
-      pendingMachineRef.current = null
-      setTimeout(()=>startSystem(pending.system, pending.machine), 350)
-      return true
-    }
+    try{
+      const pending = JSON.parse(sessionStorage.getItem('pending_machine')||'null')
+      if(pending){
+        sessionStorage.removeItem('pending_machine')
+        setTimeout(()=>startSystem(pending.system, pending.machine), 350)
+        return true
+      }
+    }catch{}
     return false
   }
   const faceVideoRef = useRef(null)
@@ -789,7 +783,7 @@ export default function App(){
     const builtIn = effectiveAccounts().find(x=>x.name===techName)
     if(builtIn){
       if(authPass!==builtIn.pass){ setAuthErr('รหัสผ่านไม่ถูก — รหัสของช่างทุกคนคือ 123456'); return }
-      setUser({email:loginEmail, name:techName, role:builtIn.role}); setInspector(techName); if(authMode==='face') stopFaceScan(); setView('dashboard'); setTimeout(()=>openPendingAfterLogin(), 100); return
+      setUser({email:loginEmail, name:techName, role:builtIn.role}); setInspector(techName); if(authMode==='face'){ try{ sessionStorage.setItem('supreme_face_login', facePhoto) }catch{}; stopFaceScan() } setView('dashboard'); setTimeout(()=>openPendingAfterLogin(), 100); return
     }
     setAuthErr('ไม่พบชื่อผู้ใช้นี้ — ติดต่อแอดมินให้เพิ่มผู้ใช้งานให้ก่อน')
   }
@@ -806,7 +800,6 @@ export default function App(){
     let ok=0, bad=0
     if(payload.kind==='cooling'){ Object.values(payload.coolingRes||{}).forEach(v=>{ if(OK.includes(v)) ok++; else if(v) bad++ }) }
     if(payload.kind==='pump'||payload.kind==='fan'){ (payload.rows||[]).forEach(r=>{ ['control','heat','vibration','belt','filter'].forEach(k=>{ const v=r[k]; if(!v) return; if(v==='ปกติ') ok++; else bad++ }) }) }
-    if(payload.kind==='ahu'){ (payload.rows||[]).forEach(r=>{ ['motor','control','body','filter','coil','belt','controlValve'].forEach(k=>{ const v=r[k]; if(!v) return; if(v==='ปกติ') ok++; else bad++ }) }) }
     if(payload.kind==='fire'){ (payload.rows||[]).forEach(r=>{ if(r.result==='ปกติ' && r.hose!=='ไม่ปกติ') ok++; else if(r.result==='ไม่ปกติ' || r.hose==='ไม่ปกติ') bad++ }) }
     return {ok, bad}
   }
@@ -832,13 +825,6 @@ export default function App(){
       if(pumpRows.some(r=>[r.voltR,r.voltS,r.voltT,r.ampR,r.ampS,r.ampT].some(v=>!String(v??'').trim()))) return setSaveErr('กรุณากรอก VOLT R/S/T และ กระแส R/S/T ให้ครบทุกแถว — ช่องว่างบันทึกไม่ได้')
       if(sys.kind==='fan' && pumpRows.some(r=>!r.belt||!r.filter)) return setSaveErr('กรุณาเลือก สายพาน / เสียงลูกปืน ให้ครบทุกแถว')
     }
-    if(sys.kind==='ahu'){
-      if(pumpRows.some(r=>!r.machineNo)) return setSaveErr('กรุณาเลือกเบอร์เครื่อง AHU ให้ครบทุกแถว')
-      { const mi = missingPhotoRowIndex(pumpRows); if(mi!==-1) return setSaveErr(`แถวที่ ${mi+1} (${pumpRows[mi]?.machineNo||''}) ยังไม่มีรูป — 1 เครื่อง = 1 รูป ต้องแนบรูปก่อนบันทึก`) }
-      if(hasDupPhoto(pumpRows)) return setSaveErr('มีรูปซ้ำกัน — 1 เครื่อง = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ')
-      if(pumpRows.some(r=>!r.motor||!r.control||!r.body||!r.filter||!r.coil||!r.belt||!r.controlValve)) return setSaveErr('กรุณาเลือก การทำงานมอเตอร์/พัดลม / ชุดคอนโทรล / สภาพตัวเครื่อง / ฟิลเตอร์ / สภาพคอยล์เย็น / สายพาน / control valve ให้ครบทุกแถว')
-      if(pumpRows.some(r=>[r.voltR,r.voltS,r.voltT,r.ampR,r.ampS,r.ampT].some(v=>!String(v??'').trim()))) return setSaveErr('กรุณากรอก Volt R/S/T และ กระแส R/S/T ให้ครบทุกแถว — ช่องว่างบันทึกไม่ได้')
-    }
     if(sys.kind==='fire'){
       { const mi = missingPhotoRowIndex(fireRows); if(mi!==-1) return setSaveErr(`แถวที่ ${mi+1} (${fireRows[mi]?.code||''}) ยังไม่มีรูป — 1 จุด = 1 รูป ต้องแนบรูปก่อนบันทึก`) }
       if(hasDupPhoto(fireRows)) return setSaveErr('มีรูปซ้ำกัน — 1 จุด = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ')
@@ -858,7 +844,7 @@ export default function App(){
     let finalFireRows = fireRows
     let finalCoolingRows = coolingRows
     try{
-      if(sys.kind==='pump'||sys.kind==='fan'||sys.kind==='ahu'){ finalPumpRows = await uploadRowPhotos(pumpRows); setPumpRows(finalPumpRows); photo_urls = finalPumpRows.map(r=>r.photo_url).filter(Boolean) }
+      if(sys.kind==='pump'||sys.kind==='fan'){ finalPumpRows = await uploadRowPhotos(pumpRows); setPumpRows(finalPumpRows); photo_urls = finalPumpRows.map(r=>r.photo_url).filter(Boolean) }
       else if(sys.kind==='fire'){ finalFireRows = await uploadRowPhotos(fireRows); setFireRows(finalFireRows); photo_urls = finalFireRows.map(r=>r.photo_url).filter(Boolean) }
       else if(sys.kind==='cooling'){ finalCoolingRows = await uploadRowPhotos(coolingRows); setCoolingRows(finalCoolingRows); photo_urls = finalCoolingRows.map(r=>r.photo_url).filter(Boolean) }
       else { photo_urls = await uploadPhotos() }
@@ -875,7 +861,9 @@ export default function App(){
         if(j?.ok) cloudOk = true
       }catch{ cloudOk = false }
     }
-    if(!cloudOk){ saveLockRef.current=false; setIsSaving(false); return setSaveErr('บันทึกลง Google Sheets ไม่ได้ — ข้อมูลยังไม่ถูกบันทึก เช็กอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง') }
+    try{
+      const all = JSON.parse(localStorage.getItem('supreme_records')||'[]'); all.unshift(rec); localStorage.setItem('supreme_records', JSON.stringify(all))
+    }catch{}
     setMsg(saveStatus==='อนุมัติแล้ว' ? 'บันทึก + ปิดงานเรียบร้อย' : 'ส่งให้กวินตรวจสอบแล้ว — สถานะ: รออนุมัติ (ช่างเซ็นแล้ว รอกวินเซ็นอนุมัติ)'); await loadRecords(); setJustSaved(true); saveLockRef.current=false; setIsSaving(false); setView(user?.role==='admin' ? 'history' : 'dashboard'); window.scrollTo({top:0})
   }
   async function exportExcel(){
@@ -885,7 +873,7 @@ export default function App(){
     const sheets = []
     const bySys = {}
     expFiltered.forEach(r=>{ (bySys[r.system_key]=bySys[r.system_key]||[]).push(r) })
-    const sheetNames = {air:'Cooling Tower', cold:'COLD WATER PUMP', wastewater:'PUMP น้ำเสีย', booster:'BOOSTER PUMP', sump:'บ่อ SUMP', sanitary:'PUMP น้ำท่า', fan:'พัดลมดูดอากาศ', cdp:'CDP PCHP SCHP', fire:'FHC และ ถังดับเพลิง', ahu:'AHU'}
+    const sheetNames = {air:'Cooling Tower', cold:'COLD WATER PUMP', wastewater:'PUMP น้ำเสีย', booster:'BOOSTER PUMP', sump:'บ่อ SUMP', sanitary:'PUMP น้ำท่า', fan:'พัดลมดูดอากาศ', cdp:'CDP PCHP SCHP', fire:'FHC และ ถังดับเพลิง'}
     // Cooling: เก็บชื่อรายการตรวจทุกข้อจากทุกงาน เพื่อตั้งเป็นหัวคอลัมน์ของตัวเอง (ลำดับตามที่เจอครั้งแรก)
     const coolingLabels = []
     expFiltered.filter(r=>r.data?.kind==='cooling').forEach(r=>{ Object.keys(r.data?.coolingRes||{}).forEach(l=>{ if(!coolingLabels.includes(l)) coolingLabels.push(l) }) })
@@ -900,8 +888,6 @@ export default function App(){
           const cRows = d.coolingRows?.length ? d.coolingRows : (d.rows?.length ? d.rows : [{}])
           const badItems = Object.entries(d.coolingRes||{}).filter(([label,val])=>val && !OK.includes(val)).map(([label,val])=>`${label}:${val}`)
           cRows.forEach((row,ri)=>rows.push({วันที่:fmtExportDate(r.date), เบอร์เครื่อง:row.machineNo||'', โครงการ:d.project, สถานที่:row.location||d.location||'', รุ่น:row.model||d.model||'', 'จำนวน C/T':d.ctCount, 'Water Flow':d.design?.flow, 'Hot':d.design?.hot, 'Cold':d.design?.cold, 'Wet Bulb':d.design?.wet, Reducer:d.reducer, ผู้ตรวจ:r.inspector, ผู้ตรวจสอบ:r.checker, สถานะ:getStatus(r), ...Object.fromEntries(coolingLabels.map(l=>[l, d.coolingRes?.[l]||''])), 'รายการที่ไม่ปกติ':badItems.join('; '), รูป:row.photo_url||d.photo_urls?.[ri]||r.photo_urls?.[ri]||row.photoName||'', หมายเหตุ:row.note||d.note}))
-        } else if(d.kind==='ahu'){
-          (d.rows||[]).forEach((row,ri)=>rows.push({วันที่:fmtExportDate(r.date), เบอร์เครื่อง:row.machineNo, รุ่น:row.model, สถานที่:row.location, 'การทำงานมอเตอร์/พัดลม':row.motor||'', KW:row.kw, 'Volt R':row.voltR, 'Volt S':row.voltS, 'Volt T':row.voltT, 'ชุดคอนโทรล':row.control, 'กระแส R':row.ampR, 'กระแส S':row.ampS, 'กระแส T':row.ampT, 'สภาพตัวเครื่อง':row.body||'', ฟิลเตอร์:row.filter||'', 'สภาพคอยล์เย็น':row.coil||'', สายพาน:row.belt||'', 'control valve':row.controlValve||'', หมายเหตุ:row.note, ผู้ตรวจ:r.inspector, ผู้ตรวจสอบ:r.checker, สถานะ:getStatus(r), รูป:row.photo_url||d.photo_urls?.[ri]||r.photo_urls?.[ri]||row.photoName||''}))
         } else if(d.kind==='fire'){
           (d.rows||[]).forEach((row,ri)=>rows.push({วันที่:fmtExportDate(r.date), No:row.no, Description:row.description, Code:row.code, LOCATION:row.location, Room:row.room, 'เกจแรงดัน/น้ำหนัก':row.result||'', 'สายฉีด':row.hose||'', 'สิ่งกีดขวาง':row.obstacle||'', หมายเหตุ:row.note, ผู้ตรวจ:r.inspector, ผู้ตรวจสอบ:r.checker, สถานะ:getStatus(r), รูป:row.photo_url||d.photo_urls?.[ri]||r.photo_urls?.[ri]||row.photoName||''}))
         } else {
@@ -1065,12 +1051,12 @@ export default function App(){
     }
     return <div className="wrap">
       <button className="btn btn-ghost" onClick={()=>setView('dashboard')}>← กลับหน้าหลัก</button>
-      <h2 style={{margin:'12px 0 4px'}}>📷 QR Code ตรวจเช็ค 1-9</h2>
+      <h2 style={{margin:'12px 0 4px'}}>📷 QR Code ตรวจเช็ค 1-8</h2>
       <p className="small">สแกนแล้วเด้งไปฟอร์มของเบอร์เครื่องนั้นเลย ไม่ต้องเลือกเอง • รวม {ALL_QR_ITEMS.length} ใบ</p>
       <div className="card">
         <div className="field"><label>ลิงก์เว็บของคุณ (Base URL) — ต้องเป็นโดเมนที่ Deploy แล้ว ไม่งั้น QR จะสแกนไม่ติด</label><input value={qrBase} onChange={e=>setQrBase(e.target.value)} placeholder="https://supreme-maintenance.vercel.app" /></div>
         <div className="field"><label>ค้นหาเบอร์เครื่อง / สถานที่</label><input value={qrSearch} onChange={e=>setQrSearch(e.target.value)} placeholder="เช่น CWP-01, SDP-3, G01, EF 101" /></div>
-        <div className="field"><label>หัวข้อ</label><select value={qrFilter} onChange={e=>setQrFilter(e.target.value)}><option value="all">ทั้งหมด 1-9</option>{SYSTEMS.map(s=><option key={s.key} value={s.key}>{s.no}. {s.name}</option>)}</select></div>
+        <div className="field"><label>หัวข้อ</label><select value={qrFilter} onChange={e=>setQrFilter(e.target.value)}><option value="all">ทั้งหมด 1-8</option>{SYSTEMS.map(s=><option key={s.key} value={s.key}>{s.no}. {s.name}</option>)}</select></div>
         <div className="okbox">วิธีใช้: เอา QR ไปติดหน้าเครื่องนั้นๆ ช่างสแกน → ล็อกอิน → ฟอร์มเปิดมาพร้อมเบอร์เครื่องนั้นทันที</div>
         <div style={{borderTop:'1px dashed #cbd5e1',marginTop:12,paddingTop:12}}>
           <b>🖨️ ปริ้น QR ลงแผ่น A4</b>
@@ -1133,7 +1119,7 @@ export default function App(){
       const myPending = records.filter(r=>getStatus(r)==='รออนุมัติ' && (r.inspector===user?.name || r.inspector===user?.email))
       return <div className="wrap">
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • ช่าง</div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a href="/" className="btn btn-ghost" style={{textDecoration:'none'}}>← กลับหน้าหลัก</a><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
-        {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} />}
+        {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} onResetUser={adminResetUserPass} />}
         <div className="card" style={{background:'#fef9c3'}}>
           <b>📷 ตรวจงาน: สแกน QR ที่ติดหน้าเครื่องด้วยแอปกล้องโทรศัพท์</b>
           <div className="small" style={{marginTop:6,lineHeight:1.8}}>1. เปิดแอป <b>กล้อง</b> ของโทรศัพท์ (ไม่ใช่กล้องในเว็บ)<br/>2. ส่อง QR ที่ติดหน้าเครื่องนั้น ระยะประมาณ 1 คืบ<br/>3. แตะแถบสีเหลืองที่เด้งขึ้นมา<br/>4. ล็อกอินชื่อช่าง แล้วจะเข้าหน้าตรวจงานนั้นเลย</div>
@@ -1146,7 +1132,7 @@ export default function App(){
     }
     return <div className="wrap">
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><b>อาคารสุพรีม</b><div className="small">{user?.name||user?.email} • {hasSheets?'เชื่อม Cloud แล้ว':'โหมดทดลอง'}</div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a href="/" className="btn btn-ghost" style={{textDecoration:'none'}}>← กลับหน้าหลัก</a><button className="btn btn-ghost" onClick={()=>setShowSettings(true)}>⚙️ ตั้งค่า</button><button className="btn btn-ghost" onClick={async()=>{ setUser(null); setView('login') }}>ออกจากระบบ</button></div></div>
-        {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} />}
+        {showSettings && <SettingsModal version={APP_VERSION} user={user} hasSheets={hasSheets} onClose={()=>setShowSettings(false)} accounts={effectiveAccounts()} onAddUser={adminAddUser} onDeleteUser={adminDeleteUser} onResetUser={adminResetUserPass} />}
       <div className="home-grid"><div>
       <section className="summary">
         <h1>ภาพรวมการตรวจเช็ค</h1>
@@ -1241,7 +1227,7 @@ export default function App(){
         <p className="small">{detail.date} • ผู้ตรวจ {detail.inspector} • สถานะ {getStatus(detail)}</p>
         {detail.photo_urls?.length>0 && <div className="photo-grid">{detail.photo_urls.map((u,i)=><a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" /></a>)}</div>}
         {detail.data?.kind==='fire' && <div className="tablewrap"><table className="machine-form"><thead><tr><th>No</th><th>Code</th><th>LOCATION</th><th>เกจแรงดัน/น้ำหนัก</th><th>สายฉีด</th><th>สิ่งกีดขวาง</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((row,i)=><tr key={i}><td data-label="No">{row.no}</td><td data-label="Code">{row.code}</td><td data-label="LOCATION">{row.location}</td><td data-label="เกจแรงดัน/น้ำหนัก">{row.result}</td><td data-label="สายฉีด">{row.hose}</td><td data-label="สิ่งกีดขวาง">{row.obstacle}</td><td data-label="หมายเหตุ">{row.note}</td></tr>)}</tbody></table></div>}
-        {(detail.data?.kind==='pump'||detail.data?.kind==='fan'||detail.data?.kind==='ahu') && <div className="tablewrap"><table className="machine-form"><thead><tr><th>เบอร์</th><th>รุ่น</th><th>คอนโทรล</th><th>ร้อน</th><th>สั่น</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((row,i)=><tr key={i}><td data-label="เบอร์">{row.machineNo}</td><td data-label="รุ่น">{row.model}</td><td data-label="คอนโทรล">{row.control}</td><td data-label="ร้อน">{row.heat}</td><td data-label="สั่น">{row.vibration}</td><td data-label="หมายเหตุ">{row.note}</td></tr>)}</tbody></table></div>}
+        {(detail.data?.kind==='pump'||detail.data?.kind==='fan') && <div className="tablewrap"><table className="machine-form"><thead><tr><th>เบอร์</th><th>รุ่น</th><th>คอนโทรล</th><th>ร้อน</th><th>สั่น</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((row,i)=><tr key={i}><td data-label="เบอร์">{row.machineNo}</td><td data-label="รุ่น">{row.model}</td><td data-label="คอนโทรล">{row.control}</td><td data-label="ร้อน">{row.heat}</td><td data-label="สั่น">{row.vibration}</td><td data-label="หมายเหตุ">{row.note}</td></tr>)}</tbody></table></div>}
         {detail.data?.kind==='cooling' && <div>{Object.entries(detail.data.coolingRes||{}).map(([k,v])=><div key={k} style={{display:'flex',justifyContent:'space-between',borderBottom:'1px solid #eee',padding:'6px 0'}}><span>{k}</span><b>{v}</b></div>)}</div>}
         <div style={{display:'flex',gap:10,marginTop:12}}>{detail.data?.sig1 && <div><div className="small">ลายเซ็นผู้ตรวจ (ช่างเซ็นแล้ว)</div><img src={detail.data.sig1} style={{width:'100%',border:'1px solid #eee',borderRadius:8}} /></div>}{detail.data?.sig2 && <div><div className="small">ลายเซ็นผู้ตรวจสอบ</div><img src={detail.data.sig2} style={{width:'100%',border:'1px solid #eee',borderRadius:8}} /></div>}</div>
         {detail.data?.note && <p>หมายเหตุรวม: {detail.data.note}</p>}
@@ -1268,12 +1254,14 @@ export default function App(){
     const label = mode==='test' ? `ล้างข้อมูลเทส ${targets.length} งาน` : mode==='filtered' ? `ล้างงานที่เห็นอยู่ตอนนี้ ${targets.length} งาน` : `ล้างประวัติทั้งหมด ${targets.length} งาน (เทส + จริง)`
     if(mode==='all' && !confirm('ข้อมูลจริงจะหายด้วย — ส่งออก Excel เก็บไว้ก่อนหรือยัง?\nถ้าเก็บแล้วกด OK เพื่อไปต่อ')) return
     if(!confirm(`${label} ?\nลบแล้วกู้คืนไม่ได้`)) return
-    if(!confirm(`ยืนยันอีกครั้ง: ${label}\nกด OK = ลบถาวรจาก Google Sheets`)) return
+    if(!confirm(`ยืนยันอีกครั้ง: ${label}\nกด OK = ลบถาวร ทั้งแถว + รูปใน Storage + ข้อมูลในเครื่อง`)) return
     try{
       const ids = new Set(targets.map(r=>r.id))
       if(hasSheets){
         for(const r of targets){ try{ await sheetApi('delete', {id:r.id, system_key:r.system_key}) }catch{} }
       }
+      const all = JSON.parse(localStorage.getItem('supreme_records')||'[]').filter(x=>!ids.has(x.id))
+      localStorage.setItem('supreme_records', JSON.stringify(all))
       await loadRecords()
       if(hasSheets){
         const fresh = await sheetList()
@@ -1327,6 +1315,7 @@ export default function App(){
             <button className="btn btn-line" onClick={async()=>{
               if(!confirm('ลบรายการนี้?')) return
               if(hasSheets) await sheetApi('delete', {id:r.id, system_key:r.system_key})
+              { const all=JSON.parse(localStorage.getItem('supreme_records')||'[]').filter(x=>x.id!==r.id); localStorage.setItem('supreme_records', JSON.stringify(all)) }
               loadRecords()
             }}>ลบ</button>
           </div>
@@ -1357,7 +1346,7 @@ export default function App(){
         {detail.data?.kind==='cooling' && <div>{Object.entries(detail.data.coolingRes||{}).map(([k,v])=><div key={k} style={{display:'flex',justifyContent:'space-between',borderBottom:'1px solid #eee',padding:'6px 0'}}><span>{k}</span><b>{v}</b></div>)}
         <div className="small">โครงการ {detail.data.project} • รุ่น {detail.data.model} • C/T {detail.data.ctCount} • Flow {detail.data.design?.flow} • Hot {detail.data.design?.hot} • Cold {detail.data.design?.cold} • Wet {detail.data.design?.wet} • Reducer {detail.data.reducer}</div></div>}
         {detail.data?.kind==='fire' && <div className="tablewrap"><table className="machine-form"><thead><tr><th>No</th><th>Code</th><th>LOCATION</th><th>เกจแรงดัน/น้ำหนัก</th><th>สายฉีด</th><th>สิ่งกีดขวาง</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((r,i)=><tr key={i}><td data-label="No">{r.no}</td><td data-label="Code">{r.code}</td><td data-label="LOCATION">{r.location}</td><td data-label="เกจแรงดัน/น้ำหนัก">{r.result}</td><td data-label="สายฉีด">{r.hose}</td><td data-label="สิ่งกีดขวาง">{r.obstacle}</td><td data-label="หมายเหตุ">{r.note}</td></tr>)}</tbody></table></div>}
-        {(detail.data?.kind==='pump'||detail.data?.kind==='fan'||detail.data?.kind==='ahu') && <div className="tablewrap"><table className="machine-form"><thead><tr><th>เบอร์</th><th>รุ่น</th><th>คอนโทรล</th><th>ร้อน</th><th>สั่น</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((r,i)=><tr key={i}><td data-label="เบอร์">{r.machineNo}</td><td data-label="รุ่น">{r.model}</td><td data-label="คอนโทรล">{r.control}</td><td data-label="ร้อน">{r.heat}</td><td data-label="สั่น">{r.vibration}</td><td data-label="หมายเหตุ">{r.note}</td></tr>)}</tbody></table></div>}
+        {(detail.data?.kind==='pump'||detail.data?.kind==='fan') && <div className="tablewrap"><table className="machine-form"><thead><tr><th>เบอร์</th><th>รุ่น</th><th>คอนโทรล</th><th>ร้อน</th><th>สั่น</th><th>หมายเหตุ</th></tr></thead><tbody>{detail.data.rows.map((r,i)=><tr key={i}><td data-label="เบอร์">{r.machineNo}</td><td data-label="รุ่น">{r.model}</td><td data-label="คอนโทรล">{r.control}</td><td data-label="ร้อน">{r.heat}</td><td data-label="สั่น">{r.vibration}</td><td data-label="หมายเหตุ">{r.note}</td></tr>)}</tbody></table></div>}
         <div style={{display:'flex',gap:10,marginTop:12}}>{canSeeLeadAndSig ? <>{detail.data?.sig1 && <div><div className="small">ลายเซ็นผู้ตรวจ</div><img src={detail.data.sig1} style={{width:'100%',border:'1px solid #eee',borderRadius:8}} /></div>}{detail.data?.sig2 && <div><div className="small">ลายเซ็นผู้ตรวจสอบ</div><img src={detail.data.sig2} style={{width:'100%',border:'1px solid #eee',borderRadius:8}} /></div>}</> : null}</div>
         {canSeeLeadAndSig && getStatus(detail)==='รออนุมัติ' && <div className="card" style={{background:'#fefce8',marginTop:12}}>
           <b>⏳ รออนุมัติ — กวินเซ็นอนุมัติตรงนี้</b>
@@ -1378,7 +1367,7 @@ export default function App(){
     <button className="btn btn-ghost" onClick={()=>setView('dashboard')}>← กลับหน้าหลัก</button>
     <h2 style={{margin:'12px 0 4px'}}>{sys.no}. {sys.name}</h2><p className="small">{sys.desc}</p>
     {highlightMachine && <div className="okbox">📷 มาจาก QR: <b>{highlightMachine}</b> — เบอร์เครื่องถูกเลือกให้แล้ว กรอกผลตรวจได้เลย</div>}
-    {user?.role==='admin' && sys && (sys.kind==='pump'||sys.kind==='fan'||sys.kind==='ahu'||sys.kind==='fire') && pumpRows.length===1 && fireRows.length===1 && (
+    {user?.role==='admin' && sys && (sys.kind==='pump'||sys.kind==='fan'||sys.kind==='fire') && pumpRows.length===1 && fireRows.length===1 && (
       <div className="card" style={{textAlign:'center'}}>
         <b>QR ของเครื่องนี้</b>
         <p className="small">เอาไปติดหน้าเครื่องได้เลย สแกนแล้วเด้งมาหน้านี้</p>
@@ -1413,7 +1402,7 @@ export default function App(){
 
     {sys.kind==='cooling' && <div className="card">
       <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 เครื่อง = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p>
-      <h3>รายการตรวจเช็ค Cooling Tower CT-01 ถึง CT-07 {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
+      <h3>รายการเครื่อง Cooling Tower CT-01 ถึง CT-07 {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
       <div className="tablewrap"><table className="machine-form cooling-form"><thead><tr><th>เบอร์เครื่อง *</th><th>รุ่น</th><th>สถานที่</th><th>รูป *</th><th>หมายเหตุ</th><th></th></tr></thead>
       <tbody>{coolingRows.map((r,idx)=><tr key={r.id||idx} style={r.machineNo && r.machineNo===highlightMachine ? {background:'#fefce8', outline:'2px solid #eab308'} : {}}>
         <td data-label="เบอร์เครื่อง *"><select disabled={!!highlightMachine} title={highlightMachine ? `ล็อคจาก QR: ${highlightMachine} แก้ไขไม่ได้` : ''} value={r.machineNo||''} onChange={e=>{ const v=e.target.value; const pre=COOLING_PRESETS.find(p=>p.machineNo===v); setCoolingRows(prev=>prev.map((x,i)=>i===idx?{...x, machineNo:v, model:pre?.model||x.model||'Liang Chi', location:pre?.location||x.location||'ชั้น6'}:x)) }}><option value="">-- เลือก --</option>{COOLING_PRESETS.map(p=><option key={p.machineNo} value={p.machineNo}>{p.machineNo}</option>)}</select></td>
@@ -1430,7 +1419,7 @@ export default function App(){
     </>}
 
     {(sys.kind==='pump'||sys.kind==='fan') && <div className="card">
-      <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 เครื่อง = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p><h3>รายการตรวจเช็ค {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
+      <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 เครื่อง = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p><h3>รายการเครื่อง {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
       <div className="tablewrap"><table className="machine-form pump-form"><thead><tr><th>เบอร์เครื่อง *</th><th>รุ่น</th><th>สถานที่</th><th>KW</th><th>VOLT R/S/T</th><th>ชุดคอนโทรล *</th><th>กระแส R/S/T</th><th>ความร้อน *</th><th>สั่นสะเทือน *</th>{systemKey==='booster' && <th>เกจวัดแรงลม (psi) *</th>}{sys.kind==='fan'&&<><th>สายพาน *</th><th>เสียงลูกปืน *</th></>}<th>หมายเหตุ</th><th>รูป *</th><th></th></tr></thead>
       <tbody>{pumpRows.map((r,idx)=><tr key={r.id||idx} style={r.machineNo && r.machineNo===highlightMachine ? {background:'#fefce8', outline:'2px solid #eab308'} : {}}>
         <td data-label="เบอร์เครื่อง *"><select disabled={!!highlightMachine} title={highlightMachine ? `ล็อคจาก QR: ${highlightMachine} แก้ไขไม่ได้` : ''} value={r.machineNo||''} onChange={e=>{ const v=e.target.value; const pre=(PUMP_PRESETS[systemKey]||[]).find(p=>p.machineNo===v); setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x, machineNo:v, model:pre?.model||x.model||'', location:pre?.location||x.location||'', kw:x.kw||pre?.kw||''}:x)) }}><option value="">-- เลือก --</option>{(PUMP_PRESETS[systemKey]||[]).map(p=><option key={p.machineNo} value={p.machineNo}>{p.machineNo}</option>)}</select>{r.machineNo==='__custom' && <input placeholder="กรอกเบอร์เอง" onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x, machineNo:e.target.value}:x))} />}</td>
@@ -1450,31 +1439,8 @@ export default function App(){
       </tr>)}</tbody></table></div>
     </div>}
 
-    {sys.kind==='ahu' && <div className="card">
-      <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 เครื่อง = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p><h3>รายการตรวจเช็ค {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
-      <div className="tablewrap"><table className="machine-form pump-form"><thead><tr><th>เบอร์เครื่อง *</th><th>รุ่น</th><th>สถานที่</th><th>การทำงานมอเตอร์/พัดลม *</th><th>KW</th><th>Volt R/S/T</th><th>ชุดคอนโทรล *</th><th>กระแส R/S/T</th><th>สภาพตัวเครื่อง *</th><th>ฟิลเตอร์ *</th><th>สภาพคอยล์เย็น *</th><th>สายพาน *</th><th>control valve *</th><th>หมายเหตุ</th><th>รูป *</th><th></th></tr></thead>
-      <tbody>{pumpRows.map((r,idx)=><tr key={r.id||idx} style={r.machineNo && r.machineNo===highlightMachine ? {background:'#fefce8', outline:'2px solid #eab308'} : {}}>
-        <td data-label="เบอร์เครื่อง *"><select disabled={!!highlightMachine} title={highlightMachine ? `ล็อคจาก QR: ${highlightMachine} แก้ไขไม่ได้` : ''} value={r.machineNo||''} onChange={e=>{ const v=e.target.value; const pre=(PUMP_PRESETS.ahu||[]).find(p=>p.machineNo===v); setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x, machineNo:v, model:pre?.model||x.model||'', location:pre?.location||x.location||''}:x)) }}><option value="">-- เลือก --</option>{(PUMP_PRESETS.ahu||[]).map(p=><option key={p.machineNo} value={p.machineNo}>{p.machineNo}</option>)}</select></td>
-        <td data-label="รุ่น"><input value={r.model||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,model:e.target.value}:x))} /></td>
-        <td data-label="สถานที่"><input value={r.location||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,location:e.target.value}:x))} /></td>
-        <td data-label="การทำงานมอเตอร์/พัดลม *"><select value={r.motor||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,motor:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="KW"><input inputMode="decimal" placeholder="เช่น 1.5" value={r.kw||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,kw:e.target.value}:x))} /></td>
-        <td data-label="Volt R/S/T"><div style={{display:'flex',gap:4}}><input style={{width:55}} placeholder="R" value={r.voltR||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,voltR:e.target.value}:x))} /><input style={{width:55}} placeholder="S" value={r.voltS||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,voltS:e.target.value}:x))} /><input style={{width:55}} placeholder="T" value={r.voltT||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,voltT:e.target.value}:x))} /></div></td>
-        <td data-label="ชุดคอนโทรล *"><select value={r.control||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,control:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="กระแส R/S/T"><div style={{display:'flex',gap:4}}><input style={{width:55}} placeholder="R" value={r.ampR||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,ampR:e.target.value}:x))} /><input style={{width:55}} placeholder="S" value={r.ampS||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,ampS:e.target.value}:x))} /><input style={{width:55}} placeholder="T" value={r.ampT||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,ampT:e.target.value}:x))} /></div></td>
-        <td data-label="สภาพตัวเครื่อง *"><select value={r.body||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,body:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="ฟิลเตอร์ *"><select value={r.filter||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,filter:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="สภาพคอยล์เย็น *"><select value={r.coil||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,coil:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="สายพาน *"><select value={r.belt||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,belt:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="control valve *"><select value={r.controlValve||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,controlValve:e.target.value}:x))}><option value="">--</option><option>ปกติ</option><option>ไม่ปกติ</option></select></td>
-        <td data-label="หมายเหตุ"><input value={r.note||''} onChange={e=>setPumpRows(prev=>prev.map((x,i)=>i===idx?{...x,note:e.target.value}:x))} /></td>
-        <td data-label="รูป *">{rowPhotoCell(pumpRows,setPumpRows,idx,r)}</td>
-        <td data-label=""><button type="button" className="btn btn-line" onClick={()=>setPumpRows(prev=>prev.length<=1?prev:prev.filter((_,i)=>i!==idx))}>ลบ</button></td>
-      </tr>)}</tbody></table></div>
-    </div>}
-
     {sys.kind==='fire' && <div className="card">
-      <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 จุด = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p><h3>รายการตรวจเช็ค 98 จุด {highlightMachine && <span style={{background:'#fee2e2',padding:'2px 8px',borderRadius:999,fontSize:12}}>🔒 Code {highlightMachine} ล็อคจาก QR แก้ไขไม่ได้</span>} {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
+      <p className="small" style={{background:'#fefce8',padding:'8px',borderRadius:8}}>กฎรูป: 1 จุด = 1 รูป ห้ามใช้รูปเดียวกันซ้ำ</p><h3>ตารางตรวจ 98 จุด {highlightMachine && <span style={{background:'#fee2e2',padding:'2px 8px',borderRadius:999,fontSize:12}}>🔒 Code {highlightMachine} ล็อคจาก QR แก้ไขไม่ได้</span>} {highlightMachine && <span style={{background:'#fef08a', padding:'2px 8px', borderRadius:999, fontSize:12}}>มาจาก QR: {highlightMachine}</span>}</h3>
       <div className="tablewrap"><table className="machine-form fire-form"><thead><tr><th>No.</th><th>Description</th><th>Code *</th><th>LOCATION</th><th>Room</th><th>เกจแรงดัน/น้ำหนัก *</th><th>สายฉีด *</th><th>สิ่งกีดขวาง *</th><th>หมายเหตุ</th><th>รูป *</th><th></th></tr></thead>
       <tbody>{fireRows.map((r,idx)=><tr key={r.id||idx} style={r.code && r.code===highlightMachine ? {background:'#fefce8', outline:'2px solid #eab308'} : {}}><td data-label="No.">{idx+1}</td><td data-label="Description"><input value={r.description||''} onChange={e=>setFireRows(prev=>prev.map((x,i)=>i===idx?{...x,description:e.target.value}:x))} /></td>
         <td data-label="Code *"><select disabled={!!highlightMachine} title={highlightMachine ? `ล็อคจาก QR: ${highlightMachine} แก้ไขไม่ได้` : ''} style={{width:'100%',padding:8,borderRadius:8,border:'1px solid #e2e8f0',background:highlightMachine?'#f1f5f9':'#fff'}} value={r.code||''} onChange={e=>{ const v=e.target.value; const pre=FIRE_PRESETS.find(p=>p.code===v); setFireRows(prev=>prev.map((x,i)=>i===idx?{...x, code:v, description:pre?.description||x.description||'', location:pre?.location||x.location||'', room:pre?.room||x.room||'', no:pre?.no||x.no}:x)) }}><option value="">-- เลือก --</option>{FIRE_PRESETS.map(p=><option key={p.code} value={p.code}>{p.code} - {p.description}</option>)}</select></td>
