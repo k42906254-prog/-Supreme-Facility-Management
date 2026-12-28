@@ -70,7 +70,7 @@ tr.lowrow{background:#fff5f5}
 tr.lowrow td{color:#b02a24}
 @media print{ #sidebar,#topbar,.no-print{display:none!important} #mainCol{margin:0!important;width:100%!important} body{background:#fff!important} .card{box-shadow:none!important;border:1px solid #999} }
 </style></head><body>
-<div class="appShell" id="appShell"><div class="backdrop" id="backdrop" onclick="toggleSidebar(false)"></div><aside class="sidebar" id="sidebar"><div class="sideLogo"><div class="logoBox">🗄</div><div><b>ระบบสต็อกสินค้า</b><br><small>Admin Panel</small></div></div><div class="navWrap" id="topNav"><div class="navLabel">เมนูหลัก</div><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">▦</span>แดชบอร์ด</button><button class="navItem" data-nav="stock" onclick="go('stock')"><span class="ic">📦</span>สต็อกสินค้า</button><button class="navItem" data-nav="req" onclick="go('req')"><span class="ic">📋</span>ใบเบิกของ</button><button class="navItem" data-nav="approve" onclick="go('approve')"><span class="ic">✅</span>อนุมัติ / เบิก</button><button class="navItem" data-nav="in" onclick="go('in')"><span class="ic">⬇️</span>รับเข้าสินค้า</button><button class="navItem" data-nav="hist" onclick="go('hist')"><span class="ic">🕘</span>ประวัติการทำรายการ</button><button class="navItem" data-nav="print" onclick="go('print')"><span class="ic">🖨️</span>ปริ้น</button><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">📊</span>สรุปภาพรวม</button><button class="navItem" data-nav="deldata" onclick="go('deldata')"><span class="ic">🗑️</span>ลบข้อมูล</button></div><div class="sideFoot"><div class="userCard"><div class="av" id="userAv">ก</div><div><b id="adminName">ผู้ดูแลระบบ</b><br><small>ผู้ดูแลระบบ</small></div></div><button class="logoutBtn" id="logoutBtn" onclick="doLogout()">↩ ออกจากระบบ</button><button class="logoutBtn" id="settingsBtn" onclick="toggleSettings()" style="margin-top:8px">⚙️ ตั้งค่า <span id="settingsArrow">▸</span></button><div id="settingsPanel" style="display:none;margin-top:8px;padding:10px;background:#f4f8fc;border-radius:12px"><div style="text-align:center;font-size:12px;color:#555;margin-bottom:8px">เวอร์ชันล่าสุด: <b id="appVersion">v6</b><br><small>อัปเดต 17/12/2569</small></div><div style="text-align:center"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="openCloudModal()">🔗 เชื่อมต่อ Google Sheets</button></div><div style="text-align:center;margin-top:6px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="forceSync()">⬆ ส่งข้อมูลขึ้น Google Sheets</button></div><div id="cloudMsg" style="text-align:center;font-size:12px;margin-top:6px;color:#555;line-height:1.5;white-space:pre-line"></div><div style="text-align:center;margin-top:8px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="resetData()">รีเซ็ตเป็นข้อมูล Excel</button></div></div><div class="syncLine"><span class="syncDot"></span>Real-time sync</div><div id="cloudBadge" style="text-align:center;margin-top:8px;font-size:12px;color:#8a7c82">○ ยังไม่เชื่อม Google Sheets</div><div id="autoSyncLine" style="text-align:center;margin-top:4px;font-size:11px;color:#8a7c82"></div></div></aside><div class="mainCol" id="mainCol"><header class="topbar2" id="topbar"><button class="ham" onclick="toggleSidebar()">☰</button><h1>🗄 ระบบเบิกวัสดุอุปกรณ์ <small class="m">— 81 รายการ</small></h1><a href="/" style="text-decoration:none"><button class="btn g" type="button" style="padding:9px 12px;white-space:nowrap">← กลับหน้าหลัก</button></a><button class="btn" id="qrTopBtn" onclick="showQR()" style="background:#1f2f44;color:#fff;padding:9px 12px">📱 QR ใบเบิก</button></header><div class="page" id="app"></div></div></div>
+<div class="appShell" id="appShell"><div class="backdrop" id="backdrop" onclick="toggleSidebar(false)"></div><aside class="sidebar" id="sidebar"><div class="sideLogo"><div class="logoBox">🗄</div><div><b>ระบบสต็อกสินค้า</b><br><small>Admin Panel</small></div></div><div class="navWrap" id="topNav"><div class="navLabel">เมนูหลัก</div><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">▦</span>แดชบอร์ด</button><button class="navItem" data-nav="stock" onclick="go('stock')"><span class="ic">📦</span>สต็อกสินค้า</button><button class="navItem" data-nav="req" onclick="go('req')"><span class="ic">📋</span>ใบเบิกของ</button><button class="navItem" data-nav="approve" onclick="go('approve')"><span class="ic">✅</span>อนุมัติ / เบิก</button><button class="navItem" data-nav="in" onclick="go('in')"><span class="ic">⬇️</span>รับเข้าสินค้า</button><button class="navItem" data-nav="hist" onclick="go('hist')"><span class="ic">🕘</span>ประวัติการทำรายการ</button><button class="navItem" data-nav="print" onclick="go('print')"><span class="ic">🖨️</span>ปริ้น</button><button class="navItem" data-nav="dash" onclick="go('dash')"><span class="ic">📊</span>สรุปภาพรวม</button><button class="navItem" data-nav="deldata" onclick="go('deldata')"><span class="ic">🗑️</span>ลบข้อมูล</button><button class="navItem" data-nav="users" onclick="go('users')" style="background:#f5b301;color:#10233f;font-weight:800"><span class="ic">👥</span>จัดการผู้ใช้งาน (แอดมิน)</button></div><div class="sideFoot"><div class="userCard"><div class="av" id="userAv">ก</div><div><b id="adminName">ผู้ดูแลระบบ</b><br><small>ผู้ดูแลระบบ</small></div></div><button class="logoutBtn" id="logoutBtn" onclick="doLogout()">↩ ออกจากระบบ</button><button class="logoutBtn" id="settingsBtn" onclick="toggleSettings()" style="margin-top:8px">⚙️ ตั้งค่า <span id="settingsArrow">▸</span></button><div id="settingsPanel" style="display:none;margin-top:8px;padding:10px;background:#f4f8fc;border-radius:12px"><div style="text-align:center;font-size:12px;color:#555;margin-bottom:8px">เวอร์ชันล่าสุด: <b id="appVersion">v7</b><br><small>อัปเดต 28/12/2569</small></div><div style="text-align:center"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="openCloudModal()">🔗 เชื่อมต่อ Google Sheets</button></div><div style="text-align:center;margin-top:6px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="forceSync()">⬆ ส่งข้อมูลขึ้น Google Sheets</button></div><div id="cloudMsg" style="text-align:center;font-size:12px;margin-top:6px;color:#555;line-height:1.5;white-space:pre-line"></div><div style="text-align:center;margin-top:8px"><button class="btn g" style="font-size:12px;padding:6px 10px" onclick="resetData()">รีเซ็ตเป็นข้อมูล Excel</button></div></div><div class="syncLine"><span class="syncDot"></span>Real-time sync</div><div id="cloudBadge" style="text-align:center;margin-top:8px;font-size:12px;color:#8a7c82">○ ยังไม่เชื่อม Google Sheets</div><div id="autoSyncLine" style="text-align:center;margin-top:4px;font-size:11px;color:#8a7c82"></div></div></aside><div class="mainCol" id="mainCol"><header class="topbar2" id="topbar"><button class="ham" onclick="toggleSidebar()">☰</button><h1>🗄 ระบบเบิกวัสดุอุปกรณ์ <small class="m">— 81 รายการ</small></h1><a href="/" style="text-decoration:none"><button class="btn g" type="button" style="padding:9px 12px;white-space:nowrap">← กลับหน้าหลัก</button></a><button class="btn" id="qrTopBtn" onclick="showQR()" style="background:#1f2f44;color:#fff;padding:9px 12px">📱 QR ใบเบิก</button></header><div class="page" id="app"></div></div></div>
 <div class="modal" id="qrModal"><div class="box"><h2 style="margin-top:0">📱 QR — ใบเบิกของอย่างเดียว</h2><p><small class="m">กล้องมือถือสแกนแล้วให้ใส่ชื่อ กด OK จะเปิดหน้า <b>📋 ใบเบิกของ</b> ให้กรอกข้อมูลอย่างเดียว ชื่อจะเด้งไปอยู่ในช่องผู้เบิกเอง ไม่เห็นหัวข้ออื่น</small></p><img id="qrImg" class="qrimg" alt="QR ใบเบิก"><p id="qrLink" style="word-break:break-all"><small class="m"></small></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" onclick="copyQRLink()">คัดลอกลิงก์</button><button class="btn g" onclick="closeQR()">ปิด</button></div><p><small class="m">วิธีใช้: เปิดไฟล์นี้จากลิงก์จริงที่ deploy แล้ว (เช่น Vercel) แล้วกดปุ่มนี้ QR จะเป็นลิงก์จริงนั้น • ถ้าเปิดจากไฟล์ในเครื่อง QR จะยังใช้ไม่ได้ ให้ deploy ก่อน</small></p></div></div>
 <div class="page" id="app"></div>
 <script>
@@ -96,7 +96,7 @@ function setCloud(s){
 async function sheetsUpsert(){
   _savingCloud=true;
   try{
-    const r = await fetch(SHEETS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key:SHEETS_KEY, items, fx: tx, reqs }) });
+    const r = await fetch(SHEETS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key:SHEETS_KEY, items, fx: tx, reqs, users: (function(){try{return JSON.parse(localStorage.getItem('stock_users_v1')||'null')}catch(e){return null}})() }) });
     const j = await r.json(); if(!j.ok) throw new Error(j.error || 'save failed');
     if(typeof j.version==='number') _cloudVersion=j.version;
   } finally { _savingCloud=false; }
@@ -172,7 +172,7 @@ async function loadFromCloud(){
   try{
     const d = await sheetsLoad();
     if(d && d.items && d.items.length){
-      _loading = true; items = d.items; tx = d.fx || []; reqs = d.reqs || [];
+      _loading = true; items = d.items; tx = d.fx || []; reqs = d.reqs || []; if(d.users) localStorage.setItem('stock_users_v1',JSON.stringify(d.users));
       save(); saveTx(); saveReq(); _loading = false;
     } else {
       await sheetsUpsert();
@@ -197,7 +197,7 @@ async function pollCloud(){
   try{
     const d=await sheetsLoad();
     if(d&&d.items&&d.items.length&&(JSON.stringify(items)!==JSON.stringify(d.items)||JSON.stringify(tx)!==JSON.stringify(d.fx||[])||JSON.stringify(reqs)!==JSON.stringify(d.reqs||[]))){
-      _loading=true; items=d.items; tx=d.fx||[]; reqs=d.reqs||[]; save(); saveTx(); saveReq(); _loading=false; render();
+      _loading=true; items=d.items; tx=d.fx||[]; reqs=d.reqs||[]; if(d.users) localStorage.setItem('stock_users_v1',JSON.stringify(d.users)); save(); saveTx(); saveReq(); _loading=false; render();
     }
     _lastAutoSync=Date.now();
     setAutoSyncLine('⟳ อัปเดตอัตโนมัติ • ล่าสุด '+new Date(_lastAutoSync).toLocaleTimeString('th-TH'));
@@ -324,8 +324,13 @@ function cats(){ const s=new Set(CAT_ORDER); items.forEach(i=>{ if(i.cat) s.add(
 const ADMINS = { 'กวิน':'กวิน (วิน)', 'วิน':'กวิน (วิน)', 'kawin':'กวิน (วิน)', 'kawin eng':'กวิน (วิน)', 'win':'กวิน (วิน)', 'กรทิพา':'กรทิพา (ตาล)', 'ตาล':'กรทิพา (ตาล)', 'krathipa':'กรทิพา (ตาล)', 'tal':'กรทิพา (ตาล)', 'นันทวัน':'นันทวัน (เนล)', 'เนล':'นันทวัน (เนล)', 'nantawan':'นันทวัน (เนล)', 'nel':'นันทวัน (เนล)' };
 let ADMIN_NAME = sessionStorage.getItem('stock_admin_name')||'';
 function isLoggedIn(){ return !!ADMIN_NAME; }
-function doLogin(){ const nameRaw=document.getElementById('login_name').value.trim(); const pw=document.getElementById('login_pw').value.trim(); const key=nameRaw.toLowerCase(); const who=ADMINS[key]; if(!who){ alert('ชื่อนี้ไม่มีสิทธิ์เข้าใช้งาน'); return; } if(pw!=='123456'){ alert('รหัสผ่านไม่ถูกต้อง'); return; } ADMIN_NAME=who; sessionStorage.setItem('stock_admin_name', who); cur='dash'; render(); }
-const APP_VERSION='v6';
+function doLogin(){ const nameRaw=document.getElementById('login_name').value.trim(); const pw=document.getElementById('login_pw').value.trim(); const key=nameRaw.toLowerCase();
+let m={custom:[],deleted:[]};try{m=JSON.parse(localStorage.getItem('stock_users_v1')||'{"custom":[],"deleted":[]}')}catch(e){}
+const del=new Set(m.deleted||[]);const custom=(m.custom||[]).find(u=>u.username===key&&!del.has(u.username));
+if(custom){ if(pw!==custom.pass){alert('รหัสผ่านไม่ถูกต้อง');return;} ADMIN_NAME=custom.display||custom.username; sessionStorage.setItem('stock_admin_name',ADMIN_NAME); sessionStorage.setItem('stock_role',custom.role||'user'); cur='dash'; render(); return; }
+const who=ADMINS[key]; if(!who){ alert('ชื่อนี้ไม่มีสิทธิ์เข้าใช้งาน'); return; } if(pw!=='123456'){ alert('รหัสผ่านไม่ถูกต้อง'); return; }
+ADMIN_NAME=who; sessionStorage.setItem('stock_admin_name', who); sessionStorage.setItem('stock_role','admin'); cur='dash'; render(); }
+const APP_VERSION='v7';
 function toggleSettings(){const p=document.getElementById('settingsPanel');const a=document.getElementById('settingsArrow');if(!p)return;const open=p.style.display!=='none';p.style.display=open?'none':'block';if(a)a.textContent=open?'▸':'▾';const v=document.getElementById('appVersion');if(v)v.textContent=APP_VERSION;}
 function doLogout(){ sessionStorage.removeItem('stock_admin_name'); ADMIN_NAME=''; render(); }
 const _QP = new URLSearchParams(location.search);
@@ -385,6 +390,7 @@ function render(){
   else if(!isLoggedIn()){ if(sidebar) sidebar.style.display='none'; if(mainCol) mainCol.classList.add('full'); if(topbar) topbar.style.display='none'; if(topNav) topNav.style.display='none'; if(logoutBtn) logoutBtn.style.display='none'; if(adminNameEl) adminNameEl.textContent=''; if(qrBtn) qrBtn.style.display='none'; app.innerHTML = `<div class="card" style="max-width:420px;margin:60px auto;text-align:center"><h2 style="margin-top:0">🔐 เข้าสู่ระบบแอดมิน</h2><label style="text-align:left">ชื่อผู้ใช้</label><input id="login_name" placeholder=""><label style="text-align:left">รหัสผ่าน</label><input id="login_pw" type="password" placeholder="" onkeydown="if(event.key==='Enter') doLogin()"><button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">เข้าสู่ระบบ</button><a href="/" style="display:inline-block;margin-top:12px;color:#0b6aa8;font-weight:700;text-decoration:none">← กลับหน้าหลัก</a></div>`; const ni=document.getElementById('login_name'); if(ni) ni.focus(); return; }
   if(sidebar) sidebar.style.display=''; if(mainCol) mainCol.classList.remove('full'); if(topbar) topbar.style.display=''; if(topNav) topNav.style.display=''; if(logoutBtn) logoutBtn.style.display=''; if(qrBtn) qrBtn.style.display=''; if(adminNameEl) adminNameEl.textContent=ADMIN_NAME; if(userAv) userAv.textContent=(ADMIN_NAME||'ก').trim().charAt(0); document.querySelectorAll('.navItem[data-nav]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-nav')===cur));
   const totalQty = items.reduce((s,i)=>s+i.qty,0);
+  if(cur==='users'){ if(sessionStorage.getItem('stock_role')==='user'){app.innerHTML='<div class="card"><h2>จัดการผู้ใช้งาน</h2><p>เฉพาะผู้ดูแลระบบเท่านั้น</p></div>';return;} app.innerHTML='<div class="card">'+stockUsersHTML()+'</div>'; return; }
   if(cur==='dash'){
     const byCat = {};
     items.forEach(i=>{ byCat[i.cat]=(byCat[i.cat]||0)+i.qty; });
@@ -524,4 +530,39 @@ render();
     </div>
   </div>
 </div>
+
+<script>
+/* จัดการผู้ใช้งาน */
+const stockUsers_BUILTIN=[{username:'kawin',display:'กวิน (วิน)',pass:'123456',role:'admin'},{username:'krathipa',display:'กรทิพา (ตาล)',pass:'123456',role:'admin'},{username:'nantawan',display:'นันทวัน (เนล)',pass:'123456',role:'admin'}];
+function stockUsersLoad(){try{return JSON.parse(localStorage.getItem('stock_users_v1')||'{"custom":[],"deleted":[]}')}catch(e){return{custom:[],deleted:[]}}}
+function stockUsersUsers(){const m=stockUsersLoad(),del=new Set(m.deleted||[]),map=new Map();stockUsers_BUILTIN.forEach(u=>{if(!del.has(u.username))map.set(u.username,{...u})});(m.custom||[]).forEach(u=>{if(u.username&&!del.has(u.username))map.set(u.username,u)});return[...map.values()]}
+async function stockUsersSave(m){localStorage.setItem('stock_users_v1',JSON.stringify(m));cloudSave();}
+function stockUsersEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function stockUsersHTML(){const us=stockUsersUsers();return `<h2 style="margin:0 0 14px">จัดการผู้ใช้งาน</h2>
+<div style="border:1px solid #dbe3ee;border-radius:14px;padding:16px;background:#fff">
+<div style="font-weight:800;margin-bottom:10px">เพิ่มผู้ใช้งาน</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<input id="stockUsers_un" placeholder="ชื่อผู้ใช้ (a-z 0-9)" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px">
+<input id="stockUsers_dn" placeholder="ชื่อที่แสดง" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px">
+<input id="stockUsers_pw" type="password" placeholder="รหัสผ่านอย่างน้อย 6 ตัว" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"></div>
+<div style="display:flex;gap:10px;margin-top:10px"><select id="stockUsers_role" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแลระบบ</option></select>
+<button type="button" onclick="stockUsersAdd()" style="background:#0b6aa8;color:#fff;border:0;border-radius:9px;padding:11px 22px;font-weight:800;cursor:pointer">เพิ่ม</button></div>
+<div style="font-weight:800;margin:20px 0 10px">รีเซ็ตรหัสผ่าน</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<select id="stockUsers_rsel" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px">${us.map(u=>`<option value="${stockUsersEsc(u.username)}">${stockUsersEsc(u.username)}</option>`).join('')}</select>
+<input id="stockUsers_rpw" type="password" placeholder="รหัสผ่านใหม่" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px">
+<button type="button" onclick="stockUsersReset()" style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font-weight:700;cursor:pointer">ตั้งรหัสผ่านใหม่</button></div></div>
+<div style="overflow-x:auto;margin-top:14px"><table style="width:100%;border-collapse:collapse;background:#fff">
+<tr style="text-align:left;color:#475569"><th style="padding:10px">ชื่อผู้ใช้</th><th style="padding:10px">ชื่อที่แสดง</th><th style="padding:10px">สิทธิ์</th><th></th></tr>
+${us.map(u=>`<tr style="border-top:1px solid #eef2f7"><td style="padding:10px">${stockUsersEsc(u.username)}</td><td style="padding:10px">${stockUsersEsc(u.display||u.username)}</td><td style="padding:10px">${u.role==='admin'?'ผู้ดูแลระบบ':'ผู้ใช้'}</td><td style="padding:10px;text-align:right"><button type="button" onclick="stockUsersDel('${stockUsersEsc(u.username)}')" style="background:none;border:0;color:#c8102e;cursor:pointer">ลบ</button></td></tr>`).join('')}
+</table></div>`}
+async function stockUsersAdd(){const un=document.getElementById('stockUsers_un').value.trim().toLowerCase(),dn=document.getElementById('stockUsers_dn').value.trim(),pw=document.getElementById('stockUsers_pw').value,role=document.getElementById('stockUsers_role').value;
+if(!/^[a-z0-9._-]+$/.test(un)){alert('ชื่อผู้ใช้ใช้ a-z 0-9 เท่านั้น');return} if(pw.length<6){alert('รหัสผ่านอย่างน้อย 6 ตัว');return}
+if(stockUsersUsers().some(u=>u.username===un)){alert('มีชื่อผู้ใช้นี้อยู่แล้ว');return}
+const m=stockUsersLoad();m.custom=[...(m.custom||[]).filter(u=>u.username!==un),{username:un,display:dn||un,pass:pw,role}];m.deleted=(m.deleted||[]).filter(x=>x!==un);await stockUsersSave(m);stockUsersRefresh();alert('เพิ่มผู้ใช้ '+un+' แล้ว')}
+async function stockUsersReset(){const un=document.getElementById('stockUsers_rsel').value,pw=document.getElementById('stockUsers_rpw').value;if(pw.length<6){alert('รหัสผ่านอย่างน้อย 6 ตัว');return}
+const cur=stockUsersUsers().find(u=>u.username===un);if(!cur)return;const m=stockUsersLoad();m.custom=[...(m.custom||[]).filter(u=>u.username!==un),{...cur,pass:pw}];await stockUsersSave(m);stockUsersRefresh();alert('ตั้งรหัสผ่านใหม่ให้ '+un+' แล้ว')}
+async function stockUsersDel(un){if(!confirm('ลบผู้ใช้ '+un+' ? ชื่อนี้จะล็อกอินไม่ได้อีก'))return;const m=stockUsersLoad();m.custom=(m.custom||[]).filter(u=>u.username!==un);m.deleted=[...new Set([...(m.deleted||[]),un])];await stockUsersSave(m);stockUsersRefresh()}
+function stockUsersRefresh(){render()}
+</script>
 </body></html>
